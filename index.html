@@ -49,9 +49,9 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
 .work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.work-fields .description-field,.work-fields .replace-field{grid-column:1/-1}
+.work-fields .description-field,.work-fields .replace-field,.work-fields .row-status{grid-column:1/-1}
 .work-actions{display:flex;gap:8px}
-.row-status{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.row-status{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .card .cap{gap:12px}
 .card .cap .work-caption{min-width:0}
 .card .cap .description{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;letter-spacing:normal}
@@ -567,7 +567,11 @@ function renderEditor(){
     numberInput.step='1';
     numberInput.inputMode='numeric';
     numberInput.value=numberFromTag(work.tag)||'';
-    numberLabel.appendChild(numberInput);
+    const saveNumberButton=document.createElement('button');
+    saveNumberButton.type='button';
+    saveNumberButton.className='editor-button';
+    saveNumberButton.textContent='Salva numero';
+    numberLabel.append(numberInput,saveNumberButton);
     const descriptionLabel=document.createElement('label');
     descriptionLabel.className='description-field';
     descriptionLabel.textContent='Descrizione';
@@ -595,6 +599,28 @@ function renderEditor(){
     const rowStatus=document.createElement('p');
     rowStatus.className='row-status';
     rowStatus.setAttribute('role','status');
+    fields.appendChild(rowStatus);
+    saveNumberButton.onclick=async()=>{
+      const previous=works[index];
+      rowStatus.textContent='';
+      saveNumberButton.disabled=true;
+      try{
+        const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
+        const {data,error}=await supabaseClient.from('works').update({tag}).eq('id',previous.id).select('*').single();
+        if(error)throw error;
+        if(data.tag!==tag)throw new Error('Il database non ha confermato il numero richiesto.');
+        works[index]=data;
+        renderGallery();
+        numberInput.value=numberFromTag(data.tag)||'';
+        rowStatus.textContent=data.tag==='Study'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
+        setEditorStatus(`Numero aggiornato per “${data.title}”.`);
+      }catch(error){
+        rowStatus.textContent=`Numero non salvato: ${error.message}`;
+        setEditorStatus(`Numero non salvato: ${error.message}`);
+      }finally{
+        saveNumberButton.disabled=false;
+      }
+    };
     saveButton.onclick=async()=>{
       const newTitle=titleInput.value.trim();
       if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
