@@ -50,7 +50,8 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
 .work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .work-fields .description-field,.work-fields .replace-field,.work-fields .row-status{grid-column:1/-1}
-.work-actions{display:flex;gap:8px}
+.work-actions{display:flex;gap:8px;flex-wrap:wrap}
+.work-actions .reorder-button{min-width:38px;padding-inline:9px}
 .row-status{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .card .cap{gap:12px}
 .card .cap .work-caption{min-width:0}
@@ -664,6 +665,20 @@ function renderEditor(){
         }
       }
     };
+    const moveUpButton=document.createElement('button');
+    moveUpButton.type='button';
+    moveUpButton.className='editor-button reorder-button';
+    moveUpButton.textContent='Prima';
+    moveUpButton.title='Sposta l’immagine prima';
+    moveUpButton.disabled=index===0;
+    moveUpButton.onclick=()=>moveWork(index,-1);
+    const moveDownButton=document.createElement('button');
+    moveDownButton.type='button';
+    moveDownButton.className='editor-button reorder-button';
+    moveDownButton.textContent='Dopo';
+    moveDownButton.title='Sposta l’immagine dopo';
+    moveDownButton.disabled=index===works.length-1;
+    moveDownButton.onclick=()=>moveWork(index,1);
     const deleteButton=document.createElement('button');
     deleteButton.type='button';
     deleteButton.className='editor-button danger';
@@ -687,7 +702,7 @@ function renderEditor(){
         setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
       }
     };
-    actions.append(saveButton,deleteButton,rowStatus);
+    actions.append(moveUpButton,moveDownButton,saveButton,deleteButton,rowStatus);
     row.append(image,fields,actions);
     workList.appendChild(row);
   });
@@ -696,6 +711,30 @@ function storagePath(src){
   const marker='/storage/v1/object/public/gallery/';
   const start=src.indexOf(marker);
   return start<0?null:decodeURIComponent(src.slice(start+marker.length));
+}
+async function moveWork(index,direction){
+  const targetIndex=index+direction;
+  if(targetIndex<0||targetIndex>=works.length)return;
+  const current=works[index];
+  const target=works[targetIndex];
+  const currentPosition=current.position;
+  const targetPosition=target.position;
+  try{
+    const [currentUpdate,targetUpdate]=await Promise.all([
+      supabaseClient.from('works').update({position:targetPosition}).eq('id',current.id).select('id').single(),
+      supabaseClient.from('works').update({position:currentPosition}).eq('id',target.id).select('id').single()
+    ]);
+    if(currentUpdate.error)throw currentUpdate.error;
+    if(targetUpdate.error)throw targetUpdate.error;
+    works[index]={...current,position:targetPosition};
+    works[targetIndex]={...target,position:currentPosition};
+    works.sort((a,b)=>a.position-b.position);
+    renderGallery();
+    renderEditor();
+    setEditorStatus(`Ordine aggiornato: “${current.title}” è stato spostato ${direction<0?'prima':'dopo'}.`);
+  }catch(error){
+    setEditorStatus(`Ordine non modificato: ${error.message}`);
+  }
 }
 async function uploadImage(file){
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
