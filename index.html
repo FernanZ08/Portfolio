@@ -130,7 +130,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
     <div id="editorTools" hidden>
       <form class="upload-form" id="uploadForm">
-        <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 100 MB ciascuna</small></label>
+        <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 50 MB ciascuna</small></label>
         <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
         <label class="editor-field">Categoria<select id="newCategory"></select></label>
         <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
@@ -780,7 +780,7 @@ async function moveWork(index,direction){
 async function uploadImage(file){
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
   if(!file||!extensions[file.type])throw new Error('Usa un’immagine JPG, PNG, WebP o GIF.');
-  if(file.size>100*1024*1024)throw new Error('Ogni immagine può pesare al massimo 100 MB.');
+  if(file.size>50*1024*1024)throw new Error('Ogni immagine può pesare al massimo 50 MB.');
   const extension=extensions[file.type];
   const path=`${crypto.randomUUID()}.${extension}`;
   const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{
@@ -904,8 +904,8 @@ document.getElementById('uploadForm').onsubmit=async event=>{
       uploadStatus.textContent=`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`;
       return;
     }
-    if(file.size>100*1024*1024){
-      uploadStatus.textContent=`“${file.name}” supera il limite di 100 MB.`;
+    if(file.size>50*1024*1024){
+      uploadStatus.textContent=`“${file.name}” supera il limite di 50 MB.`;
       return;
     }
   }
