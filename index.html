@@ -22,6 +22,13 @@ nav button{background:none;border:1px solid var(--line);color:var(--muted);font:
 nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 
 #grid{columns:3 280px;column-gap:18px;padding:36px 0 20px}
+.showcase{max-width:860px;margin:34px auto 0}
+.showcase-hint{margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-align:center}
+.float-stage{height:360px;position:relative;overflow:hidden;isolation:isolate}
+.float-card{position:absolute;left:var(--left);top:var(--top);width:clamp(120px,19vw,180px);aspect-ratio:3/4;padding:7px;background:#eee9df;border:1px solid rgba(255,255,255,.55);border-radius:5px;box-shadow:0 12px 32px rgba(0,0,0,.42);cursor:zoom-in;animation:drift var(--duration) ease-in-out var(--delay) infinite alternate;transition:box-shadow .2s}
+.float-card img{width:100%;height:100%;display:block;object-fit:cover}
+.float-card:hover,.float-card:focus-visible{z-index:10!important;box-shadow:0 20px 46px rgba(0,0,0,.65);outline:2px solid var(--accent);outline-offset:3px}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(var(--rotation))}to{transform:translate3d(var(--drift-x),var(--drift-y),0) rotate(var(--end-rotation))}}
 .card{break-inside:avoid;margin-bottom:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .card img{width:100%;display:block}
@@ -41,7 +48,8 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 #lb .bar button:hover{border-color:var(--accent);color:var(--accent)}
 #lb .close{position:absolute;top:18px;right:22px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer}
 #count{color:var(--muted);font-size:12px;letter-spacing:.15em}
-@media(max-width:640px){#grid{columns:2 150px;column-gap:10px}.card{margin-bottom:10px}}
+@media(max-width:640px){#grid{columns:2 150px;column-gap:10px}.card{margin-bottom:10px}.showcase{margin-top:24px}.float-stage{height:320px}.float-card{width:clamp(100px,29vw,145px);padding:5px}#floatStage .float-card:last-child{left:60%}}
+@media(prefers-reduced-motion:reduce){.float-card{animation:none}}
 </style>
 </head>
 <body>
@@ -57,7 +65,13 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
   </nav>
 </div></header>
 
-<main><div class="wrap"><div id="grid"></div></div></main>
+<main><div class="wrap">
+  <section class="showcase" aria-label="Floating artwork preview">
+    <p class="showcase-hint">Floating studies · Click an image to open</p>
+    <div class="float-stage" id="floatStage"></div>
+  </section>
+  <div id="grid"></div>
+</div></main>
 
 <footer><div class="wrap">
   <p><b style="color:var(--ink)">关于我</b> — 在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。</p>
@@ -179,6 +193,26 @@ const works = [
   }
 ];
 const grid = document.getElementById('grid');
+const floatStage = document.getElementById('floatStage');
+const floatPositions = [
+  {left:'15%',top:'16%',x:'-22px',y:'24px',rotation:'-13deg',endRotation:'-3deg',duration:'5.8s',delay:'-1.2s'},
+  {left:'33%',top:'43%',x:'18px',y:'-28px',rotation:'8deg',endRotation:'-4deg',duration:'6.7s',delay:'-3s'},
+  {left:'53%',top:'20%',x:'-16px',y:'32px',rotation:'-7deg',endRotation:'5deg',duration:'7.2s',delay:'-2.1s'},
+  {left:'66%',top:'40%',x:'20px',y:'-20px',rotation:'11deg',endRotation:'-1deg',duration:'6.2s',delay:'-4.4s'}
+];
+floatPositions.forEach((position,i)=>{
+  const w=works[i],card=document.createElement('button');
+  card.type='button';
+  card.className='float-card';
+  card.setAttribute('aria-label',`Open ${w.title}`);
+  card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
+  const img=document.createElement('img');
+  img.src=w.src;
+  img.alt=w.title;
+  card.appendChild(img);
+  card.addEventListener('click',()=>open(i));
+  floatStage.appendChild(card);
+});
 works.forEach((w,i)=>{
   const c=document.createElement('figure');c.className='card';c.dataset.i=i;
   c.dataset.f = w.tag==='Study' ? 'study' : 'num';
