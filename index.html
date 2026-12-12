@@ -46,6 +46,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
 #workList{display:grid;gap:10px;margin-top:16px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
+.work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
 .work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -164,6 +165,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
   <div class="bar">
     <button id="prev" aria-label="上一张">‹</button>
     <div><span id="lbTitle"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
+    <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
     <button id="next" aria-label="下一张">›</button>
   </div>
 </div>
@@ -437,6 +439,7 @@ const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
+let currentUser=null;
 const SUPABASE_URL='https://zfccnysnuneccdxgonvh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sU1t0SZggj2YNABAz28pnQ_RUNZN2qy';
 const isConfigured=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE');
@@ -451,6 +454,7 @@ document.getElementById('manageToggle').onclick=e=>{
 };
 function setEditorStatus(message){editorStatus.textContent=message}
 function setEditorAccess(user){
+  currentUser=user;
   loginForm.hidden=Boolean(user)||!isConfigured;
   logoutButton.hidden=!user;
   editorTools.hidden=!user;
@@ -463,22 +467,25 @@ function numberFromTag(tag){
   const match=tag.match(/^#(\d+)$/);
   return match?Number(match[1]):null;
 }
-function nextNumberedTag(exceptId=null){
-  const numbers=works.filter(work=>work.id!==exceptId).map(work=>numberFromTag(work.tag)||0);
+function workCategoryId(work){
+  return work.category||(work.tag==='Study'?'study':'num');
+}
+function nextNumberedTag(categoryId,exceptId=null){
+  const numbers=works.filter(work=>work.id!==exceptId&&workCategoryId(work)===categoryId).map(work=>numberFromTag(work.tag)||0);
   return '#'+String(Math.max(0,...numbers)+1).padStart(2,'0');
 }
-function numberedTag(value,exceptId=null){
+function numberedTag(categoryId,value,exceptId=null){
   const requested=value.trim();
-  const number=requested?Number(requested):Number(nextNumberedTag(exceptId).slice(1));
+  const number=requested?Number(requested):Number(nextNumberedTag(categoryId,exceptId).slice(1));
   if(!Number.isInteger(number)||number<1||number>9999)throw new Error('Il numero deve essere tra 1 e 9999.');
-  if(works.some(work=>work.id!==exceptId&&numberFromTag(work.tag)===number)){
-    throw new Error(`Il numero #${String(number).padStart(2,'0')} è già utilizzato.`);
+  if(works.some(work=>work.id!==exceptId&&workCategoryId(work)===categoryId&&numberFromTag(work.tag)===number)){
+    throw new Error(`Il numero #${String(number).padStart(2,'0')} è già utilizzato nella categoria selezionata.`);
   }
   return '#'+String(number).padStart(2,'0');
 }
 function tagForWork(categoryId,numberValue,exceptId=null){
   if(categoryId==='study'&&!numberValue.trim())return 'Study';
-  return numberedTag(numberValue,exceptId);
+  return numberedTag(categoryId,numberValue,exceptId);
 }
 function categorySelect(category){
   const select=document.createElement('select');
@@ -586,6 +593,7 @@ function renderEditor(){
   works.forEach((work,index)=>{
     const row=document.createElement('div');
     row.className='work-row';
+    row.dataset.workId=work.id;
     const image=document.createElement('img');
     image.src=work.src;
     image.alt=work.title;
@@ -648,7 +656,7 @@ function renderEditor(){
       saveNumberButton.disabled=true;
       try{
         const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
-        const {data,error}=await supabaseClient.from('works').update({tag}).eq('id',previous.id).select('*').single();
+        const {data,error}=await supabaseClient.from('works').update({tag,category:categoryInput.value}).eq('id',previous.id).select('*').single();
         if(error)throw error;
         if(data.tag!==tag)throw new Error('Il database non ha confermato il numero richiesto.');
         works[index]=data;
@@ -910,9 +918,9 @@ document.getElementById('uploadForm').onsubmit=async event=>{
     }
   }
   const category=document.getElementById('newCategory').value;
-  const usedNumbers=new Set(works.map(work=>numberFromTag(work.tag)).filter(Boolean));
+  const usedNumbers=new Set(works.filter(work=>workCategoryId(work)===category).map(work=>numberFromTag(work.tag)).filter(Boolean));
   let firstNumber=numberInput.value?Number(numberInput.value):Math.max(0,...usedNumbers)+1;
-  if(category!=='study'){
+  if(category!=='study'||numberInput.value){
     const lastNumber=firstNumber+files.length-1;
     if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
       uploadStatus.textContent='La numerazione deve rimanere tra 1 e 9999.';
@@ -937,7 +945,7 @@ document.getElementById('uploadForm').onsubmit=async event=>{
       let uploaded;
       try{
         uploaded=await uploadImage(file);
-        const tag=category==='study'?'Study':numberedTag(String(firstNumber+index));
+        const tag=category==='study'&&!numberInput.value?'Study':numberedTag(category,String(firstNumber+index));
         const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
         const work={
           id:crypto.randomUUID(),
@@ -974,12 +982,33 @@ document.getElementById('uploadForm').onsubmit=async event=>{
 
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
       lbTitle=document.getElementById('lbTitle'),count=document.getElementById('count'),
-      lbDescription=document.getElementById('lbDescription');
+      lbDescription=document.getElementById('lbDescription'),
+      editOpenedWork=document.getElementById('editOpenedWork');
 let cur=0;
 function open(i){cur=i;show();lb.classList.add('open');document.body.style.overflow='hidden'}
-function show(){const w=works[cur],category=categories.find(item=>item.id===(w.category||(w.tag==='Study'?'study':'num')));
+function show(){const w=works[cur],category=categories.find(item=>item.id===workCategoryId(w));
   lbImg.src=w.src;lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
-  count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||''}
+  count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||'';
+  editOpenedWork.hidden=!currentUser;
+  editOpenedWork.dataset.workId=w.id;
+}
+editOpenedWork.onclick=()=>{
+  const index=works.findIndex(work=>work.id===editOpenedWork.dataset.workId);
+  if(index<0||!currentUser)return;
+  close();
+  manager.hidden=false;
+  const toggle=document.getElementById('manageToggle');
+  toggle.setAttribute('aria-expanded','true');
+  toggle.textContent='Nascondi gestione';
+  renderCategoryEditor();
+  renderEditor();
+  const row=workList.querySelector(`[data-work-id="${CSS.escape(works[index].id)}"]`);
+  if(!row)return;
+  row.classList.add('editing');
+  row.scrollIntoView({block:'center'});
+  row.querySelector('input[type="file"]')?.focus();
+  window.setTimeout(()=>row.classList.remove('editing'),2500);
+};
 function close(){lb.classList.remove('open');document.body.style.overflow=''}
 document.getElementById('prev').onclick=e=>{e.stopPropagation();cur=(cur-1+works.length)%works.length;show()};
 document.getElementById('next').onclick=e=>{e.stopPropagation();cur=(cur+1)%works.length;show()};
