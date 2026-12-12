@@ -93,15 +93,23 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
   </section>
   <section id="manager" aria-labelledby="managerTitle">
     <h2 id="managerTitle">Gestione immagini</h2>
-    <p class="manager-note">Carica, sostituisci o elimina immagini e modifica titolo e categoria. Le modifiche vengono salvate in questo browser, non sul server.</p>
-    <form class="upload-form" id="uploadForm">
-      <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/*" required></label>
-      <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" required></label>
-      <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
-      <button class="editor-button" type="submit">Aggiungi immagine</button>
+    <p class="manager-note">Le immagini sono visibili a tutti. Per modificarle, accedi con il tuo account.</p>
+    <form class="upload-form" id="loginForm">
+      <label class="editor-field">Email<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label class="editor-field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="editor-button" type="submit">Accedi</button>
     </form>
+    <button class="editor-button" id="logoutButton" type="button" hidden>Esci</button>
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
-    <div id="workList"></div>
+    <div id="editorTools" hidden>
+      <form class="upload-form" id="uploadForm">
+        <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+        <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" required></label>
+        <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
+        <button class="editor-button" type="submit">Aggiungi immagine</button>
+      </form>
+      <div id="workList"></div>
+    </div>
   </section>
   <div id="grid"></div>
 </div></main>
@@ -122,6 +130,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const defaultWorks = [
   {
@@ -225,7 +234,7 @@ const defaultWorks = [
     "tag": "#20"
   }
 ];
-let works = defaultWorks.map(work=>({...work}));
+let works = defaultWorks.map((work,position)=>({...work,id:work.src,position}));
 const grid = document.getElementById('grid');
 const floatStage = document.getElementById('floatStage');
 const floatCards = [];
@@ -310,8 +319,16 @@ document.getElementById('filters').onclick=e=>{
 
 const manager=document.getElementById('manager');
 const workList=document.getElementById('workList');
+const editorTools=document.getElementById('editorTools');
+const loginForm=document.getElementById('loginForm');
+const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
-let galleryDb;
+const SUPABASE_URL='https://zfccnysnuneccdxgonvh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sU1t0SZggj2YNABAz28pnQ_RUNZN2qy';
+const isConfigured=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE');
+const supabaseClient=isConfigured&&window.supabase
+  ?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)
+  :null;
 document.getElementById('manageToggle').onclick=e=>{
   const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
   e.currentTarget.setAttribute('aria-expanded',String(!expanded));
@@ -319,39 +336,12 @@ document.getElementById('manageToggle').onclick=e=>{
   e.currentTarget.textContent=expanded?'Gestisci immagini':'Nascondi pannello immagini';
 };
 function setEditorStatus(message){editorStatus.textContent=message}
-function openGalleryDatabase(){
-  return new Promise((resolve,reject)=>{
-    if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable'));return}
-    const request=indexedDB.open('sketch-portfolio',1);
-    request.onupgradeneeded=()=>request.result.createObjectStore('gallery');
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Could not open browser storage'));
-  });
-}
-function readStoredWorks(){
-  return new Promise((resolve,reject)=>{
-    const request=galleryDb.transaction('gallery','readonly').objectStore('gallery').get('works');
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Could not read browser storage'));
-  });
-}
-function persistWorks(){
-  return new Promise((resolve,reject)=>{
-    const transaction=galleryDb.transaction('gallery','readwrite');
-    transaction.objectStore('gallery').put(works,'works');
-    transaction.oncomplete=resolve;
-    transaction.onabort=()=>reject(transaction.error||new Error('Could not save gallery'));
-    transaction.onerror=()=>reject(transaction.error||new Error('Could not save gallery'));
-  });
-}
-function readImage(file){
-  return new Promise((resolve,reject)=>{
-    if(!file||!file.type.startsWith('image/')){reject(new Error('Seleziona un file immagine valido.'));return}
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(reader.error||new Error('Could not read image file'));
-    reader.readAsDataURL(file);
-  });
+function setEditorAccess(user){
+  loginForm.hidden=Boolean(user)||!isConfigured;
+  logoutButton.hidden=!user;
+  editorTools.hidden=!user;
+  if(user)renderEditor();
+  else workList.replaceChildren();
 }
 function nextNumberedTag(){
   const numbers=works.map(work=>Number(work.tag.match(/^#(\d+)$/)?.[1]||0));
@@ -365,6 +355,7 @@ function categorySelect(category){
 }
 function renderEditor(){
   workList.replaceChildren();
+  if(editorTools.hidden)return;
   works.forEach((work,index)=>{
     const row=document.createElement('div');
     row.className='work-row';
@@ -387,7 +378,7 @@ function renderEditor(){
     replaceLabel.textContent='Sostituisci immagine';
     const fileInput=document.createElement('input');
     fileInput.type='file';
-    fileInput.accept='image/*';
+    fileInput.accept='image/jpeg,image/png,image/webp,image/gif';
     replaceLabel.appendChild(fileInput);
     const saveButton=document.createElement('button');
     saveButton.type='button';
@@ -397,16 +388,36 @@ function renderEditor(){
       const newTitle=titleInput.value.trim();
       if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
       const previous=works[index];
+      let replacementPath;
       try{
-        const src=fileInput.files[0]?await readImage(fileInput.files[0]):previous.src;
-        works[index]={src,title:newTitle,tag:categoryInput.value==='study'?'Study':(previous.tag.startsWith('#')?previous.tag:nextNumberedTag())};
-        await persistWorks();
+        let src=previous.src;
+        if(fileInput.files[0]){
+          const uploaded=await uploadImage(fileInput.files[0]);
+          src=uploaded.src;
+          replacementPath=uploaded.path;
+        }
+        const updated={
+          src,
+          title:newTitle,
+          tag:categoryInput.value==='study'?'Study':(previous.tag.startsWith('#')?previous.tag:nextNumberedTag())
+        };
+        const {data,error}=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
+        if(error)throw error;
+        works[index]=data;
         renderGallery();
         renderEditor();
         setEditorStatus('Immagine salvata.');
       }catch(error){
-        works[index]=previous;
+        if(replacementPath)await supabaseClient.storage.from('gallery').remove([replacementPath]);
         setEditorStatus(`Salvataggio non riuscito: ${error.message}`);
+        return;
+      }
+      if(replacementPath){
+        const oldPath=storagePath(previous.src);
+        if(oldPath){
+          const {error}=await supabaseClient.storage.from('gallery').remove([oldPath]);
+          if(error)setEditorStatus(`Modifica salvata; non è stato possibile rimuovere il vecchio file: ${error.message}`);
+        }
       }
     };
     const deleteButton=document.createElement('button');
@@ -416,15 +427,19 @@ function renderEditor(){
     deleteButton.onclick=async()=>{
       if(works.length===1){setEditorStatus('Deve rimanere almeno un’immagine.');return}
       if(!window.confirm(`Eliminare “${work.title}”?`))return;
-      const removed=works.splice(index,1)[0];
       try{
-        await persistWorks();
+        const {error}=await supabaseClient.from('works').delete().eq('id',work.id);
+        if(error)throw error;
+        works=works.filter(item=>item.id!==work.id);
         renderGallery();
         renderEditor();
+        const oldPath=storagePath(work.src);
+        if(oldPath){
+          const {error:storageError}=await supabaseClient.storage.from('gallery').remove([oldPath]);
+          if(storageError)throw new Error(`Immagine rimossa dalla galleria ma file non eliminato: ${storageError.message}`);
+        }
         setEditorStatus('Immagine eliminata.');
       }catch(error){
-        works.splice(index,0,removed);
-        renderEditor();
         setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
       }
     };
@@ -432,26 +447,134 @@ function renderEditor(){
     workList.appendChild(row);
   });
 }
+function storagePath(src){
+  const marker='/storage/v1/object/public/gallery/';
+  const start=src.indexOf(marker);
+  return start<0?null:decodeURIComponent(src.slice(start+marker.length));
+}
+async function uploadImage(file){
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+  if(!file||!extensions[file.type])throw new Error('Usa un’immagine JPG, PNG, WebP o GIF.');
+  if(file.size>10*1024*1024)throw new Error('L’immagine non può superare 10 MB.');
+  const extension=extensions[file.type];
+  const path=`${crypto.randomUUID()}.${extension}`;
+  const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{
+    cacheControl:'3600',
+    contentType:file.type,
+    upsert:false
+  });
+  if(error)throw error;
+  const {data}=supabaseClient.storage.from('gallery').getPublicUrl(path);
+  return {path,src:data.publicUrl};
+}
+async function loadWorks(seedIfEmpty=false){
+  if(!supabaseClient)return;
+  const {data,error}=await supabaseClient.from('works').select('*').order('position');
+  if(error){
+    setEditorStatus(`Impossibile caricare le immagini condivise: ${error.message}`);
+    return;
+  }
+  if(data.length){
+    works=data;
+    renderGallery();
+    renderEditor();
+    return;
+  }
+  if(seedIfEmpty){
+    let initialWorks=defaultWorks;
+    const legacy=await readLegacyWorks();
+    if(legacy?.length&&legacy.every(work=>typeof work.src==='string'&&typeof work.title==='string'&&typeof work.tag==='string')){
+      if(!window.confirm('Sono state trovate modifiche salvate solo in questo browser. Vuoi importarle nella galleria condivisa?')){
+        setEditorStatus('Importazione annullata; la galleria condivisa non è stata inizializzata.');
+        return;
+      }
+      initialWorks=legacy;
+    }
+    const seed=[];
+    const uploadedPaths=[];
+    try{
+      for(const [position,work] of initialWorks.entries()){
+        let src=work.src;
+        if(src.startsWith('data:')){
+          const blob=await fetch(src).then(response=>response.blob());
+          const file=new File([blob],`import.${blob.type.split('/')[1]||'img'}`,{type:blob.type});
+          const uploaded=await uploadImage(file);
+          src=uploaded.src;
+          uploadedPaths.push(uploaded.path);
+        }
+        seed.push({...work,id:crypto.randomUUID(),position,src});
+      }
+      const {data:created,error:insertError}=await supabaseClient.from('works').insert(seed).select();
+      if(insertError)throw insertError;
+      works=created.sort((a,b)=>a.position-b.position);
+      setEditorStatus(initialWorks===defaultWorks?'Galleria condivisa inizializzata.':'Modifiche locali importate nella galleria condivisa.');
+    }catch(error){
+      if(uploadedPaths.length)await supabaseClient.storage.from('gallery').remove(uploadedPaths);
+      setEditorStatus(`Inizializzazione della galleria non riuscita: ${error.message}`);
+      return;
+    }
+  }else{
+    works=[];
+  }
+  renderGallery();
+  renderEditor();
+}
+function readLegacyWorks(){
+  return new Promise(resolve=>{
+    if(!('indexedDB' in window)){resolve(null);return}
+    const request=indexedDB.open('sketch-portfolio',1);
+    request.onupgradeneeded=()=>request.transaction.abort();
+    request.onerror=()=>resolve(null);
+    request.onsuccess=()=>{
+      const database=request.result;
+      if(!database.objectStoreNames.contains('gallery')){database.close();resolve(null);return}
+      const transaction=database.transaction('gallery','readonly');
+      const getRequest=transaction.objectStore('gallery').get('works');
+      getRequest.onsuccess=()=>resolve(getRequest.result);
+      getRequest.onerror=()=>resolve(null);
+      transaction.oncomplete=()=>database.close();
+      transaction.onerror=()=>database.close();
+    };
+  });
+}
+loginForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signInWithPassword({
+    email:document.getElementById('loginEmail').value.trim(),
+    password:document.getElementById('loginPassword').value
+  });
+  if(error)setEditorStatus(`Accesso non riuscito: ${error.message}`);
+};
+logoutButton.onclick=async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)setEditorStatus(`Uscita non riuscita: ${error.message}`);
+};
 document.getElementById('uploadForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget;
   const file=document.getElementById('newImage').files[0];
   const title=document.getElementById('newTitle').value.trim();
   if(!title){setEditorStatus('Il titolo non può essere vuoto.');return}
+  let uploaded;
   try{
-    const src=await readImage(file);
-    works.push({src,title,tag:document.getElementById('newCategory').value==='study'?'Study':nextNumberedTag()});
-    try{
-      await persistWorks();
-    }catch(error){
-      works.pop();
-      throw error;
-    }
+    uploaded=await uploadImage(file);
+    const work={
+      id:crypto.randomUUID(),
+      position:Math.max(-1,...works.map(item=>item.position))+1,
+      src:uploaded.src,
+      title,
+      tag:document.getElementById('newCategory').value==='study'?'Study':nextNumberedTag()
+    };
+    const {data,error}=await supabaseClient.from('works').insert(work).select().single();
+    if(error)throw error;
+    works.push(data);
     form.reset();
     renderGallery();
     renderEditor();
     setEditorStatus('Immagine aggiunta.');
   }catch(error){
+    if(uploaded)await supabaseClient.storage.from('gallery').remove([uploaded.path]);
     setEditorStatus(`Caricamento non riuscito: ${error.message}`);
   }
 };
@@ -474,16 +597,18 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')document.getElementById('next').click();
 });
 renderGallery();
-renderEditor();
-openGalleryDatabase().then(async database=>{
-  galleryDb=database;
-  const saved=await readStoredWorks();
-  if(Array.isArray(saved)&&saved.length&&saved.every(work=>typeof work.src==='string'&&typeof work.title==='string'&&typeof work.tag==='string')){
-    works=saved;
-    renderGallery();
-    renderEditor();
-  }
-}).catch(error=>setEditorStatus(`Salvataggio non disponibile in questo browser: ${error.message}`));
+setEditorAccess(null);
+if(!isConfigured){
+  setEditorStatus('Configura Supabase (URL del progetto e chiave pubblicabile) per condividere le immagini tra tutti i visitatori.');
+}else if(!window.supabase){
+  setEditorStatus('Impossibile caricare il client Supabase. Controlla la connessione e ricarica la pagina.');
+}else{
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    const user=session?.user||null;
+    setEditorAccess(user);
+    window.setTimeout(()=>loadWorks(Boolean(user)),0);
+  });
+}
 </script>
 </body>
 </html>

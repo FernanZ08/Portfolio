@@ -1,0 +1,11 @@
+# Shared image gallery setup
+
+GitHub Pages is static, so images and edits need a shared storage service. This site uses Supabase; visitors can read the gallery, while only signed-in users can edit it.
+
+1. Create a Supabase project on the free plan.
+2. In the Supabase SQL Editor, run the contents of `supabase-setup.sql`.
+3. In **Authentication → Settings**, disable new user sign-ups. Create your own account from **Authentication → Users**.
+4. In **Project Settings → API**, copy the project URL and the publishable key. In `index.html`, replace `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with those values. Do not use or publish the `service_role` key.
+5. Publish the updated site. Sign in through **Gestione immagini** to initialize the shared gallery and manage it.
+
+The first sign-in checks for edits saved in the current browser's old local gallery and offers to import them. If none are found, it initializes the shared gallery from the works listed in `index.html`. Uploaded images can be JPG, PNG, WebP, or GIF, up to 10 MB.
