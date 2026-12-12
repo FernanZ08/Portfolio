@@ -20,6 +20,24 @@ h1{font-size:clamp(34px,6vw,58px);font-weight:600;margin:14px 0 10px;line-height
 nav{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
 nav button{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;transition:.2s}
 nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
+.manage-toggle{margin-top:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
+.manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
+#manager{margin:28px 0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#manager[hidden]{display:none}
+#manager h2{font-size:20px;margin-bottom:8px}
+.manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
+.upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.editor-field input,.editor-field select,.work-row input,.work-row select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
+.editor-field input[type=file],.work-row input[type=file]{font-size:11px}
+.editor-button{background:none;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:12px;padding:9px 12px;cursor:pointer}
+.editor-button:hover{border-color:var(--accent);color:var(--accent)}
+.editor-button.danger:hover{border-color:#d66;color:#f99}
+#workList{display:grid;gap:10px;margin-top:16px}
+.work-row{display:grid;grid-template-columns:56px minmax(100px,1fr) minmax(120px,.8fr) minmax(150px,1fr) auto auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
+.work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
+.work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+@media(max-width:700px){.work-row{grid-template-columns:48px 1fr 1fr}.work-row img{width:48px;height:48px}.work-row .replace-field{grid-column:2/4}.work-row button{grid-row:3}}
 
 #grid{columns:3 280px;column-gap:18px;padding:36px 0 20px}
 .showcase{max-width:860px;margin:34px auto 0}
@@ -65,12 +83,25 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <button data-f="num">编号系列</button>
     <button data-f="study">速写练习</button>
   </nav>
+  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="true" aria-controls="manager">Nascondi pannello immagini</button>
 </div></header>
 
 <main><div class="wrap">
   <section class="showcase" aria-label="Floating artwork preview">
     <p class="showcase-hint">Floating preview · New works every 30 seconds · Click an image to open</p>
     <div class="float-stage" id="floatStage"></div>
+  </section>
+  <section id="manager" aria-labelledby="managerTitle">
+    <h2 id="managerTitle">Gestione immagini</h2>
+    <p class="manager-note">Carica, sostituisci o elimina immagini e modifica titolo e categoria. Le modifiche vengono salvate in questo browser, non sul server.</p>
+    <form class="upload-form" id="uploadForm">
+      <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/*" required></label>
+      <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" required></label>
+      <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
+      <button class="editor-button" type="submit">Aggiungi immagine</button>
+    </form>
+    <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
+    <div id="workList"></div>
   </section>
   <div id="grid"></div>
 </div></main>
@@ -92,7 +123,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 </div>
 
 <script>
-const works = [
+const defaultWorks = [
   {
     "src": "images/01-apple.jpg",
     "title": "Apple",
@@ -194,6 +225,7 @@ const works = [
     "tag": "#20"
   }
 ];
+let works = defaultWorks.map(work=>({...work}));
 const grid = document.getElementById('grid');
 const floatStage = document.getElementById('floatStage');
 const floatCards = [];
@@ -203,23 +235,9 @@ const floatPositions = [
   {left:'53%',top:'20%',x:'-16px',y:'32px',rotation:'-7deg',endRotation:'5deg',duration:'7.2s',delay:'-2.1s'},
   {left:'66%',top:'40%',x:'20px',y:'-20px',rotation:'11deg',endRotation:'-1deg',duration:'6.2s',delay:'-4.4s'}
 ];
-floatPositions.forEach((position,i)=>{
-  const w=works[i],card=document.createElement('button');
-  card.type='button';
-  card.className='float-card';
-  card.dataset.workIndex=i;
-  card.setAttribute('aria-label',`Open ${w.title}`);
-  card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
-  const img=document.createElement('img');
-  img.src=w.src;
-  img.alt=w.title;
-  card.appendChild(img);
-  card.addEventListener('click',()=>open(Number(card.dataset.workIndex)));
-  floatStage.appendChild(card);
-  floatCards.push(card);
-});
 let showcaseStart=0;
 window.setInterval(()=>{
+  if(!works.length)return;
   showcaseStart=(showcaseStart+floatCards.length)%works.length;
   floatCards.forEach((card,slot)=>{
     const workIndex=(showcaseStart+slot)%works.length,w=works[workIndex];
@@ -234,14 +252,52 @@ window.setInterval(()=>{
     },250);
   });
 },30000);
-works.forEach((w,i)=>{
-  const c=document.createElement('figure');c.className='card';c.dataset.i=i;
-  c.dataset.f = w.tag==='Study' ? 'study' : 'num';
-  const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
-  c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
-  c.innerHTML=`<img loading="lazy" src="${w.src}" alt="${w.title}"><figcaption class="cap"><b>${w.title}</b><span>${w.tag}</span></figcaption>`;
-  c.onclick=()=>open(i);grid.appendChild(c);
-});
+function renderGallery(){
+  floatStage.replaceChildren();
+  floatCards.length=0;
+  grid.replaceChildren();
+  floatPositions.slice(0,works.length).forEach((position,i)=>{
+    const w=works[i],card=document.createElement('button');
+    card.type='button';
+    card.className='float-card';
+    card.dataset.workIndex=i;
+    card.setAttribute('aria-label',`Open ${w.title}`);
+    card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
+    const img=document.createElement('img');
+    img.src=w.src;
+    img.alt=w.title;
+    card.appendChild(img);
+    card.addEventListener('click',()=>open(Number(card.dataset.workIndex)));
+    floatStage.appendChild(card);
+    floatCards.push(card);
+  });
+  works.forEach((w,i)=>{
+    const c=document.createElement('figure');
+    c.className='card';
+    c.dataset.i=i;
+    c.dataset.f=w.tag==='Study'?'study':'num';
+    const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
+    c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
+    const img=document.createElement('img');
+    img.loading='lazy';
+    img.src=w.src;
+    img.alt=w.title;
+    const caption=document.createElement('figcaption');
+    caption.className='cap';
+    const title=document.createElement('b');
+    title.textContent=w.title;
+    const tag=document.createElement('span');
+    tag.textContent=w.tag;
+    caption.append(title,tag);
+    c.append(img,caption);
+    c.onclick=()=>open(i);
+    grid.appendChild(c);
+  });
+  const activeFilter=document.querySelector('#filters button.on')?.dataset.f||'all';
+  document.querySelectorAll('.card').forEach(card=>{
+    card.classList.toggle('hide',activeFilter!=='all'&&card.dataset.f!==activeFilter);
+  });
+}
 
 document.getElementById('filters').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -250,6 +306,154 @@ document.getElementById('filters').onclick=e=>{
   document.querySelectorAll('.card').forEach(c=>{
     c.classList.toggle('hide', b.dataset.f!=='all' && c.dataset.f!==b.dataset.f);
   });
+};
+
+const manager=document.getElementById('manager');
+const workList=document.getElementById('workList');
+const editorStatus=document.getElementById('editorStatus');
+let galleryDb;
+document.getElementById('manageToggle').onclick=e=>{
+  const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
+  e.currentTarget.setAttribute('aria-expanded',String(!expanded));
+  manager.hidden=expanded;
+  e.currentTarget.textContent=expanded?'Gestisci immagini':'Nascondi pannello immagini';
+};
+function setEditorStatus(message){editorStatus.textContent=message}
+function openGalleryDatabase(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable'));return}
+    const request=indexedDB.open('sketch-portfolio',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('gallery');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Could not open browser storage'));
+  });
+}
+function readStoredWorks(){
+  return new Promise((resolve,reject)=>{
+    const request=galleryDb.transaction('gallery','readonly').objectStore('gallery').get('works');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Could not read browser storage'));
+  });
+}
+function persistWorks(){
+  return new Promise((resolve,reject)=>{
+    const transaction=galleryDb.transaction('gallery','readwrite');
+    transaction.objectStore('gallery').put(works,'works');
+    transaction.oncomplete=resolve;
+    transaction.onabort=()=>reject(transaction.error||new Error('Could not save gallery'));
+    transaction.onerror=()=>reject(transaction.error||new Error('Could not save gallery'));
+  });
+}
+function readImage(file){
+  return new Promise((resolve,reject)=>{
+    if(!file||!file.type.startsWith('image/')){reject(new Error('Seleziona un file immagine valido.'));return}
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error||new Error('Could not read image file'));
+    reader.readAsDataURL(file);
+  });
+}
+function nextNumberedTag(){
+  const numbers=works.map(work=>Number(work.tag.match(/^#(\d+)$/)?.[1]||0));
+  return '#'+String(Math.max(0,...numbers)+1).padStart(2,'0');
+}
+function categorySelect(category){
+  const select=document.createElement('select');
+  select.innerHTML='<option value="num">Serie numerata</option><option value="study">Studio</option>';
+  select.value=category;
+  return select;
+}
+function renderEditor(){
+  workList.replaceChildren();
+  works.forEach((work,index)=>{
+    const row=document.createElement('div');
+    row.className='work-row';
+    const image=document.createElement('img');
+    image.src=work.src;
+    image.alt=work.title;
+    const titleLabel=document.createElement('label');
+    titleLabel.textContent='Titolo';
+    const titleInput=document.createElement('input');
+    titleInput.type='text';
+    titleInput.maxLength=120;
+    titleInput.value=work.title;
+    titleLabel.appendChild(titleInput);
+    const categoryLabel=document.createElement('label');
+    categoryLabel.textContent='Categoria';
+    const categoryInput=categorySelect(work.tag==='Study'?'study':'num');
+    categoryLabel.appendChild(categoryInput);
+    const replaceLabel=document.createElement('label');
+    replaceLabel.className='replace-field';
+    replaceLabel.textContent='Sostituisci immagine';
+    const fileInput=document.createElement('input');
+    fileInput.type='file';
+    fileInput.accept='image/*';
+    replaceLabel.appendChild(fileInput);
+    const saveButton=document.createElement('button');
+    saveButton.type='button';
+    saveButton.className='editor-button';
+    saveButton.textContent='Salva';
+    saveButton.onclick=async()=>{
+      const newTitle=titleInput.value.trim();
+      if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
+      const previous=works[index];
+      try{
+        const src=fileInput.files[0]?await readImage(fileInput.files[0]):previous.src;
+        works[index]={src,title:newTitle,tag:categoryInput.value==='study'?'Study':(previous.tag.startsWith('#')?previous.tag:nextNumberedTag())};
+        await persistWorks();
+        renderGallery();
+        renderEditor();
+        setEditorStatus('Immagine salvata.');
+      }catch(error){
+        works[index]=previous;
+        setEditorStatus(`Salvataggio non riuscito: ${error.message}`);
+      }
+    };
+    const deleteButton=document.createElement('button');
+    deleteButton.type='button';
+    deleteButton.className='editor-button danger';
+    deleteButton.textContent='Elimina';
+    deleteButton.onclick=async()=>{
+      if(works.length===1){setEditorStatus('Deve rimanere almeno un’immagine.');return}
+      if(!window.confirm(`Eliminare “${work.title}”?`))return;
+      const removed=works.splice(index,1)[0];
+      try{
+        await persistWorks();
+        renderGallery();
+        renderEditor();
+        setEditorStatus('Immagine eliminata.');
+      }catch(error){
+        works.splice(index,0,removed);
+        renderEditor();
+        setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
+      }
+    };
+    row.append(image,titleLabel,categoryLabel,replaceLabel,saveButton,deleteButton);
+    workList.appendChild(row);
+  });
+}
+document.getElementById('uploadForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const file=document.getElementById('newImage').files[0];
+  const title=document.getElementById('newTitle').value.trim();
+  if(!title){setEditorStatus('Il titolo non può essere vuoto.');return}
+  try{
+    const src=await readImage(file);
+    works.push({src,title,tag:document.getElementById('newCategory').value==='study'?'Study':nextNumberedTag()});
+    try{
+      await persistWorks();
+    }catch(error){
+      works.pop();
+      throw error;
+    }
+    form.reset();
+    renderGallery();
+    renderEditor();
+    setEditorStatus('Immagine aggiunta.');
+  }catch(error){
+    setEditorStatus(`Caricamento non riuscito: ${error.message}`);
+  }
 };
 
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
@@ -269,6 +473,17 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')document.getElementById('prev').click();
   if(e.key==='ArrowRight')document.getElementById('next').click();
 });
+renderGallery();
+renderEditor();
+openGalleryDatabase().then(async database=>{
+  galleryDb=database;
+  const saved=await readStoredWorks();
+  if(Array.isArray(saved)&&saved.length&&saved.every(work=>typeof work.src==='string'&&typeof work.title==='string'&&typeof work.tag==='string')){
+    works=saved;
+    renderGallery();
+    renderEditor();
+  }
+}).catch(error=>setEditorStatus(`Salvataggio non disponibile in questo browser: ${error.message}`));
 </script>
 </body>
 </html>
