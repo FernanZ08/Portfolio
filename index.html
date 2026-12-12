@@ -90,7 +90,9 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 
 #lb{position:fixed;inset:0;background:rgba(8,7,6,.94);display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;padding:24px}
 #lb.open{display:flex}
-#lb img{max-width:94vw;max-height:82vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb .lb-stage{position:relative;display:inline-flex;max-width:94vw}
+#lb img{display:block;max-width:94vw;max-height:82vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb #editOpenedWork{position:absolute;right:12px;bottom:12px;width:auto;height:auto;border-radius:5px;background:rgba(18,17,16,.92);box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #lb .bar{display:flex;align-items:center;gap:22px;margin-top:18px;color:var(--ink);font-size:14px}
 #lb .bar button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:16px}
 #lb .bar button:hover{border-color:var(--accent);color:var(--accent)}
@@ -161,11 +163,13 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 
 <div id="lb" role="dialog" aria-modal="true">
   <button class="close" aria-label="关闭">×</button>
-  <img id="lbImg" src="" alt="">
+  <div class="lb-stage">
+    <img id="lbImg" src="" alt="">
+    <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
+  </div>
   <div class="bar">
     <button id="prev" aria-label="上一张">‹</button>
     <div><span id="lbTitle"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
-    <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
     <button id="next" aria-label="下一张">›</button>
   </div>
 </div>
