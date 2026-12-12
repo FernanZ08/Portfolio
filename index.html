@@ -35,6 +35,13 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button:disabled{opacity:.55;cursor:wait}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
+#editorTools[hidden],#loginForm[hidden],#logoutButton[hidden]{display:none}
+.category-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.category-manager h3{font-size:16px;margin-bottom:10px}
+.category-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.category-list{display:grid;gap:8px;margin-top:12px}
+.category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
 #workList{display:grid;gap:10px;margin-top:16px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
 .work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
@@ -102,8 +109,8 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <div class="float-stage" id="floatStage"></div>
   </section>
   <section id="manager" hidden aria-labelledby="managerTitle">
-    <h2 id="managerTitle">Gestione immagini</h2>
-    <p class="manager-note">Le immagini sono visibili a tutti. Per modificarle, accedi con il tuo account.</p>
+    <h2 id="managerTitle">Accedi per gestire</h2>
+    <p class="manager-note" id="managerNote" hidden>Le immagini sono visibili a tutti.</p>
     <form class="upload-form" id="loginForm">
       <label class="editor-field">Email<input id="loginEmail" type="email" autocomplete="username" required></label>
       <label class="editor-field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
@@ -115,11 +122,19 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
       <form class="upload-form" id="uploadForm">
         <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-required="true"></label>
         <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" aria-required="true"></label>
-        <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
+        <label class="editor-field">Categoria<select id="newCategory"></select></label>
         <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
         <label class="editor-field">Descrizione (facoltativa)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
         <button class="editor-button" type="submit">Aggiungi immagine</button>
       </form>
+      <section class="category-manager" aria-labelledby="categoryTitle">
+        <h3 id="categoryTitle">Categorie</h3>
+        <form class="category-form" id="categoryForm">
+          <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
+          <button class="editor-button" type="submit">Aggiungi categoria</button>
+        </form>
+        <div class="category-list" id="categoryList"></div>
+      </section>
       <div id="workList"></div>
     </div>
   </section>
@@ -246,7 +261,12 @@ const defaultWorks = [
     "tag": "#20"
   }
 ];
-let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:''}));
+const defaultCategories=[
+  {id:'num',name:'Serie numerata',position:0,is_system:true},
+  {id:'study',name:'Studio',position:1,is_system:true}
+];
+let categories=defaultCategories.map(category=>({...category}));
+let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:'',category:work.tag==='Study'?'study':'num'}));
 const grid = document.getElementById('grid');
 const floatStage = document.getElementById('floatStage');
 const floatCards = [];
@@ -277,6 +297,7 @@ function renderGallery(){
   floatStage.replaceChildren();
   floatCards.length=0;
   grid.replaceChildren();
+  renderFilters();
   floatPositions.slice(0,works.length).forEach((position,i)=>{
     const w=works[i],card=document.createElement('button');
     card.type='button';
@@ -296,7 +317,7 @@ function renderGallery(){
     const c=document.createElement('figure');
     c.className='card';
     c.dataset.i=i;
-    c.dataset.f=w.tag==='Study'?'study':'num';
+    c.dataset.f=w.category||(w.tag==='Study'?'study':'num');
     const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
     c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
     const img=document.createElement('img');
@@ -317,7 +338,8 @@ function renderGallery(){
       captionText.appendChild(description);
     }
     const tag=document.createElement('span');
-    tag.textContent=w.tag;
+    const category=categories.find(item=>item.id===(w.category||(w.tag==='Study'?'study':'num')));
+    tag.textContent=category&&!category.is_system?`${category.name} · ${w.tag}`:w.tag;
     caption.append(captionText,tag);
     c.append(img,caption);
     c.onclick=()=>open(i);
@@ -326,6 +348,29 @@ function renderGallery(){
   const activeFilter=document.querySelector('#filters button.on')?.dataset.f||'all';
   document.querySelectorAll('.card').forEach(card=>{
     card.classList.toggle('hide',activeFilter!=='all'&&card.dataset.f!==activeFilter);
+  });
+}
+
+function renderFilters(){
+  const filters=document.getElementById('filters');
+  const activeFilter=filters.querySelector('button.on')?.dataset.f||'all';
+  filters.replaceChildren();
+  const allButton=document.createElement('button');
+  allButton.type='button';
+  allButton.dataset.f='all';
+  allButton.textContent='Tutte';
+  filters.appendChild(allButton);
+  categories.forEach(category=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.f=category.id;
+    button.textContent=category.name;
+    filters.appendChild(button);
+  });
+  const selected=Array.from(filters.querySelectorAll('button')).find(button=>button.dataset.f===activeFilter)||filters.querySelector('button[data-f="all"]');
+  selected.classList.add('on');
+  document.querySelectorAll('.card').forEach(card=>{
+    card.classList.toggle('hide',selected.dataset.f!=='all'&&card.dataset.f!==selected.dataset.f);
   });
 }
 
@@ -344,6 +389,8 @@ const editorTools=document.getElementById('editorTools');
 const loginForm=document.getElementById('loginForm');
 const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
+const managerTitle=document.getElementById('managerTitle');
+const managerNote=document.getElementById('managerNote');
 const SUPABASE_URL='https://zfccnysnuneccdxgonvh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sU1t0SZggj2YNABAz28pnQ_RUNZN2qy';
 const isConfigured=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE');
@@ -361,7 +408,9 @@ function setEditorAccess(user){
   loginForm.hidden=Boolean(user)||!isConfigured;
   logoutButton.hidden=!user;
   editorTools.hidden=!user;
-  if(user)renderEditor();
+  managerTitle.textContent=user?'Gestione immagini':'Accedi per gestire';
+  managerNote.hidden=!user;
+  if(user){renderCategoryEditor();renderEditor()}
   else workList.replaceChildren();
 }
 function numberFromTag(tag){
@@ -383,10 +432,104 @@ function numberedTag(value,exceptId=null){
 }
 function categorySelect(category){
   const select=document.createElement('select');
-  select.innerHTML='<option value="num">Serie numerata</option><option value="study">Studio</option>';
-  select.value=category;
+  categories.forEach(item=>{
+    const option=document.createElement('option');
+    option.value=item.id;
+    option.textContent=item.name;
+    select.appendChild(option);
+  });
+  select.value=categories.some(item=>item.id===category)?category:categories[0]?.id||'';
   return select;
 }
+function renderCategorySelect(){
+  const select=document.getElementById('newCategory');
+  const selected=select.value||categories[0]?.id||'';
+  select.replaceChildren();
+  categories.forEach(category=>{
+    const option=document.createElement('option');
+    option.value=category.id;
+    option.textContent=category.name;
+    select.appendChild(option);
+  });
+  select.value=categories.some(category=>category.id===selected)?selected:categories[0]?.id||'';
+}
+function renderCategoryEditor(){
+  renderCategorySelect();
+  const list=document.getElementById('categoryList');
+  list.replaceChildren();
+  categories.forEach(category=>{
+    const row=document.createElement('div');
+    row.className='category-row';
+    const input=document.createElement('input');
+    input.type='text';
+    input.maxLength=40;
+    input.value=category.name;
+    input.setAttribute('aria-label',`Nome categoria ${category.name}`);
+    const save=document.createElement('button');
+    save.type='button';
+    save.className='editor-button';
+    save.textContent='Salva';
+    save.onclick=async()=>{
+      const name=input.value.trim();
+      if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return}
+      if(categories.some(item=>item.id!==category.id&&item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+        setEditorStatus('Esiste già una categoria con questo nome.');
+        return;
+      }
+      const {data,error}=await supabaseClient.from('categories').update({name}).eq('id',category.id).select().single();
+      if(error){setEditorStatus(`Modifica categoria non riuscita: ${error.message}`);return}
+      categories=categories.map(item=>item.id===category.id?data:item);
+      renderCategoryEditor();
+      renderEditor();
+      renderGallery();
+      setEditorStatus('Categoria aggiornata.');
+    };
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='editor-button danger';
+    remove.textContent='Elimina';
+    remove.disabled=category.is_system;
+    remove.title=category.is_system?'Le categorie predefinite non si possono eliminare':'';
+    remove.onclick=async()=>{
+      if(category.is_system)return;
+      if(works.some(work=>work.category===category.id)){
+        setEditorStatus('Sposta prima le immagini in un’altra categoria, poi potrai eliminarla.');
+        return;
+      }
+      if(!window.confirm(`Eliminare la categoria “${category.name}”?`))return;
+      const {error}=await supabaseClient.from('categories').delete().eq('id',category.id);
+      if(error){setEditorStatus(`Eliminazione categoria non riuscita: ${error.message}`);return}
+      categories=categories.filter(item=>item.id!==category.id);
+      renderCategoryEditor();
+      renderEditor();
+      renderGallery();
+      setEditorStatus('Categoria eliminata.');
+    };
+    row.append(input,save,remove);
+    list.appendChild(row);
+  });
+}
+document.getElementById('categoryForm').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const input=document.getElementById('categoryName');
+  const name=input.value.trim();
+  if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return}
+  if(categories.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+    setEditorStatus('Esiste già una categoria con questo nome.');
+    return;
+  }
+  const category={id:crypto.randomUUID(),name,position:Math.max(-1,...categories.map(item=>item.position))+1,is_system:false};
+  const {data,error}=await supabaseClient.from('categories').insert(category).select().single();
+  if(error){setEditorStatus(`Aggiunta categoria non riuscita: ${error.message}`);return}
+  categories.push(data);
+  categories.sort((a,b)=>a.position-b.position);
+  form.reset();
+  renderCategoryEditor();
+  renderEditor();
+  renderGallery();
+  setEditorStatus('Categoria aggiunta.');
+};
 function renderEditor(){
   workList.replaceChildren();
   if(editorTools.hidden)return;
@@ -405,7 +548,7 @@ function renderEditor(){
     titleLabel.appendChild(titleInput);
     const categoryLabel=document.createElement('label');
     categoryLabel.textContent='Categoria';
-    const categoryInput=categorySelect(work.tag==='Study'?'study':'num');
+    const categoryInput=categorySelect(work.category||(work.tag==='Study'?'study':'num'));
     categoryLabel.appendChild(categoryInput);
     const numberLabel=document.createElement('label');
     numberLabel.textContent='Numero';
@@ -458,6 +601,7 @@ function renderEditor(){
           src,
           title:newTitle,
           tag,
+          category:categoryInput.value,
           description:descriptionInput.value.trim()
         };
         const {data,error}=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
@@ -529,9 +673,20 @@ async function uploadImage(file){
 }
 async function loadWorks(seedIfEmpty=false){
   if(!supabaseClient)return;
+  const {data:loadedCategories,error:categoryError}=await supabaseClient.from('categories').select('*').order('position');
+  if(categoryError){
+    categories=defaultCategories.map(category=>({...category}));
+    setEditorStatus(`Impossibile caricare le categorie. Esegui lo script SQL aggiornato in Supabase: ${categoryError.message}`);
+  }else if(loadedCategories.length){
+    categories=loadedCategories;
+  }else{
+    categories=defaultCategories.map(category=>({...category}));
+  }
+  renderFilters();
+  renderCategoryEditor();
   const {data,error}=await supabaseClient.from('works').select('*').order('position');
   if(error){
-    setEditorStatus(`Impossibile caricare le immagini condivise: ${error.message}`);
+    setEditorStatus(`Impossibile caricare le immagini condivise. Verifica di aver eseguito lo script SQL aggiornato: ${error.message}`);
     return;
   }
   if(data.length){
@@ -562,7 +717,7 @@ async function loadWorks(seedIfEmpty=false){
           src=uploaded.src;
           uploadedPaths.push(uploaded.path);
         }
-        seed.push({...work,id:crypto.randomUUID(),position,src,description:work.description||''});
+        seed.push({...work,id:crypto.randomUUID(),position,src,description:work.description||'',category:work.tag==='Study'?'study':'num'});
       }
       const {data:created,error:insertError}=await supabaseClient.from('works').insert(seed).select();
       if(insertError)throw insertError;
@@ -635,6 +790,7 @@ document.getElementById('uploadForm').onsubmit=async event=>{
       src:uploaded.src,
       title,
       tag,
+      category:document.getElementById('newCategory').value,
       description:descriptionInput.value.trim()
     };
     const {data,error}=await supabaseClient.from('works').insert(work).select().single();
@@ -661,7 +817,8 @@ const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
       lbDescription=document.getElementById('lbDescription');
 let cur=0;
 function open(i){cur=i;show();lb.classList.add('open');document.body.style.overflow='hidden'}
-function show(){const w=works[cur];lbImg.src=w.src;lbTitle.textContent=w.title+'  '+w.tag;
+function show(){const w=works[cur],category=categories.find(item=>item.id===(w.category||(w.tag==='Study'?'study':'num')));
+  lbImg.src=w.src;lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
   count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||''}
 function close(){lb.classList.remove('open');document.body.style.overflow=''}
 document.getElementById('prev').onclick=e=>{e.stopPropagation();cur=(cur-1+works.length)%works.length;show()};

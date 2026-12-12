@@ -1,14 +1,80 @@
+create table if not exists public.categories (
+  id text primary key,
+  name text not null unique,
+  position integer not null,
+  is_system boolean not null default false
+);
+
+insert into public.categories (id, name, position, is_system)
+values
+  ('num', 'Serie numerata', 0, true),
+  ('study', 'Studio', 1, true)
+on conflict (id) do nothing;
+
 create table if not exists public.works (
   id text primary key,
   position integer not null,
   src text not null,
   title text not null,
   tag text not null,
-  description text not null default ''
+  description text not null default '',
+  category text not null default 'num' references public.categories(id)
 );
 
 alter table public.works
   add column if not exists description text not null default '';
+
+alter table public.works
+  add column if not exists category text not null default 'num';
+
+update public.works
+set category = 'study'
+where tag = 'Study' and category = 'num';
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'works_category_fkey'
+      and conrelid = 'public.works'::regclass
+  ) then
+    alter table public.works
+      add constraint works_category_fkey
+      foreign key (category) references public.categories(id);
+  end if;
+end;
+$$;
+
+alter table public.categories enable row level security;
+
+grant select on public.categories to anon, authenticated;
+grant insert, update, delete on public.categories to authenticated;
+
+drop policy if exists "Anyone can view categories" on public.categories;
+create policy "Anyone can view categories"
+  on public.categories for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Authenticated users can add categories" on public.categories;
+create policy "Authenticated users can add categories"
+  on public.categories for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "Authenticated users can update categories" on public.categories;
+create policy "Authenticated users can update categories"
+  on public.categories for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "Authenticated users can delete categories" on public.categories;
+create policy "Authenticated users can delete categories"
+  on public.categories for delete
+  to authenticated
+  using (true);
 
 alter table public.works enable row level security;
 
