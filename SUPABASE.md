@@ -1,11 +1,13 @@
-# Shared image gallery setup
+# Configurazione della galleria e degli accessi
 
-GitHub Pages is static, so images and edits need a shared storage service. This site uses Supabase; visitors can read the gallery, while only signed-in users can edit it.
+Il sito statico usa Supabase per condividere opere, contenuti e ruoli. I visitatori possono vedere la galleria senza accedere; gli utenti autenticati hanno permessi di sola lettura, modifica o amministrazione.
 
-1. Create a Supabase project on the free plan.
-2. In the Supabase SQL Editor, run the contents of `supabase-setup.sql`. If the gallery is already configured, run the updated script again to add the description and category columns and create the categories table.
-3. In **Authentication → Settings**, disable new user sign-ups. Create your own account from **Authentication → Users**.
-4. In **Project Settings → API**, copy the project URL and the publishable key. In `index.html`, replace `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with those values. Do not use or publish the `service_role` key.
-5. Publish the updated site. Visitors see only the sign-in form inside the editor panel; sign in through **Gestisci immagini** to manage the gallery. Each work can have a custom number, a description, and a category. Numbers are unique within each category, so different categories can reuse the same number. The default **Serie numerata** and **Studio** categories can be renamed; add custom categories from the editor. A custom category can only be deleted when no works use it. Leave the number blank to assign the next one. When signed in, open an image and use **Modifica immagine** to jump to its editor.
+1. Crea un progetto Supabase e il tuo account proprietario in **Authentication → Users**. Disattiva le nuove registrazioni pubbliche.
+2. Nel SQL Editor esegui `supabase-setup.sql`. Il primo account già esistente diventa amministratore; gli account già presenti successivi e quelli creati in seguito partono con il ruolo **Solo visualizzazione**.
+3. In **Project Settings → API** copia l’URL del progetto e la chiave publishable. Inseriscili in `index.html` al posto dei valori `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Non inserire né pubblicare la chiave `service_role`.
+4. Pubblica il sito e accedi con **Accedi**. Da **Modifica sito** puoi aggiornare testi, colori, larghezza e colonne; gestire immagini e categorie; e, da amministratore, assegnare i ruoli agli utenti.
+5. Per aggiungere utenti, crea gli account in **Authentication → Users**. Il trigger SQL crea automaticamente il profilo con permesso di sola lettura; un amministratore può poi assegnare **Può modificare** o **Amministratore** nel pannello del sito. Non è possibile cambiare il proprio ruolo e deve rimanere almeno un amministratore.
 
-The first sign-in checks for edits saved in the current browser's old local gallery and offers to import them. If none are found, it initializes the shared gallery from the works listed in `index.html`. Upload one or multiple JPG, PNG, WebP, or GIF images at a time, up to 50 MB per image. Batch uploads use each filename as the title and assign sequential numbers automatically; the selected category and description apply to every image in the batch. Supabase also enforces a project-wide upload size limit; increase it in the project's Storage settings or the plan limit may still reject files above that size.
+Le autorizzazioni sono applicate anche con le policy Row Level Security: il ruolo di sola lettura non può modificare galleria, categorie o impostazioni nemmeno chiamando direttamente l’API. Gli editor possono modificare i contenuti del sito, mentre gli amministratori possono anche gestire i ruoli. Se avevi già configurato la vecchia versione, esegui nuovamente lo script aggiornato: crea le tabelle e le policy necessarie senza sostituire i contenuti esistenti.
+
+Il primo accesso di un editor inizializza la galleria condivisa se non contiene ancora opere. Le immagini salvate solo nel browser possono essere importate; altrimenti vengono usate le opere predefinite presenti in `index.html`. È possibile caricare file JPG, PNG, WebP o GIF fino a 50 MB ciascuno. Supabase applica anche un limite complessivo configurabile dalle impostazioni Storage del progetto.

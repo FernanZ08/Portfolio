@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>速写作品集 · Sketch Portfolio</title>
 <meta name="description" content="个人插画与速写作品集">
 <style>
-:root{--bg:#121110;--panel:#1c1a18;--ink:#e8e2d8;--muted:#9a917f;--accent:#c8a24a;--line:#2c2926}
+:root{--bg:#121110;--panel:#1c1a18;--ink:#e8e2d8;--muted:#9a917f;--accent:#c8a24a;--line:#2c2926;--site-max-width:1120px;--gallery-columns:3}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.wrap{max-width:var(--site-max-width);margin:0 auto;padding:0 20px}
 
 header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
 .kicker{letter-spacing:.35em;font-size:12px;color:var(--accent);text-transform:uppercase}
-h1{font-size:clamp(34px,6vw,58px);font-weight:600;margin:14px 0 10px;line-height:1.15}
+h1{font-size:clamp(34px,6vw,58px);font-weight:600;margin:14px 0 10px;line-height:1.15;white-space:pre-line}
 .sub{color:var(--muted);font-size:15px;max-width:560px;line-height:1.8}
 nav{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
 nav button{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;transition:.2s}
@@ -44,6 +44,15 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .category-list{display:grid;gap:8px;margin-top:12px}
 .category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
 .category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
+.site-settings,.user-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.site-settings h3,.user-manager h3{font-size:16px;margin-bottom:10px}
+.site-settings-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.site-settings-form [name=subtitle],.site-settings-form [name=aboutText],.site-settings-form button{grid-column:1/-1}
+.site-settings-form input[type=color]{height:38px;padding:3px}
+.user-list{display:grid;gap:8px;margin-top:12px}
+.user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
+.user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.user-row select{background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:8px}
 #workList{display:grid;gap:10px;margin-top:16px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
 .work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -67,7 +76,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .category-preview .float-stage{height:280px;width:100%;max-width:none}
 .category-gallery{margin-bottom:38px}
 .category-gallery[hidden],.category-preview[hidden]{display:none}
-.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.category-grid{display:grid;grid-template-columns:repeat(var(--gallery-columns),minmax(0,1fr));gap:18px;align-items:start}
 .showcase{max-width:860px;margin:34px auto 0}
 .showcase-hint{margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-align:center}
 .float-stage{height:360px;position:relative;overflow:hidden;isolation:isolate}
@@ -98,32 +107,33 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 #lb .bar button:hover{border-color:var(--accent);color:var(--accent)}
 #lb .close{position:absolute;top:18px;right:22px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer}
 #count{color:var(--muted);font-size:12px;letter-spacing:.15em}
-@media(max-width:640px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-preview .float-stage{height:260px}.card{margin-bottom:0}.showcase{margin-top:24px}.float-stage{height:320px}.float-card{width:clamp(100px,29vw,145px);padding:5px}.category-preview .float-card:last-child{left:60%}}
+@media(max-width:640px){.category-grid{grid-template-columns:repeat(min(2,var(--gallery-columns)),minmax(0,1fr));gap:10px}.category-preview .float-stage{height:260px}.card{margin-bottom:0}.showcase{margin-top:24px}.float-stage{height:320px}.float-card{width:clamp(100px,29vw,145px);padding:5px}.category-preview .float-card:last-child{left:60%}}
 @media(prefers-reduced-motion:reduce){.float-card,.card{animation:none}}
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
-  <div class="kicker">Portfolio · 2026</div>
-  <h1>速写与插画<br>Sketch Works</h1>
-  <p class="sub">一组以数字速写为主的练习与创作：人物、动物、静物与想象。持续更新中。</p>
+  <div class="kicker" id="siteKicker">Portfolio · 2026</div>
+  <h1 id="siteTitle">速写与插画
+Sketch Works</h1>
+  <p class="sub" id="siteSubtitle">一组以数字速写为主的练习与创作：人物、动物、静物与想象。持续更新中。</p>
   <nav id="filters">
     <button data-f="all" class="on">全部</button>
     <button data-f="num">编号系列</button>
     <button data-f="study">速写练习</button>
   </nav>
-  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Gestisci immagini</button>
+  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
 <main><div class="wrap">
   <section class="showcase" aria-label="Floating artwork preview">
-    <p class="showcase-hint">Floating preview · New works every 30 seconds · Click an image to open</p>
+    <p class="showcase-hint" id="showcaseHint">Floating preview · New works every 30 seconds · Click an image to open</p>
     <div id="floatStage"></div>
   </section>
   <section id="manager" hidden aria-labelledby="managerTitle">
-    <h2 id="managerTitle">Accedi per gestire</h2>
-    <p class="manager-note" id="managerNote" hidden>Le immagini sono visibili a tutti.</p>
+    <h2 id="managerTitle">Accedi</h2>
+    <p class="manager-note" id="managerNote" hidden></p>
     <form class="upload-form" id="loginForm">
       <label class="editor-field">Email<input id="loginEmail" type="email" autocomplete="username" required></label>
       <label class="editor-field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
@@ -132,6 +142,34 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <button class="editor-button" id="logoutButton" type="button" hidden>Esci</button>
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
     <div id="editorTools" hidden>
+      <p class="manager-note" id="roleNote"></p>
+      <section class="site-settings" id="siteSettings" aria-labelledby="siteSettingsTitle" hidden>
+        <h3 id="siteSettingsTitle">Testi, impaginazione e aspetto</h3>
+        <form class="site-settings-form" id="siteSettingsForm">
+          <label class="editor-field">Sovratitolo<input name="kicker" type="text" maxlength="100"></label>
+          <label class="editor-field">Titolo (puoi andare a capo)<textarea name="title" maxlength="160" rows="2" required></textarea></label>
+          <label class="editor-field">Sottotitolo<textarea name="subtitle" maxlength="1000" rows="3"></textarea></label>
+          <label class="editor-field">Testo anteprima immagini<input name="showcaseHint" type="text" maxlength="200"></label>
+          <label class="editor-field">Titolo sezione informazioni<input name="aboutTitle" type="text" maxlength="80"></label>
+          <label class="editor-field">Testo informazioni<textarea name="aboutText" maxlength="1000" rows="3"></textarea></label>
+          <label class="editor-field">Email di contatto<input name="contactEmail" type="email" maxlength="200"></label>
+          <label class="editor-field">Link Instagram<input name="instagramUrl" type="url" maxlength="500" placeholder="https://instagram.com/..."></label>
+          <label class="editor-field">Testo copyright<input name="copyright" type="text" maxlength="300"></label>
+          <label class="editor-field">Colonne galleria<select name="columns"><option value="2">2 colonne</option><option value="3">3 colonne</option><option value="4">4 colonne</option></select></label>
+          <label class="editor-field">Larghezza contenuto<select name="maxWidth"><option value="960">Stretta</option><option value="1120">Standard</option><option value="1320">Ampia</option></select></label>
+          <label class="editor-field">Sfondo<input name="bg" type="color"></label>
+          <label class="editor-field">Pannelli<input name="panel" type="color"></label>
+          <label class="editor-field">Testo<input name="ink" type="color"></label>
+          <label class="editor-field">Testo secondario<input name="muted" type="color"></label>
+          <label class="editor-field">Colore evidenza<input name="accent" type="color"></label>
+          <button class="editor-button" type="submit">Salva testi e aspetto</button>
+        </form>
+      </section>
+      <section class="user-manager" id="userManager" aria-labelledby="userManagerTitle" hidden>
+        <h3 id="userManagerTitle">Utenti e permessi</h3>
+        <p class="field-hint">Crea gli account in Supabase → Authentication → Users, poi assegna qui il ruolo.</p>
+        <div class="user-list" id="userList"></div>
+      </section>
       <form class="upload-form" id="uploadForm">
         <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 50 MB ciascuna</small></label>
         <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
@@ -156,9 +194,9 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 </div></main>
 
 <footer><div class="wrap">
-  <p><b style="color:var(--ink)">关于我</b> — 在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。</p>
-  <p>联系：<a href="mailto:you@example.com">you@example.com</a> ・ 社交：<a href="#">Instagram</a> / <a href="#">小红书</a> / <a href="#">微博</a></p>
-  <p style="margin-top:14px;font-size:12px">© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。</p>
+  <p><b id="footerAboutTitle" style="color:var(--ink)">关于我</b> — <span id="footerAboutText">在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。</span></p>
+  <p>Contatti: <a id="contactEmail" href="mailto:you@example.com">you@example.com</a> ・ Social: <a id="instagramLink" href="#">Instagram</a></p>
+  <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。</p>
 </div></footer>
 
 <div id="lb" role="dialog" aria-modal="true">
@@ -282,6 +320,25 @@ const defaultCategories=[
   {id:'num',name:'Serie numerata',position:0,is_system:true},
   {id:'study',name:'Studio',position:1,is_system:true}
 ];
+const defaultSiteSettings={
+  kicker:'Portfolio · 2026',
+  title:'速写与插画\nSketch Works',
+  subtitle:'一组以数字速写为主的练习与创作：人物、动物、静物与想象。持续更新中。',
+  showcaseHint:'Floating preview · New works every 30 seconds · Click an image to open',
+  aboutTitle:'关于我',
+  aboutText:'在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。',
+  contactEmail:'you@example.com',
+  instagramUrl:'',
+  copyright:'© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。',
+  columns:3,
+  maxWidth:1120,
+  bg:'#121110',
+  panel:'#1c1a18',
+  ink:'#e8e2d8',
+  muted:'#9a917f',
+  accent:'#c8a24a'
+};
+let siteSettings={...defaultSiteSettings};
 let categories=defaultCategories.map(category=>({...category}));
 let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:'',category:work.tag==='Study'?'study':'num'}));
 const grid = document.getElementById('grid');
@@ -444,6 +501,7 @@ const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
 let currentUser=null;
+let currentRole=null;
 const SUPABASE_URL='https://zfccnysnuneccdxgonvh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sU1t0SZggj2YNABAz28pnQ_RUNZN2qy';
 const isConfigured=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_PUBLISHABLE_KEY.includes('YOUR_SUPABASE');
@@ -454,18 +512,183 @@ document.getElementById('manageToggle').onclick=e=>{
   const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
   e.currentTarget.setAttribute('aria-expanded',String(!expanded));
   manager.hidden=expanded;
-  e.currentTarget.textContent=expanded?'Gestisci immagini':'Nascondi gestione';
+  e.currentTarget.textContent=expanded
+    ?(currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi')
+    :'Chiudi';
 };
 function setEditorStatus(message){editorStatus.textContent=message}
-function setEditorAccess(user){
+function setEditorAccess(user,role=null){
   currentUser=user;
+  currentRole=user?role:'';
   loginForm.hidden=Boolean(user)||!isConfigured;
   logoutButton.hidden=!user;
-  editorTools.hidden=!user;
-  managerTitle.textContent=user?'Gestione immagini':'Accedi per gestire';
+  const canEdit=['admin','editor'].includes(currentRole);
+  editorTools.hidden=!canEdit;
+  managerTitle.textContent=user?(canEdit?'Modifica sito':'Sola visualizzazione'):'Accedi';
   managerNote.hidden=!user;
-  if(user){renderCategoryEditor();renderEditor()}
+  managerNote.textContent=user
+    ?(canEdit?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.')
+    :'';
+  document.getElementById('siteSettings').hidden=!canEdit;
+  document.getElementById('roleNote').textContent=currentRole==='admin'
+    ?'Amministratore: puoi modificare il sito e gestire i ruoli degli utenti.'
+    :'Editor: puoi modificare testi, aspetto, immagini e categorie.';
+  document.getElementById('userManager').hidden=currentRole!=='admin';
+  const toggle=document.getElementById('manageToggle');
+  toggle.textContent=toggle.getAttribute('aria-expanded')==='true'
+    ?'Chiudi'
+    :canEdit?'Modifica sito':user?'Account':'Accedi';
+  if(canEdit){renderCategoryEditor();renderEditor();renderSiteSettingsForm()}
   else workList.replaceChildren();
+}
+function applySiteSettings(){
+  const setText=(id,value)=>{document.getElementById(id).textContent=value};
+  setText('siteKicker',siteSettings.kicker);
+  setText('siteTitle',siteSettings.title);
+  setText('siteSubtitle',siteSettings.subtitle);
+  setText('showcaseHint',siteSettings.showcaseHint);
+  setText('footerAboutTitle',siteSettings.aboutTitle);
+  setText('footerAboutText',siteSettings.aboutText);
+  setText('copyrightText',siteSettings.copyright);
+  const email=document.getElementById('contactEmail');
+  email.textContent=siteSettings.contactEmail;
+  email.href=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(siteSettings.contactEmail)?`mailto:${siteSettings.contactEmail}`:'#';
+  const instagram=document.getElementById('instagramLink');
+  const socialUrl=safeExternalUrl(siteSettings.instagramUrl);
+  instagram.href=socialUrl||'#';
+  instagram.rel='noopener noreferrer';
+  document.documentElement.style.setProperty('--site-max-width',`${siteSettings.maxWidth}px`);
+  document.documentElement.style.setProperty('--gallery-columns',siteSettings.columns);
+  for(const key of ['bg','panel','ink','muted','accent']){
+    document.documentElement.style.setProperty(`--${key}`,siteSettings[key]);
+  }
+}
+function safeExternalUrl(value){
+  try{
+    const url=new URL(value);
+    return ['http:','https:'].includes(url.protocol)?url.href:'';
+  }catch{return ''}
+}
+function renderSiteSettingsForm(){
+  const form=document.getElementById('siteSettingsForm');
+  for(const [key,value] of Object.entries(siteSettings)){
+    const field=form.elements.namedItem(key);
+    if(field)field.value=String(value);
+  }
+}
+async function loadSiteSettings(){
+  if(!supabaseClient)return;
+  const {data,error}=await supabaseClient.from('site_settings').select('settings').eq('id','site').maybeSingle();
+  if(error){
+    setEditorStatus(`Impossibile caricare le impostazioni del sito. Esegui lo script SQL aggiornato: ${error.message}`);
+    return;
+  }
+  const stored=data?.settings&&typeof data.settings==='object'?data.settings:{};
+  siteSettings={...defaultSiteSettings};
+  for(const key of ['kicker','title','subtitle','showcaseHint','aboutTitle','aboutText','contactEmail','instagramUrl','copyright']){
+    if(typeof stored[key]==='string')siteSettings[key]=stored[key];
+  }
+  if([2,3,4].includes(Number(stored.columns)))siteSettings.columns=Number(stored.columns);
+  if([960,1120,1320].includes(Number(stored.maxWidth)))siteSettings.maxWidth=Number(stored.maxWidth);
+  for(const key of ['bg','panel','ink','muted','accent']){
+    if(typeof stored[key]==='string'&&/^#[0-9a-f]{6}$/i.test(stored[key]))siteSettings[key]=stored[key];
+  }
+  applySiteSettings();
+  if(currentRole==='admin'||currentRole==='editor')renderSiteSettingsForm();
+}
+document.getElementById('siteSettingsForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(!['admin','editor'].includes(currentRole))return;
+  const form=event.currentTarget;
+  const values=Object.fromEntries(new FormData(form));
+  const updated={
+    kicker:String(values.kicker).trim(),
+    title:String(values.title).trim(),
+    subtitle:String(values.subtitle).trim(),
+    showcaseHint:String(values.showcaseHint).trim(),
+    aboutTitle:String(values.aboutTitle).trim(),
+    aboutText:String(values.aboutText).trim(),
+    contactEmail:String(values.contactEmail).trim(),
+    instagramUrl:String(values.instagramUrl).trim(),
+    copyright:String(values.copyright).trim(),
+    columns:Number(values.columns),
+    maxWidth:Number(values.maxWidth)
+  };
+  for(const key of ['bg','panel','ink','muted','accent']){
+    updated[key]=String(values[key]);
+    if(!/^#[0-9a-f]{6}$/i.test(updated[key])){
+      setEditorStatus('Usa un colore valido per ogni elemento grafico.');
+      return;
+    }
+  }
+  if(!updated.title){setEditorStatus('Il titolo del sito non può essere vuoto.');return}
+  if(updated.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updated.contactEmail)){
+    setEditorStatus('Inserisci un indirizzo email valido.');
+    return;
+  }
+  if(updated.instagramUrl&&!safeExternalUrl(updated.instagramUrl)){
+    setEditorStatus('Il link Instagram deve iniziare con http:// o https://.');
+    return;
+  }
+  if(![2,3,4].includes(updated.columns)||![960,1120,1320].includes(updated.maxWidth)){
+    setEditorStatus('Scegli un valore valido per colonne e larghezza.');
+    return;
+  }
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  const {error}=await supabaseClient.from('site_settings').upsert({id:'site',settings:updated}).select().single();
+  button.disabled=false;
+  if(error){setEditorStatus(`Salvataggio delle impostazioni non riuscito: ${error.message}`);return}
+  siteSettings=updated;
+  applySiteSettings();
+  setEditorStatus('Testi e aspetto aggiornati.');
+};
+async function loadUsers(){
+  if(currentRole!=='admin')return;
+  const list=document.getElementById('userList');
+  const {data,error}=await supabaseClient.from('site_users').select('id,email,role').order('email');
+  if(error){setEditorStatus(`Impossibile caricare gli utenti: ${error.message}`);return}
+  list.replaceChildren();
+  data.forEach(profile=>{
+    const row=document.createElement('div');
+    row.className='user-row';
+    const identity=document.createElement('span');
+    identity.textContent=profile.email||'Email non disponibile';
+    if(profile.id===currentUser.id){
+      const you=document.createElement('small');
+      you.textContent='Il tuo account';
+      identity.appendChild(you);
+    }
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',`Ruolo per ${profile.email}`);
+    for(const [role,label] of [['viewer','Solo visualizzazione'],['editor','Può modificare'],['admin','Amministratore']]){
+      const option=document.createElement('option');
+      option.value=role;
+      option.textContent=label;
+      select.appendChild(option);
+    }
+    select.value=profile.role;
+    select.disabled=profile.id===currentUser.id;
+    select.onchange=async()=>{
+      const newRole=select.value;
+      select.disabled=true;
+      const {error:roleError}=await supabaseClient.rpc('set_site_user_role',{
+        target_user_id:profile.id,
+        new_role:newRole
+      });
+      if(roleError){
+        select.value=profile.role;
+        select.disabled=profile.id===currentUser.id;
+        setEditorStatus(`Modifica ruolo non riuscita: ${roleError.message}`);
+        return;
+      }
+      profile.role=newRole;
+      select.disabled=false;
+      setEditorStatus(`Ruolo aggiornato per ${profile.email}.`);
+    };
+    row.append(identity,select);
+    list.appendChild(row);
+  });
 }
 function numberFromTag(tag){
   const match=tag.match(/^#(\d+)$/);
@@ -898,6 +1121,22 @@ logoutButton.onclick=async()=>{
   const {error}=await supabaseClient.auth.signOut();
   if(error)setEditorStatus(`Uscita non riuscita: ${error.message}`);
 };
+async function loadUserSession(user){
+  let role=null;
+  if(user){
+    const {data,error}=await supabaseClient.from('site_users').select('role').eq('id',user.id).maybeSingle();
+    if(error){
+      role='viewer';
+      setEditorStatus(`Impossibile verificare il tuo ruolo; accesso limitato alla sola lettura: ${error.message}`);
+    }else{
+      role=data?.role||'viewer';
+    }
+  }
+  setEditorAccess(user,role);
+  await loadSiteSettings();
+  await loadWorks(Boolean(user&&['admin','editor'].includes(role)));
+  if(role==='admin')await loadUsers();
+}
 document.getElementById('uploadForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget;
@@ -993,17 +1232,17 @@ function open(i){cur=i;show();lb.classList.add('open');document.body.style.overf
 function show(){const w=works[cur],category=categories.find(item=>item.id===workCategoryId(w));
   lbImg.src=w.src;lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
   count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||'';
-  editOpenedWork.hidden=!currentUser;
+  editOpenedWork.hidden=!['admin','editor'].includes(currentRole);
   editOpenedWork.dataset.workId=w.id;
 }
 editOpenedWork.onclick=()=>{
   const index=works.findIndex(work=>work.id===editOpenedWork.dataset.workId);
-  if(index<0||!currentUser)return;
+  if(index<0||!['admin','editor'].includes(currentRole))return;
   close();
   manager.hidden=false;
   const toggle=document.getElementById('manageToggle');
   toggle.setAttribute('aria-expanded','true');
-  toggle.textContent='Nascondi gestione';
+  toggle.textContent='Chiudi';
   renderCategoryEditor();
   renderEditor();
   const row=workList.querySelector(`[data-work-id="${CSS.escape(works[index].id)}"]`);
@@ -1026,6 +1265,7 @@ document.addEventListener('keydown',e=>{
 });
 renderGallery();
 setEditorAccess(null);
+applySiteSettings();
 if(!isConfigured){
   setEditorStatus('Configura Supabase (URL del progetto e chiave pubblicabile) per condividere le immagini tra tutti i visitatori.');
 }else if(!window.supabase){
@@ -1033,8 +1273,7 @@ if(!isConfigured){
 }else{
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
     const user=session?.user||null;
-    setEditorAccess(user);
-    window.setTimeout(()=>loadWorks(Boolean(user)),0);
+    window.setTimeout(()=>loadUserSession(user),0);
   });
 }
 </script>
