@@ -51,6 +51,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .work-fields .description-field,.work-fields .replace-field{grid-column:1/-1}
 .work-actions{display:flex;gap:8px}
+.row-status{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .card .cap{gap:12px}
 .card .cap .work-caption{min-width:0}
 .card .cap .description{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;letter-spacing:normal}
@@ -433,6 +434,10 @@ function numberedTag(value,exceptId=null){
   }
   return '#'+String(number).padStart(2,'0');
 }
+function tagForWork(categoryId,numberValue,exceptId=null){
+  if(categoryId==='study'&&!numberValue.trim())return 'Study';
+  return numberedTag(numberValue,exceptId);
+}
 function categorySelect(category){
   const select=document.createElement('select');
   categories.forEach(item=>{
@@ -587,13 +592,16 @@ function renderEditor(){
     saveButton.type='button';
     saveButton.className='editor-button';
     saveButton.textContent='Salva';
+    const rowStatus=document.createElement('p');
+    rowStatus.className='row-status';
+    rowStatus.setAttribute('role','status');
     saveButton.onclick=async()=>{
       const newTitle=titleInput.value.trim();
       if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
       const previous=works[index];
       let replacementPath;
       try{
-        const tag=categoryInput.value==='study'?'Study':numberedTag(numberInput.value,previous.id);
+        const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
         let src=previous.src;
         if(fileInput.files[0]){
           const uploaded=await uploadImage(fileInput.files[0]);
@@ -612,9 +620,13 @@ function renderEditor(){
         works[index]=data;
         renderGallery();
         renderEditor();
-        setEditorStatus('Immagine salvata.');
+        const savedNumber=numberFromTag(data.tag);
+        const confirmation=savedNumber?`Salvato · Numero #${String(savedNumber).padStart(2,'0')}`:'Salvato · Senza numero';
+        workList.children[index]?.querySelector('.row-status')?.append(confirmation);
+        setEditorStatus('Modifiche salvate.');
       }catch(error){
         if(replacementPath)await supabaseClient.storage.from('gallery').remove([replacementPath]);
+        rowStatus.textContent=`Non salvato: ${error.message}`;
         setEditorStatus(`Salvataggio non riuscito: ${error.message}`);
         return;
       }
@@ -649,7 +661,7 @@ function renderEditor(){
         setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
       }
     };
-    actions.append(saveButton,deleteButton);
+    actions.append(saveButton,deleteButton,rowStatus);
     row.append(image,fields,actions);
     workList.appendChild(row);
   });
