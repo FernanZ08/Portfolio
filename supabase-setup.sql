@@ -111,7 +111,7 @@ values (
   'gallery',
   'gallery',
   true,
-  10485760,
+  26214400,
   array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
 on conflict (id) do update

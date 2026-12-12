@@ -28,6 +28,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.field-hint{font-size:11px;line-height:1.5;color:var(--muted)}
 .editor-field input,.editor-field select,.editor-field textarea,.work-row input,.work-row select,.work-row textarea{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
 .editor-field textarea,.work-row textarea{resize:vertical;min-height:64px}
 .editor-field input[type=file],.work-row input[type=file]{font-size:11px}
@@ -121,12 +122,12 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
     <div id="editorTools" hidden>
       <form class="upload-form" id="uploadForm">
-        <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-required="true"></label>
-        <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" aria-required="true"></label>
+        <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 25 MB ciascuna</small></label>
+        <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
         <label class="editor-field">Categoria<select id="newCategory"></select></label>
         <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
-        <label class="editor-field">Descrizione (facoltativa)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
-        <button class="editor-button" type="submit">Aggiungi immagine</button>
+        <label class="editor-field">Descrizione (facoltativa, applicata a tutte)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
+        <button class="editor-button" type="submit">Aggiungi immagini</button>
         <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
       </form>
       <section class="category-manager" aria-labelledby="categoryTitle">
@@ -661,7 +662,7 @@ function storagePath(src){
 async function uploadImage(file){
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
   if(!file||!extensions[file.type])throw new Error('Usa un’immagine JPG, PNG, WebP o GIF.');
-  if(file.size>10*1024*1024)throw new Error('L’immagine non può superare 10 MB.');
+  if(file.size>25*1024*1024)throw new Error('Ogni immagine può pesare al massimo 25 MB.');
   const extension=extensions[file.type];
   const path=`${crypto.randomUUID()}.${extension}`;
   const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{
@@ -776,40 +777,78 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const descriptionInput=document.getElementById('newDescription');
   const uploadStatus=document.getElementById('uploadStatus');
   const submitButton=form.querySelector('button[type="submit"]');
-  const file=imageInput.files[0];
+  const files=Array.from(imageInput.files);
   const title=titleInput.value.trim();
-  if(!file){uploadStatus.textContent='Scegli un’immagine prima di aggiungerla.';imageInput.focus();return}
-  if(!title){uploadStatus.textContent='Scrivi un titolo prima di aggiungere l’immagine.';titleInput.focus();return}
+  if(!files.length){uploadStatus.textContent='Scegli almeno un’immagine da caricare.';imageInput.focus();return}
   if(!supabaseClient){uploadStatus.textContent='Connessione alla galleria non disponibile. Ricarica la pagina e riprova.';return}
-  let uploaded;
+  for(const file of files){
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+      uploadStatus.textContent=`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`;
+      return;
+    }
+    if(file.size>25*1024*1024){
+      uploadStatus.textContent=`“${file.name}” supera il limite di 25 MB.`;
+      return;
+    }
+  }
+  const category=document.getElementById('newCategory').value;
+  const usedNumbers=new Set(works.map(work=>numberFromTag(work.tag)).filter(Boolean));
+  let firstNumber=numberInput.value?Number(numberInput.value):Math.max(0,...usedNumbers)+1;
+  if(category!=='study'){
+    const lastNumber=firstNumber+files.length-1;
+    if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
+      uploadStatus.textContent='La numerazione deve rimanere tra 1 e 9999.';
+      numberInput.focus();
+      return;
+    }
+    for(let i=0;i<files.length;i++){
+      const number=firstNumber+i;
+      if(usedNumbers.has(number)){
+        uploadStatus.textContent=`Il numero #${String(number).padStart(2,'0')} è già utilizzato. Scegli un altro numero iniziale.`;
+        numberInput.focus();
+        return;
+      }
+    }
+  }
   submitButton.disabled=true;
-  uploadStatus.textContent='Caricamento immagine in corso…';
+  let succeeded=0;
+  const failures=[];
   try{
-    const tag=document.getElementById('newCategory').value==='study'?'Study':numberedTag(numberInput.value);
-    uploaded=await uploadImage(file);
-    const work={
-      id:crypto.randomUUID(),
-      position:Math.max(-1,...works.map(item=>item.position))+1,
-      src:uploaded.src,
-      title,
-      tag,
-      category:document.getElementById('newCategory').value,
-      description:descriptionInput.value.trim()
-    };
-    const {data,error}=await supabaseClient.from('works').insert(work).select().single();
-    if(error)throw error;
-    works.push(data);
+    for(const [index,file] of files.entries()){
+      uploadStatus.textContent=`Caricamento ${index+1} di ${files.length}: ${file.name}…`;
+      let uploaded;
+      try{
+        uploaded=await uploadImage(file);
+        const tag=category==='study'?'Study':numberedTag(String(firstNumber+index));
+        const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
+        const work={
+          id:crypto.randomUUID(),
+          position:Math.max(-1,...works.map(item=>item.position))+1,
+          src:uploaded.src,
+          title:files.length===1&&title?title:fileTitle,
+          tag,
+          category,
+          description:descriptionInput.value.trim()
+        };
+        const {data,error}=await supabaseClient.from('works').insert(work).select().single();
+        if(error)throw error;
+        works.push(data);
+        succeeded++;
+      }catch(error){
+        let message=error.message;
+        if(uploaded){
+          const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
+          if(cleanupError)message+=` (file temporaneo non rimosso: ${cleanupError.message})`;
+        }
+        failures.push(`${file.name}: ${message}`);
+      }
+    }
     form.reset();
     renderGallery();
     renderEditor();
-    document.getElementById('uploadStatus').textContent='Immagine aggiunta.';
-  }catch(error){
-    let message=`Caricamento non riuscito: ${error.message}`;
-    if(uploaded){
-      const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
-      if(cleanupError)message+=` (Pulizia file temporaneo non riuscita: ${cleanupError.message})`;
-    }
-    uploadStatus.textContent=message;
+    uploadStatus.textContent=failures.length
+      ?`Caricate ${succeeded} di ${files.length}. Errori: ${failures.join(' · ')}`
+      :`${succeeded} ${succeeded===1?'immagine aggiunta':'immagini aggiunte'}.`;
   }finally{
     submitButton.disabled=false;
   }
