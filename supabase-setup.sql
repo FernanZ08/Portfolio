@@ -3,8 +3,12 @@ create table if not exists public.works (
   position integer not null,
   src text not null,
   title text not null,
-  tag text not null
+  tag text not null,
+  description text not null default ''
 );
+
+alter table public.works
+  add column if not exists description text not null default '';
 
 alter table public.works enable row level security;
 

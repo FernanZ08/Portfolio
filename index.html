@@ -28,16 +28,25 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
-.editor-field input,.editor-field select,.work-row input,.work-row select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
+.editor-field input,.editor-field select,.editor-field textarea,.work-row input,.work-row select,.work-row textarea{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
+.editor-field textarea,.work-row textarea{resize:vertical;min-height:64px}
 .editor-field input[type=file],.work-row input[type=file]{font-size:11px}
 .editor-button{background:none;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:12px;padding:9px 12px;cursor:pointer}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
+.editor-button:disabled{opacity:.55;cursor:wait}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
 #workList{display:grid;gap:10px;margin-top:16px}
-.work-row{display:grid;grid-template-columns:56px minmax(100px,1fr) minmax(120px,.8fr) minmax(150px,1fr) auto auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
+.work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
 .work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
-@media(max-width:700px){.work-row{grid-template-columns:48px 1fr 1fr}.work-row img{width:48px;height:48px}.work-row .replace-field{grid-column:2/4}.work-row button{grid-row:3}}
+.work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.work-fields .description-field,.work-fields .replace-field{grid-column:1/-1}
+.work-actions{display:flex;gap:8px}
+.card .cap{gap:12px}
+.card .cap .work-caption{min-width:0}
+.card .cap .description{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;letter-spacing:normal}
+#lb .description{color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:700px){.work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}.work-fields .replace-field,.work-fields .description-field{grid-column:1/-1}}
 
 #grid{columns:3 280px;column-gap:18px;padding:36px 0 20px}
 .showcase{max-width:860px;margin:34px auto 0}
@@ -106,6 +115,8 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
         <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-required="true"></label>
         <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" aria-required="true"></label>
         <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
+        <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
+        <label class="editor-field">Descrizione (facoltativa)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
         <button class="editor-button" type="submit">Aggiungi immagine</button>
       </form>
       <div id="workList"></div>
@@ -125,7 +136,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
   <img id="lbImg" src="" alt="">
   <div class="bar">
     <button id="prev" aria-label="上一张">‹</button>
-    <div><span id="lbTitle"></span><br><span id="count"></span></div>
+    <div><span id="lbTitle"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
     <button id="next" aria-label="下一张">›</button>
   </div>
 </div>
@@ -234,7 +245,7 @@ const defaultWorks = [
     "tag": "#20"
   }
 ];
-let works = defaultWorks.map((work,position)=>({...work,id:work.src,position}));
+let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:''}));
 const grid = document.getElementById('grid');
 const floatStage = document.getElementById('floatStage');
 const floatCards = [];
@@ -293,11 +304,20 @@ function renderGallery(){
     img.alt=w.title;
     const caption=document.createElement('figcaption');
     caption.className='cap';
+    const captionText=document.createElement('div');
+    captionText.className='work-caption';
     const title=document.createElement('b');
     title.textContent=w.title;
+    captionText.appendChild(title);
+    if(w.description){
+      const description=document.createElement('p');
+      description.className='description';
+      description.textContent=w.description;
+      captionText.appendChild(description);
+    }
     const tag=document.createElement('span');
     tag.textContent=w.tag;
-    caption.append(title,tag);
+    caption.append(captionText,tag);
     c.append(img,caption);
     c.onclick=()=>open(i);
     grid.appendChild(c);
@@ -343,9 +363,22 @@ function setEditorAccess(user){
   if(user)renderEditor();
   else workList.replaceChildren();
 }
-function nextNumberedTag(){
-  const numbers=works.map(work=>Number(work.tag.match(/^#(\d+)$/)?.[1]||0));
+function numberFromTag(tag){
+  const match=tag.match(/^#(\d+)$/);
+  return match?Number(match[1]):null;
+}
+function nextNumberedTag(exceptId=null){
+  const numbers=works.filter(work=>work.id!==exceptId).map(work=>numberFromTag(work.tag)||0);
   return '#'+String(Math.max(0,...numbers)+1).padStart(2,'0');
+}
+function numberedTag(value,exceptId=null){
+  const requested=value.trim();
+  const number=requested?Number(requested):Number(nextNumberedTag(exceptId).slice(1));
+  if(!Number.isInteger(number)||number<1||number>9999)throw new Error('Il numero deve essere tra 1 e 9999.');
+  if(works.some(work=>work.id!==exceptId&&numberFromTag(work.tag)===number)){
+    throw new Error(`Il numero #${String(number).padStart(2,'0')} è già utilizzato.`);
+  }
+  return '#'+String(number).padStart(2,'0');
 }
 function categorySelect(category){
   const select=document.createElement('select');
@@ -373,6 +406,24 @@ function renderEditor(){
     categoryLabel.textContent='Categoria';
     const categoryInput=categorySelect(work.tag==='Study'?'study':'num');
     categoryLabel.appendChild(categoryInput);
+    const numberLabel=document.createElement('label');
+    numberLabel.textContent='Numero';
+    const numberInput=document.createElement('input');
+    numberInput.type='number';
+    numberInput.min='1';
+    numberInput.max='9999';
+    numberInput.step='1';
+    numberInput.inputMode='numeric';
+    numberInput.value=numberFromTag(work.tag)||'';
+    numberLabel.appendChild(numberInput);
+    const descriptionLabel=document.createElement('label');
+    descriptionLabel.className='description-field';
+    descriptionLabel.textContent='Descrizione';
+    const descriptionInput=document.createElement('textarea');
+    descriptionInput.maxLength=1000;
+    descriptionInput.rows=2;
+    descriptionInput.value=work.description||'';
+    descriptionLabel.appendChild(descriptionInput);
     const replaceLabel=document.createElement('label');
     replaceLabel.className='replace-field';
     replaceLabel.textContent='Sostituisci immagine';
@@ -380,6 +431,11 @@ function renderEditor(){
     fileInput.type='file';
     fileInput.accept='image/jpeg,image/png,image/webp,image/gif';
     replaceLabel.appendChild(fileInput);
+    const fields=document.createElement('div');
+    fields.className='work-fields';
+    fields.append(titleLabel,categoryLabel,numberLabel,descriptionLabel,replaceLabel);
+    const actions=document.createElement('div');
+    actions.className='work-actions';
     const saveButton=document.createElement('button');
     saveButton.type='button';
     saveButton.className='editor-button';
@@ -390,6 +446,7 @@ function renderEditor(){
       const previous=works[index];
       let replacementPath;
       try{
+        const tag=categoryInput.value==='study'?'Study':numberedTag(numberInput.value,previous.id);
         let src=previous.src;
         if(fileInput.files[0]){
           const uploaded=await uploadImage(fileInput.files[0]);
@@ -399,7 +456,8 @@ function renderEditor(){
         const updated={
           src,
           title:newTitle,
-          tag:categoryInput.value==='study'?'Study':(previous.tag.startsWith('#')?previous.tag:nextNumberedTag())
+          tag,
+          description:descriptionInput.value.trim()
         };
         const {data,error}=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
         if(error)throw error;
@@ -443,7 +501,8 @@ function renderEditor(){
         setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
       }
     };
-    row.append(image,titleLabel,categoryLabel,replaceLabel,saveButton,deleteButton);
+    actions.append(saveButton,deleteButton);
+    row.append(image,fields,actions);
     workList.appendChild(row);
   });
 }
@@ -502,7 +561,7 @@ async function loadWorks(seedIfEmpty=false){
           src=uploaded.src;
           uploadedPaths.push(uploaded.path);
         }
-        seed.push({...work,id:crypto.randomUUID(),position,src});
+        seed.push({...work,id:crypto.randomUUID(),position,src,description:work.description||''});
       }
       const {data:created,error:insertError}=await supabaseClient.from('works').insert(seed).select();
       if(insertError)throw insertError;
@@ -555,6 +614,8 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const form=event.currentTarget;
   const imageInput=document.getElementById('newImage');
   const titleInput=document.getElementById('newTitle');
+  const numberInput=document.getElementById('newNumber');
+  const descriptionInput=document.getElementById('newDescription');
   const submitButton=form.querySelector('button[type="submit"]');
   const file=imageInput.files[0];
   const title=titleInput.value.trim();
@@ -565,13 +626,15 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   submitButton.disabled=true;
   setEditorStatus('Caricamento immagine in corso…');
   try{
+    const tag=document.getElementById('newCategory').value==='study'?'Study':numberedTag(numberInput.value);
     uploaded=await uploadImage(file);
     const work={
       id:crypto.randomUUID(),
       position:Math.max(-1,...works.map(item=>item.position))+1,
       src:uploaded.src,
       title,
-      tag:document.getElementById('newCategory').value==='study'?'Study':nextNumberedTag()
+      tag,
+      description:descriptionInput.value.trim()
     };
     const {data,error}=await supabaseClient.from('works').insert(work).select().single();
     if(error)throw error;
@@ -593,11 +656,12 @@ document.getElementById('uploadForm').onsubmit=async event=>{
 };
 
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
-      lbTitle=document.getElementById('lbTitle'),count=document.getElementById('count');
+      lbTitle=document.getElementById('lbTitle'),count=document.getElementById('count'),
+      lbDescription=document.getElementById('lbDescription');
 let cur=0;
 function open(i){cur=i;show();lb.classList.add('open');document.body.style.overflow='hidden'}
 function show(){const w=works[cur];lbImg.src=w.src;lbTitle.textContent=w.title+'  '+w.tag;
-  count.textContent=(cur+1)+' / '+works.length}
+  count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||''}
 function close(){lb.classList.remove('open');document.body.style.overflow=''}
 document.getElementById('prev').onclick=e=>{e.stopPropagation();cur=(cur-1+works.length)%works.length;show()};
 document.getElementById('next').onclick=e=>{e.stopPropagation();cur=(cur+1)%works.length;show()};
