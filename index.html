@@ -103,8 +103,8 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
     <div id="editorTools" hidden>
       <form class="upload-form" id="uploadForm">
-        <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
-        <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" required></label>
+        <label class="editor-field">Immagine<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-required="true"></label>
+        <label class="editor-field">Titolo<input id="newTitle" type="text" maxlength="120" aria-required="true"></label>
         <label class="editor-field">Categoria<select id="newCategory"><option value="num">Serie numerata</option><option value="study">Studio</option></select></label>
         <button class="editor-button" type="submit">Aggiungi immagine</button>
       </form>
@@ -553,10 +553,17 @@ logoutButton.onclick=async()=>{
 document.getElementById('uploadForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget;
-  const file=document.getElementById('newImage').files[0];
-  const title=document.getElementById('newTitle').value.trim();
-  if(!title){setEditorStatus('Il titolo non può essere vuoto.');return}
+  const imageInput=document.getElementById('newImage');
+  const titleInput=document.getElementById('newTitle');
+  const submitButton=form.querySelector('button[type="submit"]');
+  const file=imageInput.files[0];
+  const title=titleInput.value.trim();
+  if(!file){setEditorStatus('Scegli un’immagine prima di aggiungerla.');imageInput.focus();return}
+  if(!title){setEditorStatus('Scrivi un titolo prima di aggiungere l’immagine.');titleInput.focus();return}
+  if(!supabaseClient){setEditorStatus('Connessione alla galleria non disponibile. Ricarica la pagina e riprova.');return}
   let uploaded;
+  submitButton.disabled=true;
+  setEditorStatus('Caricamento immagine in corso…');
   try{
     uploaded=await uploadImage(file);
     const work={
@@ -574,8 +581,14 @@ document.getElementById('uploadForm').onsubmit=async event=>{
     renderEditor();
     setEditorStatus('Immagine aggiunta.');
   }catch(error){
-    if(uploaded)await supabaseClient.storage.from('gallery').remove([uploaded.path]);
-    setEditorStatus(`Caricamento non riuscito: ${error.message}`);
+    let message=`Caricamento non riuscito: ${error.message}`;
+    if(uploaded){
+      const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
+      if(cleanupError)message+=` (Pulizia file temporaneo non riuscita: ${cleanupError.message})`;
+    }
+    setEditorStatus(message);
+  }finally{
+    submitButton.disabled=false;
   }
 };
 
