@@ -53,6 +53,29 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
 .user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .user-row select{background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:8px}
+.admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.admin-tab{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
+.admin-tab.active{border-color:var(--accent);color:var(--accent)}
+.admin-pane[hidden]{display:none}
+.block-manager{margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:8px}
+.block-manager h3{font-size:16px;margin-bottom:10px}
+.block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.block-list{display:grid;gap:10px}
+.block-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid var(--line);border-radius:7px}
+.block-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.block-fields .block-wide{grid-column:1/-1}
+.block-actions{display:flex;flex-direction:column;gap:7px}
+.block-preview-list{display:grid;gap:18px;margin:24px 0}
+.custom-block{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:center;padding:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.custom-block.text-only{grid-template-columns:1fr}
+.custom-block.reverse>.block-media{order:-1}
+.custom-block h2{font-size:clamp(24px,4vw,38px);line-height:1.2;margin-bottom:10px}
+.custom-block p{line-height:1.75;color:var(--muted)}
+.custom-block img,.custom-block iframe,.custom-block video{display:block;width:100%;max-height:520px;border:0;border-radius:8px;object-fit:cover;background:#000}
+.custom-block iframe{aspect-ratio:16/9}
+.block-button{display:inline-block;margin-top:16px;background:none;border:1px solid var(--accent);border-radius:999px;color:var(--accent)!important;padding:9px 16px;text-decoration:none!important}
+.block-button:hover{background:var(--accent);color:var(--bg)!important}
+@media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}}
 #workList{display:grid;gap:10px;margin-top:16px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
 .work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -131,6 +154,7 @@ Sketch Works</h1>
     <p class="showcase-hint" id="showcaseHint">Floating preview · New works every 30 seconds · Click an image to open</p>
     <div id="floatStage"></div>
   </section>
+  <div class="block-preview-list" id="blockPreviewList"></div>
   <section id="manager" hidden aria-labelledby="managerTitle">
     <h2 id="managerTitle">Accedi</h2>
     <p class="manager-note" id="managerNote" hidden></p>
@@ -143,6 +167,39 @@ Sketch Works</h1>
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
     <div id="editorTools" hidden>
       <p class="manager-note" id="roleNote"></p>
+      <nav class="admin-tabs" aria-label="Aree amministrative">
+        <button class="admin-tab active" type="button" data-admin-tab="images">Gestisci immagini</button>
+        <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab">Gestisci utenti</button>
+        <button class="admin-tab" type="button" data-admin-tab="site">Modifica sito</button>
+      </nav>
+      <section class="admin-pane" id="imagesPane" data-admin-pane="images">
+      <form class="upload-form" id="uploadForm">
+        <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 50 MB ciascuna</small></label>
+        <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
+        <label class="editor-field">Categoria<select id="newCategory"></select></label>
+        <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
+        <label class="editor-field">Descrizione (facoltativa, applicata a tutte)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
+        <button class="editor-button" type="submit">Aggiungi immagini</button>
+        <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
+      </form>
+      <section class="category-manager" aria-labelledby="categoryTitle">
+        <h3 id="categoryTitle">Categorie</h3>
+        <form class="category-form" id="categoryForm">
+          <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
+          <button class="editor-button" type="submit">Aggiungi categoria</button>
+        </form>
+        <div class="category-list" id="categoryList"></div>
+      </section>
+      <div id="workList"></div>
+      </section>
+      <section class="admin-pane" id="usersPane" data-admin-pane="users" hidden>
+      <section class="user-manager" id="userManager" aria-labelledby="userManagerTitle">
+        <h3 id="userManagerTitle">Utenti e permessi</h3>
+        <p class="field-hint">Crea gli account in Supabase → Authentication → Users, poi assegna qui il ruolo.</p>
+        <div class="user-list" id="userList"></div>
+      </section>
+      </section>
+      <section class="admin-pane" id="sitePane" data-admin-pane="site" hidden>
       <section class="site-settings" id="siteSettings" aria-labelledby="siteSettingsTitle" hidden>
         <h3 id="siteSettingsTitle">Testi, impaginazione e aspetto</h3>
         <form class="site-settings-form" id="siteSettingsForm">
@@ -165,29 +222,17 @@ Sketch Works</h1>
           <button class="editor-button" type="submit">Salva testi e aspetto</button>
         </form>
       </section>
-      <section class="user-manager" id="userManager" aria-labelledby="userManagerTitle" hidden>
-        <h3 id="userManagerTitle">Utenti e permessi</h3>
-        <p class="field-hint">Crea gli account in Supabase → Authentication → Users, poi assegna qui il ruolo.</p>
-        <div class="user-list" id="userList"></div>
+      <section class="block-manager" aria-labelledby="blockManagerTitle">
+        <h3 id="blockManagerTitle">Finestre e contenuti</h3>
+        <div class="block-toolbar">
+          <button class="editor-button" type="button" data-add-block="text">+ Testo</button>
+          <button class="editor-button" type="button" data-add-block="image">+ Immagine</button>
+          <button class="editor-button" type="button" data-add-block="video">+ Video</button>
+          <button class="editor-button" type="button" data-add-block="button">+ Pulsante</button>
+        </div>
+        <div class="block-list" id="blockList"></div>
       </section>
-      <form class="upload-form" id="uploadForm">
-        <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Puoi selezionarne più di una · massimo 50 MB ciascuna</small></label>
-        <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
-        <label class="editor-field">Categoria<select id="newCategory"></select></label>
-        <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
-        <label class="editor-field">Descrizione (facoltativa, applicata a tutte)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
-        <button class="editor-button" type="submit">Aggiungi immagini</button>
-        <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
-      </form>
-      <section class="category-manager" aria-labelledby="categoryTitle">
-        <h3 id="categoryTitle">Categorie</h3>
-        <form class="category-form" id="categoryForm">
-          <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
-          <button class="editor-button" type="submit">Aggiungi categoria</button>
-        </form>
-        <div class="category-list" id="categoryList"></div>
       </section>
-      <div id="workList"></div>
     </div>
   </section>
   <div id="grid"></div>
@@ -330,6 +375,7 @@ const defaultSiteSettings={
   contactEmail:'you@example.com',
   instagramUrl:'',
   copyright:'© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。',
+  blocks:[],
   columns:3,
   maxWidth:1120,
   bg:'#121110',
@@ -534,6 +580,7 @@ function setEditorAccess(user,role=null){
     ?'Amministratore: puoi modificare il sito e gestire i ruoli degli utenti.'
     :'Editor: puoi modificare testi, aspetto, immagini e categorie.';
   document.getElementById('userManager').hidden=currentRole!=='admin';
+  document.getElementById('usersTab').hidden=currentRole!=='admin';
   const toggle=document.getElementById('manageToggle');
   toggle.textContent=toggle.getAttribute('aria-expanded')==='true'
     ?'Chiudi'
@@ -541,6 +588,15 @@ function setEditorAccess(user,role=null){
   if(canEdit){renderCategoryEditor();renderEditor();renderSiteSettingsForm()}
   else workList.replaceChildren();
 }
+document.querySelectorAll('[data-admin-tab]').forEach(button=>{
+  button.onclick=()=>{
+    if(button.dataset.adminTab==='users'&&currentRole!=='admin')return;
+    document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.classList.toggle('active',tab===button));
+    document.querySelectorAll('[data-admin-pane]').forEach(pane=>{
+      pane.hidden=pane.dataset.adminPane!==button.dataset.adminTab;
+    });
+  };
+});
 function applySiteSettings(){
   const setText=(id,value)=>{document.getElementById(id).textContent=value};
   setText('siteKicker',siteSettings.kicker);
@@ -562,6 +618,53 @@ function applySiteSettings(){
   for(const key of ['bg','panel','ink','muted','accent']){
     document.documentElement.style.setProperty(`--${key}`,siteSettings[key]);
   }
+  renderBlockPreview();
+}
+function safeVideoUrl(value){
+  try{
+    const url=new URL(value);
+    if(url.hostname==='youtu.be'){
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.pathname.slice(1))}`;
+    }
+    if(url.hostname.includes('youtube.com')){
+      const id=url.searchParams.get('v');
+      return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:'';
+    }
+    if(url.hostname.includes('vimeo.com')){
+      const id=url.pathname.split('/').filter(Boolean).pop();
+      return id&&/^\d+$/.test(id)?`https://player.vimeo.com/video/${encodeURIComponent(id)}`:'';
+    }
+  }catch{return ''}
+  return '';
+}
+function renderBlockPreview(){
+  const list=document.getElementById('blockPreviewList');
+  list.replaceChildren();
+  const blocks=Array.isArray(siteSettings.blocks)?siteSettings.blocks:[];
+  blocks.filter(block=>block.visible!==false).forEach(block=>{
+    if(!block.title&&!block.body&&!block.imageUrl&&!block.videoUrl&&!block.buttonLabel)return;
+    const section=document.createElement('section');
+    section.className=`custom-block ${block.type==='text'||(!block.imageUrl&&!block.videoUrl)?'text-only':''} ${block.layout==='left'||block.layout==='reverse'?'reverse':''}`;
+    const copy=document.createElement('div');
+    copy.className='block-copy';
+    if(block.title){const title=document.createElement('h2');title.textContent=block.title;copy.appendChild(title)}
+    if(block.body){const body=document.createElement('p');body.textContent=block.body;copy.appendChild(body)}
+    if(block.buttonLabel&&block.buttonUrl){
+      const url=safeExternalUrl(block.buttonUrl);
+      if(url){const button=document.createElement('a');button.className='block-button';button.textContent=block.buttonLabel;button.href=url;button.rel='noopener noreferrer';copy.appendChild(button)}
+    }
+    section.appendChild(copy);
+    if(block.imageUrl){
+      const url=safeExternalUrl(block.imageUrl);
+      if(url){const media=document.createElement('div');media.className='block-media';const image=document.createElement('img');image.src=url;image.alt=block.title||'';media.appendChild(image);section.appendChild(media)}
+    }else if(block.videoUrl){
+      const direct=safeExternalUrl(block.videoUrl);
+      const embed=safeVideoUrl(block.videoUrl);
+      if(embed){const media=document.createElement('div');media.className='block-media';const frame=document.createElement('iframe');frame.src=embed;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;media.appendChild(frame);section.appendChild(media)}
+      else if(direct&&/\.(mp4|webm|ogg)(\?|$)/i.test(direct)){const media=document.createElement('div');media.className='block-media';const video=document.createElement('video');video.src=direct;video.controls=true;media.appendChild(video);section.appendChild(media)}
+    }
+    list.appendChild(section);
+  });
 }
 function safeExternalUrl(value){
   try{
@@ -573,9 +676,116 @@ function renderSiteSettingsForm(){
   const form=document.getElementById('siteSettingsForm');
   for(const [key,value] of Object.entries(siteSettings)){
     const field=form.elements.namedItem(key);
-    if(field)field.value=String(value);
+    if(field&&key!=='blocks')field.value=String(value);
   }
+  renderBlockEditor();
 }
+function blockId(){return crypto.randomUUID()}
+function renderBlockEditor(){
+  const list=document.getElementById('blockList');
+  list.replaceChildren();
+  const blocks=Array.isArray(siteSettings.blocks)?siteSettings.blocks:[];
+  blocks.forEach((block,index)=>{
+    const card=document.createElement('div');
+    card.className='block-card';
+    const fields=document.createElement('div');
+    fields.className='block-fields';
+    const makeField=(labelText,type='text',key='',value='',wide=false)=>{
+      const label=document.createElement('label');
+      label.className=`editor-field${wide?' block-wide':''}`;
+      label.textContent=labelText;
+      const input=document.createElement(type==='textarea'?'textarea':'input');
+      if(type==='text')input.type='text';
+      if(type==='url')input.type='url';
+      input.value=value||'';
+      input.maxLength=key==='body'?2000:500;
+      if(type==='textarea')input.rows=3;
+      input.dataset.blockField=key;
+      label.appendChild(input);
+      return label;
+    };
+    fields.append(
+      makeField('Titolo','text','title',block.title||'',true),
+      makeField('Testo','textarea','body',block.body||'',true),
+      makeField('URL immagine','url','imageUrl',block.imageUrl||'',true),
+      makeField('URL video YouTube, Vimeo o MP4','url','videoUrl',block.videoUrl||'',true),
+      makeField('Etichetta pulsante','text','buttonLabel',block.buttonLabel||''),
+      makeField('Link pulsante','url','buttonUrl',block.buttonUrl||'')
+    );
+    const imageUploadLabel=document.createElement('label');
+    imageUploadLabel.className='editor-field block-wide';
+    imageUploadLabel.textContent='Oppure carica un’immagine';
+    const imageUpload=document.createElement('input');
+    imageUpload.type='file';
+    imageUpload.accept='image/jpeg,image/png,image/webp,image/gif';
+    imageUpload.onchange=async()=>{
+      if(!imageUpload.files[0])return;
+      try{
+        imageUpload.disabled=true;
+        const uploaded=await uploadImage(imageUpload.files[0]);
+        block.imageUrl=uploaded.src;
+        renderBlockEditor();
+        setEditorStatus('Immagine della finestra caricata. Salva il sito per pubblicarla.');
+      }catch(error){
+        setEditorStatus(`Caricamento immagine non riuscito: ${error.message}`);
+      }finally{imageUpload.disabled=false}
+    };
+    imageUploadLabel.appendChild(imageUpload);
+    fields.appendChild(imageUploadLabel);
+    const layoutLabel=document.createElement('label');
+    layoutLabel.className='editor-field';
+    layoutLabel.textContent='Posizione immagine/video';
+    const layout=document.createElement('select');
+    layout.dataset.blockField='layout';
+    [['right','Destra'],['left','Sinistra'],['reverse','In alto/sinistra invertita']].forEach(([value,label])=>{
+      const option=document.createElement('option');option.value=value;option.textContent=label;layout.appendChild(option);
+    });
+    layout.value=block.layout||'right';
+    layoutLabel.appendChild(layout);
+    fields.appendChild(layoutLabel);
+    const actions=document.createElement('div');
+    actions.className='block-actions';
+    const visible=document.createElement('button');
+    visible.type='button';visible.className='editor-button';
+    visible.textContent=block.visible!==false?'Visibile':'Nascosta';
+    visible.onclick=()=>{block.visible=block.visible===false;renderBlockEditor()};
+    const up=document.createElement('button');up.type='button';up.className='editor-button';up.textContent='Su';up.disabled=index===0;
+    up.onclick=()=>{[blocks[index-1],blocks[index]]= [blocks[index],blocks[index-1]];renderBlockEditor()};
+    const down=document.createElement('button');down.type='button';down.className='editor-button';down.textContent='Giù';down.disabled=index===blocks.length-1;
+    down.onclick=()=>{[blocks[index],blocks[index+1]]= [blocks[index+1],blocks[index]];renderBlockEditor()};
+    const remove=document.createElement('button');remove.type='button';remove.className='editor-button danger';remove.textContent='Elimina';
+    remove.onclick=()=>{if(window.confirm('Eliminare questa finestra dal sito?')){blocks.splice(index,1);renderBlockEditor()}};
+    actions.append(visible,up,down,remove);
+    card.append(fields,actions);
+    card.oninput=event=>{
+      const field=event.target.dataset.blockField;
+      if(field)block[field]=event.target.value;
+    };
+    card.onchange=event=>{
+      const field=event.target.dataset.blockField;
+      if(field)block[field]=event.target.value;
+    };
+    list.appendChild(card);
+  });
+}
+document.querySelectorAll('[data-add-block]').forEach(button=>{
+  button.onclick=()=>{
+    if(!Array.isArray(siteSettings.blocks))siteSettings.blocks=[];
+    siteSettings.blocks.push({
+      id:blockId(),
+      type:button.dataset.addBlock,
+      title:'',
+      body:'',
+      imageUrl:'',
+      videoUrl:'',
+      buttonLabel:'',
+      buttonUrl:'',
+      layout:'right',
+      visible:true
+    });
+    renderBlockEditor();
+  };
+});
 async function loadSiteSettings(){
   if(!supabaseClient)return;
   const {data,error}=await supabaseClient.from('site_settings').select('settings').eq('id','site').maybeSingle();
@@ -585,6 +795,20 @@ async function loadSiteSettings(){
   }
   const stored=data?.settings&&typeof data.settings==='object'?data.settings:{};
   siteSettings={...defaultSiteSettings};
+  if(Array.isArray(stored.blocks)){
+    siteSettings.blocks=stored.blocks.filter(block=>block&&typeof block==='object').map(block=>({
+      id:typeof block.id==='string'?block.id:blockId(),
+      type:['text','image','video','button'].includes(block.type)?block.type:'text',
+      title:typeof block.title==='string'?block.title:'',
+      body:typeof block.body==='string'?block.body:'',
+      imageUrl:typeof block.imageUrl==='string'?block.imageUrl:'',
+      videoUrl:typeof block.videoUrl==='string'?block.videoUrl:'',
+      buttonLabel:typeof block.buttonLabel==='string'?block.buttonLabel:'',
+      buttonUrl:typeof block.buttonUrl==='string'?block.buttonUrl:'',
+      layout:['right','left','reverse'].includes(block.layout)?block.layout:'right',
+      visible:block.visible!==false
+    }));
+  }
   for(const key of ['kicker','title','subtitle','showcaseHint','aboutTitle','aboutText','contactEmail','instagramUrl','copyright']){
     if(typeof stored[key]==='string')siteSettings[key]=stored[key];
   }
@@ -611,6 +835,7 @@ document.getElementById('siteSettingsForm').onsubmit=async event=>{
     contactEmail:String(values.contactEmail).trim(),
     instagramUrl:String(values.instagramUrl).trim(),
     copyright:String(values.copyright).trim(),
+    blocks:Array.isArray(siteSettings.blocks)?siteSettings.blocks.map(block=>({...block})):[],
     columns:Number(values.columns),
     maxWidth:Number(values.maxWidth)
   };
