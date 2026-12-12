@@ -20,9 +20,9 @@ h1{font-size:clamp(34px,6vw,58px);font-weight:600;margin:14px 0 10px;line-height
 nav{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
 nav button{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;transition:.2s}
 nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
-.manage-toggle{margin-top:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
+.manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{margin:28px 0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(560px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
@@ -47,6 +47,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .card .cap .description{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;letter-spacing:normal}
 #lb .description{color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:700px){.work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}.work-fields .replace-field,.work-fields .description-field{grid-column:1/-1}}
+@media(max-width:640px){.manage-toggle{top:10px;right:10px}#manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);padding:16px}}
 
 #grid{columns:3 280px;column-gap:18px;padding:36px 0 20px}
 .showcase{max-width:860px;margin:34px auto 0}
@@ -92,7 +93,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <button data-f="num">编号系列</button>
     <button data-f="study">速写练习</button>
   </nav>
-  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="true" aria-controls="manager">Nascondi pannello immagini</button>
+  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="true" aria-controls="manager">Nascondi gestione</button>
 </div></header>
 
 <main><div class="wrap">
@@ -353,7 +354,7 @@ document.getElementById('manageToggle').onclick=e=>{
   const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
   e.currentTarget.setAttribute('aria-expanded',String(!expanded));
   manager.hidden=expanded;
-  e.currentTarget.textContent=expanded?'Gestisci immagini':'Nascondi pannello immagini';
+  e.currentTarget.textContent=expanded?'Gestisci immagini':'Nascondi gestione';
 };
 function setEditorStatus(message){editorStatus.textContent=message}
 function setEditorAccess(user){
