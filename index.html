@@ -93,7 +93,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <button data-f="num">编号系列</button>
     <button data-f="study">速写练习</button>
   </nav>
-  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="true" aria-controls="manager">Nascondi gestione</button>
+  <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Gestisci immagini</button>
 </div></header>
 
 <main><div class="wrap">
@@ -101,7 +101,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
     <p class="showcase-hint">Floating preview · New works every 30 seconds · Click an image to open</p>
     <div class="float-stage" id="floatStage"></div>
   </section>
-  <section id="manager" aria-labelledby="managerTitle">
+  <section id="manager" hidden aria-labelledby="managerTitle">
     <h2 id="managerTitle">Gestione immagini</h2>
     <p class="manager-note">Le immagini sono visibili a tutti. Per modificarle, accedi con il tuo account.</p>
     <form class="upload-form" id="loginForm">
