@@ -30,8 +30,8 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .float-card:hover,.float-card:focus-visible{z-index:10!important;box-shadow:0 20px 46px rgba(0,0,0,.65);outline:2px solid var(--accent);outline-offset:3px}
 @keyframes drift{from{transform:translate3d(0,0,0) rotate(var(--rotation))}to{transform:translate3d(var(--drift-x),var(--drift-y),0) rotate(var(--end-rotation))}}
 .card{break-inside:avoid;margin-bottom:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative;animation:galleryDrift var(--gallery-duration) ease-in-out var(--gallery-delay) infinite alternate;transition:transform .25s,box-shadow .25s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-@keyframes galleryDrift{from{translate:0 0;rotate:0deg}to{translate:var(--gallery-x) var(--gallery-y);rotate:var(--gallery-rotation)}}
+.card:hover{animation:none;transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+@keyframes galleryDrift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--gallery-x),var(--gallery-y),0) rotate(var(--gallery-rotation))}}
 .card img{width:100%;display:block}
 .card .cap{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;font-size:13px}
 .card .cap b{font-weight:500}
@@ -217,7 +217,7 @@ floatPositions.forEach((position,i)=>{
 works.forEach((w,i)=>{
   const c=document.createElement('figure');c.className='card';c.dataset.i=i;
   c.dataset.f = w.tag==='Study' ? 'study' : 'num';
-  const drift=[{x:'-3px',y:'-7px',rotation:'-.25deg'},{x:'2px',y:'-5px',rotation:'.2deg'},{x:'-1px',y:'-9px',rotation:'.3deg'},{x:'3px',y:'-6px',rotation:'-.2deg'},{x:'-2px',y:'-4px',rotation:'.15deg'}][i%5];
+  const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
   c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
   c.innerHTML=`<img loading="lazy" src="${w.src}" alt="${w.title}"><figcaption class="cap"><b>${w.title}</b><span>${w.tag}</span></figcaption>`;
   c.onclick=()=>open(i);grid.appendChild(c);
