@@ -60,7 +60,13 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:700px){.work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}.work-fields .replace-field,.work-fields .description-field{grid-column:1/-1}}
 @media(max-width:640px){.manage-toggle{top:10px;right:10px}#manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);padding:16px}}
 
-#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start;padding:36px 0 20px}
+#grid{display:block;padding:36px 0 20px}
+.category-preview{margin:26px 0 8px}
+.category-preview h2,.category-gallery h2{font-size:18px;font-weight:600;margin:0 0 10px}
+.category-preview .float-stage{height:280px;width:100%;max-width:none}
+.category-gallery{margin-bottom:38px}
+.category-gallery[hidden],.category-preview[hidden]{display:none}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .showcase{max-width:860px;margin:34px auto 0}
 .showcase-hint{margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-align:center}
 .float-stage{height:360px;position:relative;overflow:hidden;isolation:isolate}
@@ -89,7 +95,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 #lb .bar button:hover{border-color:var(--accent);color:var(--accent)}
 #lb .close{position:absolute;top:18px;right:22px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer}
 #count{color:var(--muted);font-size:12px;letter-spacing:.15em}
-@media(max-width:640px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{margin-bottom:0}.showcase{margin-top:24px}.float-stage{height:320px}.float-card{width:clamp(100px,29vw,145px);padding:5px}#floatStage .float-card:last-child{left:60%}}
+@media(max-width:640px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-preview .float-stage{height:260px}.card{margin-bottom:0}.showcase{margin-top:24px}.float-stage{height:320px}.float-card{width:clamp(100px,29vw,145px);padding:5px}.category-preview .float-card:last-child{left:60%}}
 @media(prefers-reduced-motion:reduce){.float-card,.card{animation:none}}
 </style>
 </head>
@@ -110,7 +116,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 <main><div class="wrap">
   <section class="showcase" aria-label="Floating artwork preview">
     <p class="showcase-hint">Floating preview · New works every 30 seconds · Click an image to open</p>
-    <div class="float-stage" id="floatStage"></div>
+    <div id="floatStage"></div>
   </section>
   <section id="manager" hidden aria-labelledby="managerTitle">
     <h2 id="managerTitle">Accedi per gestire</h2>
@@ -284,15 +290,20 @@ const floatPositions = [
 let showcaseStart=0;
 window.setInterval(()=>{
   if(!works.length)return;
-  showcaseStart=(showcaseStart+floatCards.length)%works.length;
   floatCards.forEach((card,slot)=>{
-    const workIndex=(showcaseStart+slot)%works.length,w=works[workIndex];
+    const categoryId=card.dataset.category;
+    const categoryWorks=works.filter(w=>(w.category||(w.tag==='Study'?'study':'num'))===categoryId);
+    if(!categoryWorks.length)return;
+    const currentIndex=categoryWorks.findIndex(w=>w.id===card.dataset.workId);
+    const workIndex=currentIndex<0?slot%categoryWorks.length:(currentIndex+1)%categoryWorks.length;
+    const w=categoryWorks[workIndex];
     card.classList.add('changing');
     window.setTimeout(()=>{
       const img=card.querySelector('img');
       img.src=w.src;
       img.alt=w.title;
-      card.dataset.workIndex=workIndex;
+      card.dataset.workId=w.id;
+      card.dataset.workIndex=works.indexOf(w);
       card.setAttribute('aria-label',`Open ${w.title}`);
       card.classList.remove('changing');
     },250);
@@ -303,57 +314,81 @@ function renderGallery(){
   floatCards.length=0;
   grid.replaceChildren();
   renderFilters();
-  floatPositions.slice(0,works.length).forEach((position,i)=>{
-    const w=works[i],card=document.createElement('button');
-    card.type='button';
-    card.className='float-card';
-    card.dataset.workIndex=i;
-    card.setAttribute('aria-label',`Open ${w.title}`);
-    card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
-    const img=document.createElement('img');
-    img.src=w.src;
-    img.alt=w.title;
-    card.appendChild(img);
-    card.addEventListener('click',()=>open(Number(card.dataset.workIndex)));
-    floatStage.appendChild(card);
-    floatCards.push(card);
+  categories.forEach(category=>{
+    const categoryWorks=works.filter(w=>(w.category||(w.tag==='Study'?'study':'num'))===category.id);
+    if(!categoryWorks.length)return;
+
+    const preview=document.createElement('section');
+    preview.className='category-preview';
+    preview.dataset.category=category.id;
+    const previewTitle=document.createElement('h2');
+    previewTitle.textContent=category.name;
+    const stage=document.createElement('div');
+    stage.className='float-stage';
+    preview.append(previewTitle,stage);
+    floatStage.appendChild(preview);
+
+    floatPositions.slice(0,Math.min(4,categoryWorks.length)).forEach((position,i)=>{
+      const w=categoryWorks[i],card=document.createElement('button');
+      card.type='button';
+      card.className='float-card';
+      card.dataset.category=category.id;
+      card.dataset.workId=w.id;
+      card.dataset.workIndex=works.indexOf(w);
+      card.setAttribute('aria-label',`Open ${w.title}`);
+      card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
+      const img=document.createElement('img');
+      img.src=w.src;
+      img.alt=w.title;
+      card.appendChild(img);
+      card.addEventListener('click',()=>open(Number(card.dataset.workIndex)));
+      stage.appendChild(card);
+      floatCards.push(card);
+    });
+
+    const gallery=document.createElement('section');
+    gallery.className='category-gallery';
+    gallery.dataset.category=category.id;
+    const galleryTitle=document.createElement('h2');
+    galleryTitle.textContent=category.name;
+    const categoryGrid=document.createElement('div');
+    categoryGrid.className='category-grid';
+    gallery.append(galleryTitle,categoryGrid);
+    categoryWorks.forEach((w)=>{
+      const i=works.indexOf(w);
+      const c=document.createElement('figure');
+      c.className='card';
+      c.dataset.i=i;
+      c.dataset.f=category.id;
+      const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
+      c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
+      const img=document.createElement('img');
+      img.loading='lazy';
+      img.src=w.src;
+      img.alt=w.title;
+      const caption=document.createElement('figcaption');
+      caption.className='cap';
+      const captionText=document.createElement('div');
+      captionText.className='work-caption';
+      const title=document.createElement('b');
+      title.textContent=w.title;
+      captionText.appendChild(title);
+      if(w.description){
+        const description=document.createElement('p');
+        description.className='description';
+        description.textContent=w.description;
+        captionText.appendChild(description);
+      }
+      const tag=document.createElement('span');
+      tag.textContent=w.tag;
+      caption.append(captionText,tag);
+      c.append(img,caption);
+      c.onclick=()=>open(i);
+      categoryGrid.appendChild(c);
+    });
+    grid.appendChild(gallery);
   });
-  works.forEach((w,i)=>{
-    const c=document.createElement('figure');
-    c.className='card';
-    c.dataset.i=i;
-    c.dataset.f=w.category||(w.tag==='Study'?'study':'num');
-    const drift=[{x:'-12px',y:'-24px',rotation:'-1deg'},{x:'10px',y:'-18px',rotation:'.8deg'},{x:'-8px',y:'-28px',rotation:'.9deg'},{x:'13px',y:'-20px',rotation:'-.7deg'},{x:'-10px',y:'-16px',rotation:'1deg'}][i%5];
-    c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
-    const img=document.createElement('img');
-    img.loading='lazy';
-    img.src=w.src;
-    img.alt=w.title;
-    const caption=document.createElement('figcaption');
-    caption.className='cap';
-    const captionText=document.createElement('div');
-    captionText.className='work-caption';
-    const title=document.createElement('b');
-    title.textContent=w.title;
-    captionText.appendChild(title);
-    if(w.description){
-      const description=document.createElement('p');
-      description.className='description';
-      description.textContent=w.description;
-      captionText.appendChild(description);
-    }
-    const tag=document.createElement('span');
-    const category=categories.find(item=>item.id===(w.category||(w.tag==='Study'?'study':'num')));
-    tag.textContent=category&&!category.is_system?`${category.name} · ${w.tag}`:w.tag;
-    caption.append(captionText,tag);
-    c.append(img,caption);
-    c.onclick=()=>open(i);
-    grid.appendChild(c);
-  });
-  const activeFilter=document.querySelector('#filters button.on')?.dataset.f||'all';
-  document.querySelectorAll('.card').forEach(card=>{
-    card.classList.toggle('hide',activeFilter!=='all'&&card.dataset.f!==activeFilter);
-  });
+  applyCategoryFilter();
 }
 
 function renderFilters(){
@@ -374,8 +409,16 @@ function renderFilters(){
   });
   const selected=Array.from(filters.querySelectorAll('button')).find(button=>button.dataset.f===activeFilter)||filters.querySelector('button[data-f="all"]');
   selected.classList.add('on');
+  applyCategoryFilter();
+}
+
+function applyCategoryFilter(){
+  const activeFilter=document.querySelector('#filters button.on')?.dataset.f||'all';
+  document.querySelectorAll('.category-preview,.category-gallery').forEach(section=>{
+    section.hidden=activeFilter!=='all'&&section.dataset.category!==activeFilter;
+  });
   document.querySelectorAll('.card').forEach(card=>{
-    card.classList.toggle('hide',selected.dataset.f!=='all'&&card.dataset.f!==selected.dataset.f);
+    card.classList.toggle('hide',activeFilter!=='all'&&card.dataset.f!==activeFilter);
   });
 }
 
@@ -383,9 +426,7 @@ document.getElementById('filters').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');
-  document.querySelectorAll('.card').forEach(c=>{
-    c.classList.toggle('hide', b.dataset.f!=='all' && c.dataset.f!==b.dataset.f);
-  });
+  applyCategoryFilter();
 };
 
 const manager=document.getElementById('manager');
