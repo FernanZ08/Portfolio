@@ -35,6 +35,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button:disabled{opacity:.55;cursor:wait}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
+#uploadStatus{grid-column:1/-1;margin:0}
 #editorTools[hidden],#loginForm[hidden],#logoutButton[hidden]{display:none}
 .category-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .category-manager h3{font-size:16px;margin-bottom:10px}
@@ -126,6 +127,7 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
         <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
         <label class="editor-field">Descrizione (facoltativa)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
         <button class="editor-button" type="submit">Aggiungi immagine</button>
+        <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
       </form>
       <section class="category-manager" aria-labelledby="categoryTitle">
         <h3 id="categoryTitle">Categorie</h3>
@@ -772,15 +774,16 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const titleInput=document.getElementById('newTitle');
   const numberInput=document.getElementById('newNumber');
   const descriptionInput=document.getElementById('newDescription');
+  const uploadStatus=document.getElementById('uploadStatus');
   const submitButton=form.querySelector('button[type="submit"]');
   const file=imageInput.files[0];
   const title=titleInput.value.trim();
-  if(!file){setEditorStatus('Scegli un’immagine prima di aggiungerla.');imageInput.focus();return}
-  if(!title){setEditorStatus('Scrivi un titolo prima di aggiungere l’immagine.');titleInput.focus();return}
-  if(!supabaseClient){setEditorStatus('Connessione alla galleria non disponibile. Ricarica la pagina e riprova.');return}
+  if(!file){uploadStatus.textContent='Scegli un’immagine prima di aggiungerla.';imageInput.focus();return}
+  if(!title){uploadStatus.textContent='Scrivi un titolo prima di aggiungere l’immagine.';titleInput.focus();return}
+  if(!supabaseClient){uploadStatus.textContent='Connessione alla galleria non disponibile. Ricarica la pagina e riprova.';return}
   let uploaded;
   submitButton.disabled=true;
-  setEditorStatus('Caricamento immagine in corso…');
+  uploadStatus.textContent='Caricamento immagine in corso…';
   try{
     const tag=document.getElementById('newCategory').value==='study'?'Study':numberedTag(numberInput.value);
     uploaded=await uploadImage(file);
@@ -799,14 +802,14 @@ document.getElementById('uploadForm').onsubmit=async event=>{
     form.reset();
     renderGallery();
     renderEditor();
-    setEditorStatus('Immagine aggiunta.');
+    document.getElementById('uploadStatus').textContent='Immagine aggiunta.';
   }catch(error){
     let message=`Caricamento non riuscito: ${error.message}`;
     if(uploaded){
       const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
       if(cleanupError)message+=` (Pulizia file temporaneo non riuscita: ${cleanupError.message})`;
     }
-    setEditorStatus(message);
+    uploadStatus.textContent=message;
   }finally{
     submitButton.disabled=false;
   }
