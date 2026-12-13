@@ -45,13 +45,16 @@ nav#filters button{background:none;border:1px solid var(--line);color:var(--mute
 nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:var(--accent)}
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(650px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
+#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(650px,calc(100vw - 40px));min-width:290px;min-height:220px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;resize:both;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 .panel-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:-4px -4px 12px;border:1px dashed rgba(200,162,74,.35);border-radius:8px;background:rgba(18,17,16,.55);color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .panel-drag-bar:hover,.panel-drag-bar.dragging{border-color:var(--accent);color:var(--accent)}
 .panel-drag-bar.dragging{cursor:grabbing}
 .panel-drag-grip{font-size:13px;line-height:1;color:var(--accent)}
+.panel-bar-actions{display:inline-flex;align-items:center;gap:6px}
+.panel-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);background:rgba(200,162,74,.16);color:var(--accent);font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:none;cursor:pointer;transition:.15s}
+.panel-add-btn:hover{background:var(--accent);color:#121110}
 .ve-dock-grip{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:8px;border:1px dashed rgba(200,162,74,.4);color:var(--accent);font-size:13px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ve-dock-grip:hover,.ve-dock-grip.dragging{background:rgba(200,162,74,.14);border-color:var(--accent)}
 .ve-dock-grip.dragging{cursor:grabbing}
@@ -321,21 +324,23 @@ body.ve #ve-guides{display:block}
 .ve-guide-x{position:fixed;top:0;bottom:0;left:50%;width:1px;background:rgba(200,162,74,.45);transform:translateX(-50%)}
 .ve-guide-y{position:fixed;left:0;right:0;top:50%;height:1px;background:rgba(200,162,74,.25);transform:translateY(-50%)}
 #ve-tg{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);color:#121110;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#ve-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:96vw;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-width:260px;min-height:46px;max-width:96vw;max-height:50dvh;overflow:auto;resize:both;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 #ve-dock.is-free-pos{transform:none}
 #ve-dock[hidden],#ve-ins[hidden],#ve-layers[hidden],#ve-tg[hidden]{display:none}
 .ve-b{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;cursor:pointer}
 .ve-b:hover{border-color:var(--accent);color:var(--accent)}
 .ve-b.pri{background:var(--accent);color:#121110;border-color:var(--accent);font-weight:600}
+.ve-b.add-work{border-color:var(--accent);color:var(--accent);font-weight:700}
+.ve-b.add-work:hover{background:var(--accent);color:#121110}
 #ve-msg{font-size:12px;color:var(--muted);padding:0 6px;min-width:120px;text-align:center}
-#ve-ins{position:fixed;right:12px;top:12px;width:284px;max-height:calc(52dvh - 50px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-ins{position:fixed;right:12px;top:12px;width:284px;min-width:220px;min-height:140px;max-width:calc(100vw - 16px);max-height:calc(75dvh - 50px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 #ve-ins .ve-tag,#ve-layers .ve-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
 #ve-ins .ve-xy{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #ve-ins label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
 #ve-ins input,#ve-ins textarea,#ve-ins select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:7px}
 #ve-ins input[type=color]{height:34px;padding:2px}
 #ve-ins .acts{display:flex;flex-wrap:wrap;gap:6px}
-#ve-layers{position:fixed;left:12px;top:12px;width:326px;max-height:calc(100dvh - 92px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-layers{position:fixed;left:12px;top:12px;width:326px;min-width:240px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 92px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 .ve-layer-head{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 4px;border-radius:6px}
 .ve-layer-head:hover,.ve-layer-head.dragging{background:rgba(200,162,74,.1)}
 .ve-layer-head.dragging{cursor:grabbing}
@@ -394,9 +399,12 @@ Sketch Works</h1>
   </section>
   <div class="block-preview-list" id="blockPreviewList"></div>
   <section id="manager" hidden aria-labelledby="managerTitle">
-    <div class="panel-drag-bar" id="managerDragBar" title="Trascina per spostare Modifica sito · Doppio clic per centrare/ripristinare">
+    <div class="panel-drag-bar" id="managerDragBar" title="Trascina per spostare · Angolo per ridimensionare · Doppio clic per ripristinare">
       <span><span class="panel-drag-grip">⋮⋮</span> Modifica sito</span>
-      <span>Trascina</span>
+      <span class="panel-bar-actions">
+        <button class="panel-add-btn" id="managerAddWorkBtn" type="button" title="Aggiungi nuove opere alla galleria">+ Opera</button>
+        <span>Trascina / Ridimensiona</span>
+      </span>
     </div>
     <h2 id="managerTitle">Accedi</h2>
     <p class="manager-note" id="managerNote" hidden></p>
@@ -1643,6 +1651,142 @@ function syncUploadPreview(){
 }
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
+
+/* Aggiunta rapida opere dal pulsante "+" (anche spostando dal Modifica sito) */
+const quickAddWorkInput=document.createElement('input');
+quickAddWorkInput.type='file';
+quickAddWorkInput.accept='image/jpeg,image/png,image/webp,image/gif';
+quickAddWorkInput.multiple=true;
+quickAddWorkInput.hidden=true;
+document.body.appendChild(quickAddWorkInput);
+
+async function uploadWorksBatch(filesList,options={}){
+  const files=Array.from(filesList||[]);
+  const uploadStatus=document.getElementById('uploadStatus');
+  if(!files.length)return;
+  if(!['admin','editor'].includes(currentRole)){
+    setEditorStatus('Accedi come editor o amministratore per aggiungere opere.');
+    return;
+  }
+  for(const file of files){
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+      setEditorStatus(`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`);
+      return;
+    }
+    if(file.size>50*1024*1024){
+      setEditorStatus(`“${file.name}” supera il limite di 50 MB.`);
+      return;
+    }
+  }
+  const category=options.category||document.getElementById('newCategory')?.value||categories[0]?.id||'num';
+  const customTitle=(options.title??document.getElementById('newTitle')?.value??'').trim();
+  const noteTag=(options.noteTag??document.getElementById('newNoteTag')?.value??'').trim();
+  const description=(options.description??document.getElementById('newDescription')?.value??'').trim();
+  const rawNum=options.numberValue!==undefined?String(options.numberValue):(document.getElementById('newNumber')?.value||'');
+  const usedNumbers=new Set(works.filter(work=>workCategoryId(work)===category).map(work=>numberFromTag(work.tag)).filter(Boolean));
+  let firstNumber=rawNum.trim()?Number(rawNum.trim()):Math.max(0,...usedNumbers)+1;
+  if(category!=='study'||rawNum.trim()){
+    const lastNumber=firstNumber+files.length-1;
+    if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
+      setEditorStatus('La numerazione deve rimanere tra 1 e 9999.');
+      return;
+    }
+    for(let i=0;i<files.length;i++){
+      const number=firstNumber+i;
+      if(usedNumbers.has(number)){
+        setEditorStatus(`Il numero #${String(number).padStart(2,'0')} è già utilizzato.`);
+        return;
+      }
+    }
+  }
+  let succeeded=0;
+  const failures=[];
+  for(const [index,file] of files.entries()){
+    const statusMsg=`Caricamento ${index+1} di ${files.length}: ${file.name}…`;
+    setEditorStatus(statusMsg);
+    if(uploadStatus)uploadStatus.textContent=statusMsg;
+    if(typeof window.fzVeMsg==='function')window.fzVeMsg(statusMsg);
+    let uploaded;
+    try{
+      const tag=category==='study'&&!rawNum.trim()?'Study':numberedTag(category,String(firstNumber+index));
+      const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
+      const finalTitle=files.length===1&&customTitle?customTitle:fileTitle;
+      const nextPos=Math.max(-1,...works.map(item=>item.position))+1;
+      if(!supabaseClient){
+        const localSrc=URL.createObjectURL(file);
+        works.push({
+          id:crypto.randomUUID(),
+          position:nextPos,
+          src:localSrc,
+          title:finalTitle,
+          tag,
+          category,
+          description,
+          note_tag:noteTag
+        });
+        succeeded++;
+        continue;
+      }
+      uploaded=await uploadImage(file);
+      const baseWork={
+        id:crypto.randomUUID(),
+        position:nextPos,
+        src:uploaded.src,
+        title:finalTitle,
+        tag,
+        category,
+        description
+      };
+      let res=await supabaseClient.from('works').insert({...baseWork,note_tag:noteTag}).select().single();
+      if(res.error&&/note_tag/i.test(res.error.message||'')){
+        res=await supabaseClient.from('works').insert(baseWork).select().single();
+      }
+      if(res.error)throw res.error;
+      works.push({...res.data,note_tag:res.data.note_tag??noteTag});
+      succeeded++;
+    }catch(error){
+      let message=error.message;
+      if(uploaded&&supabaseClient){
+        const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
+        if(cleanupError)message+=` (file temporaneo non rimosso: ${cleanupError.message})`;
+      }
+      failures.push(`${file.name}: ${message}`);
+    }
+  }
+  renderGallery();
+  renderEditor();
+  const doneMsg=failures.length
+    ?`Caricate ${succeeded} di ${files.length}. Errori: ${failures.join(' · ')}`
+    :`${succeeded} ${succeeded===1?'opera aggiunta':'opere aggiunte'}.`;
+  setEditorStatus(doneMsg);
+  if(uploadStatus)uploadStatus.textContent=doneMsg;
+  if(typeof window.fzVeMsg==='function')window.fzVeMsg(doneMsg);
+}
+
+quickAddWorkInput.addEventListener('change',async()=>{
+  if(quickAddWorkInput.files?.length){
+    await uploadWorksBatch(quickAddWorkInput.files);
+    quickAddWorkInput.value='';
+  }
+});
+
+window.fzTriggerAddWork=()=>{
+  if(!['admin','editor'].includes(currentRole)){
+    manager.hidden=false;
+    if(typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
+    document.getElementById('manageToggle')?.setAttribute('aria-expanded','true');
+    setEditorStatus('Accedi come editor o amministratore per aggiungere opere.');
+    return;
+  }
+  quickAddWorkInput.click();
+};
+
+document.getElementById('managerAddWorkBtn')?.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  window.fzTriggerAddWork();
+});
+
 const collapsedCatBlocks=new Set();
 async function quickMoveWorkCategory(workId,targetCatId){
   const index=works.findIndex(w=>w.id===workId);
@@ -2149,82 +2293,18 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const uploadStatus=document.getElementById('uploadStatus');
   const submitButton=form.querySelector('button[type="submit"]');
   const files=Array.from(imageInput.files);
-  const title=titleInput.value.trim();
-  const noteTag=noteInput.value.trim();
   if(!files.length){uploadStatus.textContent='Scegli almeno un’immagine da caricare.';imageInput.focus();return}
-  if(!supabaseClient){uploadStatus.textContent='Connessione alla galleria non disponibile. Ricarica la pagina e riprova.';return}
-  for(const file of files){
-    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
-      uploadStatus.textContent=`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`;
-      return;
-    }
-    if(file.size>50*1024*1024){
-      uploadStatus.textContent=`“${file.name}” supera il limite di 50 MB.`;
-      return;
-    }
-  }
-  const category=document.getElementById('newCategory').value;
-  const usedNumbers=new Set(works.filter(work=>workCategoryId(work)===category).map(work=>numberFromTag(work.tag)).filter(Boolean));
-  let firstNumber=numberInput.value?Number(numberInput.value):Math.max(0,...usedNumbers)+1;
-  if(category!=='study'||numberInput.value){
-    const lastNumber=firstNumber+files.length-1;
-    if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
-      uploadStatus.textContent='La numerazione deve rimanere tra 1 e 9999.';
-      numberInput.focus();
-      return;
-    }
-    for(let i=0;i<files.length;i++){
-      const number=firstNumber+i;
-      if(usedNumbers.has(number)){
-        uploadStatus.textContent=`Il numero #${String(number).padStart(2,'0')} è già utilizzato. Scegli un altro numero iniziale.`;
-        numberInput.focus();
-        return;
-      }
-    }
-  }
   submitButton.disabled=true;
-  let succeeded=0;
-  const failures=[];
   try{
-    for(const [index,file] of files.entries()){
-      uploadStatus.textContent=`Caricamento ${index+1} di ${files.length}: ${file.name}…`;
-      let uploaded;
-      try{
-        uploaded=await uploadImage(file);
-        const tag=category==='study'&&!numberInput.value?'Study':numberedTag(category,String(firstNumber+index));
-        const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
-        const baseWork={
-          id:crypto.randomUUID(),
-          position:Math.max(-1,...works.map(item=>item.position))+1,
-          src:uploaded.src,
-          title:files.length===1&&title?title:fileTitle,
-          tag,
-          category,
-          description:descriptionInput.value.trim()
-        };
-        let res=await supabaseClient.from('works').insert({...baseWork,note_tag:noteTag}).select().single();
-        if(res.error&&/note_tag/i.test(res.error.message||'')){
-          res=await supabaseClient.from('works').insert(baseWork).select().single();
-        }
-        if(res.error)throw res.error;
-        works.push({...res.data,note_tag:res.data.note_tag??noteTag});
-        succeeded++;
-      }catch(error){
-        let message=error.message;
-        if(uploaded){
-          const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
-          if(cleanupError)message+=` (file temporaneo non rimosso: ${cleanupError.message})`;
-        }
-        failures.push(`${file.name}: ${message}`);
-      }
-    }
+    await uploadWorksBatch(files,{
+      title:titleInput.value,
+      category:document.getElementById('newCategory').value,
+      numberValue:numberInput.value,
+      noteTag:noteInput.value,
+      description:descriptionInput.value
+    });
     form.reset();
     syncUploadPreview();
-    renderGallery();
-    renderEditor();
-    uploadStatus.textContent=failures.length
-      ?`Caricate ${succeeded} di ${files.length}. Errori: ${failures.join(' · ')}`
-      :`${succeeded} ${succeeded===1?'immagine aggiunta':'immagini aggiunte'}.`;
   }finally{
     submitButton.disabled=false;
   }
@@ -2370,7 +2450,7 @@ const K=()=>document.documentElement.clientWidth/W;
 const layer=document.createElement('div');layer.id='cv';document.body.append(layer);
 const guides=document.createElement('div');guides.id='ve-guides';guides.innerHTML='<div class="ve-guide-x"></div><div class="ve-guide-y"></div>';
 const dock=document.createElement('div');dock.id='ve-dock';dock.hidden=true;
-dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip" title="Trascina barra · Doppio clic per centrare">⋮⋮</span><button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
+dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip" title="Trascina barra · Angolo per ridimensionare · Doppio clic per centrare">⋮⋮</span><button class="ve-b add-work" data-a="add-work" title="Aggiungi nuove opere alla galleria">+ Opera</button><button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
 const ins=document.createElement('div');ins.id='ve-ins';ins.hidden=true;
 const layersPanel=document.createElement('aside');layersPanel.id='ve-layers';layersPanel.hidden=true;layersPanel.setAttribute('aria-label','Elementi e sovrapposizione');
 const tg=document.createElement('button');tg.id='ve-tg';tg.type='button';tg.hidden=true;tg.textContent='✎ Editor visuale';
@@ -2378,10 +2458,11 @@ const file=document.createElement('input');file.type='file';file.accept='image/j
 const videoFile=document.createElement('input');videoFile.type='file';videoFile.accept='video/mp4,video/webm,video/ogg';videoFile.hidden=true;
 document.body.append(guides,dock,ins,layersPanel,tg,file,videoFile);
 const msg=t=>{dock.querySelector('#ve-msg').textContent=t};
+window.fzVeMsg=msg;
 const markDirty=()=>{dirty=true;msg('Modifiche non salvate')};
 const snap=()=>{const s=JSON.stringify({c:items(),d:overrides()});if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>60)undo.shift()};
 
-/* --- TRASCINAMENTO SCHERMATE (#manager, #ve-layers, #ve-ins, #ve-dock) --- */
+/* --- TRASCINAMENTO E RIDIMENSIONAMENTO PANNELLI (#manager, #ve-layers, #ve-ins, #ve-dock) --- */
 const PANEL_POS_KEY='fz.panels.pos.v1';
 let savedPanelPos={};
 try{const raw=JSON.parse(localStorage.getItem(PANEL_POS_KEY)||'{}');if(raw&&typeof raw==='object')savedPanelPos=raw}catch(e){}
@@ -2404,14 +2485,18 @@ function applySavedPanelPos(panelId){
   const panel=document.getElementById(panelId);
   if(!panel||panel.hidden)return;
   const pos=savedPanelPos[panelId];
-  if(!pos||typeof pos.left!=='number'||typeof pos.top!=='number')return;
-  if(panelId==='ve-dock')panel.classList.add('is-free-pos');
-  panel.style.right='auto';
-  panel.style.bottom='auto';
-  panel.style.transform=panelId==='ve-dock'?'none':'';
-  const clamped=clampPanelCoords(panel,pos.left,pos.top);
-  panel.style.left=clamped.left+'px';
-  panel.style.top=clamped.top+'px';
+  if(!pos||typeof pos!=='object')return;
+  if(typeof pos.width==='number'&&pos.width>120)panel.style.width=Math.round(pos.width)+'px';
+  if(typeof pos.height==='number'&&pos.height>40)panel.style.height=Math.round(pos.height)+'px';
+  if(typeof pos.left==='number'&&typeof pos.top==='number'){
+    if(panelId==='ve-dock')panel.classList.add('is-free-pos');
+    panel.style.right='auto';
+    panel.style.bottom='auto';
+    panel.style.transform=panelId==='ve-dock'?'none':'';
+    const clamped=clampPanelCoords(panel,pos.left,pos.top);
+    panel.style.left=clamped.left+'px';
+    panel.style.top=clamped.top+'px';
+  }
 }
 
 function resetPanelPos(panelId){
@@ -2423,12 +2508,43 @@ function resetPanelPos(panelId){
   panel.style.top='';
   panel.style.right='';
   panel.style.bottom='';
+  panel.style.width='';
+  panel.style.height='';
   panel.style.transform='';
   if(panelId==='ve-dock')panel.classList.remove('is-free-pos');
   if(!panel.hidden)applySavedPanelPos(panelId);
 }
 
 window.fzSyncPanelPos=applySavedPanelPos;
+
+function observePanelResize(panel,panelId){
+  if(!panel||typeof ResizeObserver==='undefined')return;
+  let lastW=0,lastH=0;
+  const ro=new ResizeObserver(entries=>{
+    if(panel.hidden)return;
+    for(const entry of entries){
+      const w=Math.round(entry.contentRect.width);
+      const h=Math.round(entry.contentRect.height);
+      const boxW=Math.round(panel.getBoundingClientRect().width);
+      const boxH=Math.round(panel.getBoundingClientRect().height);
+      if(boxW>0&&boxH>0&&(Math.abs(boxW-lastW)>=2||Math.abs(boxH-lastH)>=2)){
+        lastW=boxW;lastH=boxH;
+        const cur=savedPanelPos[panelId]||{};
+        savedPanelPos[panelId]={...cur,width:boxW,height:boxH};
+        if(typeof cur.left==='number'&&typeof cur.top==='number'){
+          const clamped=clampPanelCoords(panel,cur.left,cur.top);
+          panel.style.left=clamped.left+'px';
+          panel.style.top=clamped.top+'px';
+          savedPanelPos[panelId].left=clamped.left;
+          savedPanelPos[panelId].top=clamped.top;
+        }
+        persistPanelPos();
+      }
+      void w;void h;
+    }
+  });
+  ro.observe(panel);
+}
 
 function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
   if(!panel||!handle)return;
@@ -2460,7 +2576,7 @@ function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
       const clamped=clampPanelCoords(panel,origLeft+dx,origTop+dy);
       panel.style.left=clamped.left+'px';
       panel.style.top=clamped.top+'px';
-      savedPanelPos[panelId]=clamped;
+      savedPanelPos[panelId]={...(savedPanelPos[panelId]||{}),...clamped};
     };
 
     const onUp=()=>{
@@ -2481,8 +2597,13 @@ const managerEl=document.getElementById('manager');
 const managerDragBar=document.getElementById('managerDragBar');
 makePanelDraggable(managerEl,managerDragBar,'manager',t=>Boolean(t.closest('button,input,select,textarea,a')));
 makePanelDraggable(dock,dock.querySelector('#veDockGrip'),'ve-dock');
-makePanelDraggable(layersPanel,layersPanel, 've-layers',t=>Boolean(t.closest('.ve-layer-list,.ve-layer-item,.ve-layer-grip,.ve-layer-btn,.ve-layer-thumb,.ve-layer-pick,button,input,select,textarea')));
+makePanelDraggable(layersPanel,layersPanel,'ve-layers',t=>Boolean(t.closest('.ve-layer-list,.ve-layer-item,.ve-layer-grip,.ve-layer-btn,.ve-layer-thumb,.ve-layer-pick,button,input,select,textarea')));
 makePanelDraggable(ins,ins,'ve-ins',t=>Boolean(t.closest('label,input,textarea,select,button,.acts')));
+
+observePanelResize(managerEl,'manager');
+observePanelResize(layersPanel,'ve-layers');
+observePanelResize(ins,'ve-ins');
+observePanelResize(dock,'ve-dock');
 
 window.addEventListener('resize',()=>{
   ['manager','ve-layers','ve-ins','ve-dock'].forEach(id=>{
@@ -2771,13 +2892,13 @@ function buildLayersPanel(){
   if(!editing){layersPanel.hidden=true;return}
   layersPanel.hidden=false;
   applySavedPanelPos('ve-layers');
-  const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Doppio clic per ripristinare';
+  const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Angolo per ridimensionare · Doppio clic per ripristinare';
   const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='⋮⋮ Livelli & sovrapposizione';
   const hint=document.createElement('span');hint.className='ve-layer-sub';hint.textContent='Trascina ⠿';
   head.append(tag,hint);
   makePanelDraggable(layersPanel,head,'ve-layers');
   const sub=document.createElement('p');sub.className='ve-layer-sub';
-  sub.textContent='Trascina ⠿ per riordinare o l’intestazione per spostare il pannello.';
+  sub.textContent='Trascina ⠿ per riordinare, l’intestazione per spostare o l’angolo per ridimensionare.';
   const list=document.createElement('div');list.className='ve-layer-list';
   const stack=getCombinedStack();
   stack.forEach((entry,i)=>{
@@ -2922,7 +3043,7 @@ function buildInsp(){
     const title=document.createElement('div');
     title.className='ve-tag';
     title.style.cursor='grab';
-    title.title='Trascina ispettore · Doppio clic per ripristinare';
+    title.title='Trascina ispettore · Angolo per ridimensionare · Doppio clic per ripristinare';
     title.textContent='⋮⋮ Elemento: '+(found?found.label:domSel);
     makePanelDraggable(ins,title,'ve-ins');
     ins.append(title);
@@ -2975,7 +3096,7 @@ function buildInsp(){
   }
   const o=get(sel);ins.hidden=!o;if(!o)return;
   applySavedPanelPos('ve-ins');
-  const tag=document.createElement('div');tag.className='ve-tag';tag.style.cursor='grab';tag.title='Trascina ispettore · Doppio clic per ripristinare';tag.textContent='⋮⋮ Elemento libero';
+  const tag=document.createElement('div');tag.className='ve-tag';tag.style.cursor='grab';tag.title='Trascina ispettore · Angolo per ridimensionare · Doppio clic per ripristinare';tag.textContent='⋮⋮ Elemento libero';
   makePanelDraggable(ins,tag,'ve-ins');
   ins.append(tag);
   const row=(l,i)=>{const d=document.createElement('label');d.append(l,i);ins.append(d);return i};
@@ -3170,7 +3291,7 @@ function enter(){
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
   applySavedPanelPos('ve-dock');
   applySavedPanelPos('ve-layers');
-  msg('Trascina pannelli · ⠿ livelli · ↑/↓');
+  msg('Trascina/ridimensiona · + Opera · ⠿ livelli');
 }
 async function exit(force){
   if(dirty&&!force&&!confirm('Uscire senza salvare le modifiche?'))return;
@@ -3181,7 +3302,8 @@ async function exit(force){
 }
 dock.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  if(a==='img')file.click();
+  if(a==='add-work'){if(typeof window.fzTriggerAddWork==='function')window.fzTriggerAddWork()}
+  else if(a==='img')file.click();
   else if(a==='video')videoFile.click();
   else if(a==='logo')add('text',{text:'✦ FERNANZ',fs:26,w:240,h:50,c:'#c8a24a'});
   else if(a==='rect'||a==='circle')add('shape',{shape:a});
