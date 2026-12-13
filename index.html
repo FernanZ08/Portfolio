@@ -45,16 +45,28 @@ nav#filters button{background:none;border:1px solid var(--line);color:var(--mute
 nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:var(--accent)}
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(650px,calc(100vw - 40px));min-width:290px;min-height:220px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;resize:both;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
+
+/* Pulsante "+" rapido in basso a destra per aggiungere/gestire immagini */
+#fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s}
+#fabAddWork:hover{transform:scale(1.07);filter:brightness(1.06);box-shadow:0 14px 34px rgba(200,162,74,.4)}
+#fabAddWork[hidden],body.ve #fabAddWork{display:none}
+
+/* Pannelli ridimensionabili e spostabili */
+#manager{position:fixed;top:64px;right:20px;z-index:43;width:min(680px,calc(100vw - 40px));height:min(76vh,760px);min-width:300px;min-height:240px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow:auto;resize:both;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
-.panel-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:-4px -4px 12px;border:1px dashed rgba(200,162,74,.35);border-radius:8px;background:rgba(18,17,16,.55);color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* Maniglia di ridimensionamento universale (funziona anche su touch/tablet oltre al resize nativo) */
+.fz-resize-grip{position:sticky;bottom:-14px;left:100%;margin-left:auto;margin-top:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(200,162,74,.18);border:1px solid rgba(200,162,74,.5);color:var(--accent);font-size:12px;line-height:1;cursor:nwse-resize;touch-action:none;user-select:none;-webkit-user-select:none;z-index:8;flex-shrink:0}
+.fz-resize-grip:hover{background:var(--accent);color:#121110}
+
+.panel-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:-4px -4px 12px;border:1px dashed rgba(200,162,74,.4);border-radius:8px;background:rgba(18,17,16,.65);color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .panel-drag-bar:hover,.panel-drag-bar.dragging{border-color:var(--accent);color:var(--accent)}
 .panel-drag-bar.dragging{cursor:grabbing}
 .panel-drag-grip{font-size:13px;line-height:1;color:var(--accent)}
 .panel-bar-actions{display:inline-flex;align-items:center;gap:6px}
-.panel-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);background:rgba(200,162,74,.16);color:var(--accent);font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:none;cursor:pointer;transition:.15s}
-.panel-add-btn:hover{background:var(--accent);color:#121110}
+.panel-preset-btn{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:10px;padding:3px 7px;border-radius:5px;cursor:pointer;text-transform:none;letter-spacing:0}
+.panel-preset-btn:hover{border-color:var(--accent);color:var(--accent)}
 .ve-dock-grip{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:8px;border:1px dashed rgba(200,162,74,.4);color:var(--accent);font-size:13px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ve-dock-grip:hover,.ve-dock-grip.dragging{background:rgba(200,162,74,.14);border-color:var(--accent)}
 .ve-dock-grip.dragging{cursor:grabbing}
@@ -164,7 +176,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #lb .description{color:var(--muted);font-size:13px;line-height:1.6;max-width:min(620px,88vw);margin-top:6px}
 #lb .lb-category{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.4);color:var(--accent);font-size:12px;letter-spacing:.06em}
 @media(max-width:700px){.work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}.work-fields .replace-field,.work-fields .description-field{grid-column:1/-1}}
-@media(max-width:640px){.manage-toggle{top:10px;right:10px}#manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);padding:16px}}
+@media(max-width:640px){.manage-toggle{top:10px;right:10px}#manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 68px);padding:16px}#fabAddWork{right:14px;bottom:14px;width:48px;height:48px;font-size:26px}}
 
 #grid{display:block;padding:20px 0 20px}
 .category-preview{margin:26px 0 8px}
@@ -223,13 +235,13 @@ h1{font-size:clamp(40px,8.5vw,92px);letter-spacing:-.02em;line-height:1.05}
 .card.rv{opacity:0}
 .card.rv.in{opacity:1}
 #pg{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
-#stk{position:fixed;top:12px;left:50%;translate:-50% -90px;z-index:35;display:flex;gap:6px;padding:6px;background:rgba(18,17,16,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #2c2926;border-radius:999px;opacity:0;pointer-events:none;transition:translate .35s,opacity .35s;max-width:calc(100vw - 150px);overflow-x:auto}
+#stk{position:fixed;top:12px;left:50%;translate:-50% -90px;z-index:35;display:flex;gap:6px;padding:6px;background:rgba(18,17,16,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #2c2926;border-radius:999px;opacity:0;pointer-events:none;transition:translate .35s,opacity .35s;max-width:calc(100vw - 340px);overflow-x:auto}
 #stk.show{translate:-50% 0;opacity:1;pointer-events:auto}
 #stk button{background:none;border:0;color:#9a917f;font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 #stk button.on,#stk button:hover{background:#c8a24a;color:#121110}
 #top,#thm{position:fixed;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer;z-index:40;transition:opacity .3s,border-color .2s}
 #top:hover,#thm:hover{border-color:var(--accent);color:var(--accent)}
-#top{right:20px;bottom:72px;opacity:0;pointer-events:none}
+#top{right:22px;bottom:84px;opacity:0;pointer-events:none}
 #top.show{opacity:1;pointer-events:auto}
 #thm{left:20px;bottom:20px}
 body.ve #top,body.ve #thm,body.ve #stk{display:none}
@@ -241,7 +253,7 @@ body.ve #top,body.ve #thm,body.ve #stk{display:none}
 #lbShare{margin-top:12px}
 html[data-theme=light]{--bg:#f6f1e7!important;--panel:#fffdf8!important;--ink:#1c1a18!important;--muted:#6f6657!important;--line:#ddd3c0!important;--accent:#9a7518!important}
 html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers,html[data-theme=light] #lb{--bg:#121110!important;--panel:#1c1a18!important;--ink:#e8e2d8!important;--muted:#9a917f!important;--line:#2c2926!important;--accent:#c8a24a!important}
-@media(max-width:640px){#stk{left:12px;translate:0 -90px;max-width:calc(100vw - 130px)}#stk.show{translate:0 0}}
+@media(max-width:640px){#stk{left:50%;translate:-50% -90px;max-width:calc(100vw - 24px);top:54px}#stk.show{translate:-50% 0}}
 @media(prefers-reduced-motion:reduce){.card.rv{opacity:1}.card img,#stk{transition:none}}
 /* EFFETTI E IMPAGINAZIONE */
 :root{--display:"Anton","Impact","Haettenschweiler","Arial Narrow Bold","Songti SC","Noto Serif SC",sans-serif}
@@ -323,24 +335,26 @@ body.ve .fan{outline:1px dashed rgba(200,162,74,.45);border-radius:16px;padding:
 body.ve #ve-guides{display:block}
 .ve-guide-x{position:fixed;top:0;bottom:0;left:50%;width:1px;background:rgba(200,162,74,.45);transform:translateX(-50%)}
 .ve-guide-y{position:fixed;left:0;right:0;top:50%;height:1px;background:rgba(200,162,74,.25);transform:translateY(-50%)}
-#ve-tg{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);color:#121110;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* Pulsante Editor Visuale spostato in alto a sinistra */
+#ve-tg{position:fixed;top:16px;left:20px;z-index:45;background:var(--accent);color:#121110;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .18s,filter .18s}
+#ve-tg:hover{transform:translateY(-1px);filter:brightness(1.06)}
+
 #ve-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-width:260px;min-height:46px;max-width:96vw;max-height:50dvh;overflow:auto;resize:both;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 #ve-dock.is-free-pos{transform:none}
 #ve-dock[hidden],#ve-ins[hidden],#ve-layers[hidden],#ve-tg[hidden]{display:none}
 .ve-b{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;cursor:pointer}
 .ve-b:hover{border-color:var(--accent);color:var(--accent)}
 .ve-b.pri{background:var(--accent);color:#121110;border-color:var(--accent);font-weight:600}
-.ve-b.add-work{border-color:var(--accent);color:var(--accent);font-weight:700}
-.ve-b.add-work:hover{background:var(--accent);color:#121110}
 #ve-msg{font-size:12px;color:var(--muted);padding:0 6px;min-width:120px;text-align:center}
-#ve-ins{position:fixed;right:12px;top:12px;width:284px;min-width:220px;min-height:140px;max-width:calc(100vw - 16px);max-height:calc(75dvh - 50px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-ins{position:fixed;right:12px;top:62px;width:296px;min-width:230px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(75dvh - 50px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 #ve-ins .ve-tag,#ve-layers .ve-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
 #ve-ins .ve-xy{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #ve-ins label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
 #ve-ins input,#ve-ins textarea,#ve-ins select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:7px}
 #ve-ins input[type=color]{height:34px;padding:2px}
 #ve-ins .acts{display:flex;flex-wrap:wrap;gap:6px}
-#ve-layers{position:fixed;left:12px;top:12px;width:326px;min-width:240px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 92px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-layers{position:fixed;left:12px;top:62px;width:332px;min-width:240px;min-height:160px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 140px);overflow:auto;resize:both;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 .ve-layer-head{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 4px;border-radius:6px}
 .ve-layer-head:hover,.ve-layer-head.dragging{background:rgba(200,162,74,.1)}
 .ve-layer-head.dragging{cursor:grabbing}
@@ -363,7 +377,7 @@ body.ve #ve-guides{display:block}
 .ve-layer-btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:11px;padding:4px 6px;border-radius:6px;cursor:pointer;line-height:1}
 .ve-layer-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .ve-layer-btn:disabled{opacity:.3;cursor:not-allowed}
-@media(max-width:640px){#ve-ins{top:auto;bottom:80px;left:8px;right:8px;width:auto;max-height:32dvh}#ve-layers{top:10px;left:8px;right:8px;width:auto;max-height:28dvh}}
+@media(max-width:640px){#ve-tg{top:10px;left:10px;padding:8px 13px;font-size:12px}#ve-ins{top:auto;bottom:80px;left:8px;right:8px;width:auto;max-height:32dvh}#ve-layers{top:56px;left:8px;right:8px;width:auto;max-height:28dvh}}
 
 /* anti-flash */
 #siteKicker,#siteTitle,#siteSubtitle,#showcaseHint,#blockPreviewList,footer,.about,.cta,.wl,#filters,#grid,.fan,.feat{transition:opacity .45s ease}
@@ -387,6 +401,8 @@ Sketch Works</h1>
   <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
+<button id="fabAddWork" type="button" hidden title="Aggiungi e gestisci immagini" aria-label="Aggiungi e gestisci immagini">+</button>
+
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
     <button data-f="all" class="on">Tutte</button>
@@ -399,11 +415,12 @@ Sketch Works</h1>
   </section>
   <div class="block-preview-list" id="blockPreviewList"></div>
   <section id="manager" hidden aria-labelledby="managerTitle">
-    <div class="panel-drag-bar" id="managerDragBar" title="Trascina per spostare · Angolo per ridimensionare · Doppio clic per ripristinare">
-      <span><span class="panel-drag-grip">⋮⋮</span> Modifica sito</span>
+    <div class="panel-drag-bar" id="managerDragBar" title="Trascina per spostare · Doppio clic per ripristinare dimensione e posizione">
+      <span><span class="panel-drag-grip">⋮⋮</span> Pannello gestione</span>
       <span class="panel-bar-actions">
-        <button class="panel-add-btn" id="managerAddWorkBtn" type="button" title="Aggiungi nuove opere alla galleria">+ Opera</button>
-        <span>Trascina / Ridimensiona</span>
+        <button class="panel-preset-btn" type="button" data-panel-size="compact" title="Riduci dimensione finestra">Compatto</button>
+        <button class="panel-preset-btn" type="button" data-panel-size="wide" title="Espandi finestra">Ampio</button>
+        <button class="panel-preset-btn" type="button" data-panel-size="reset" title="Ripristina finestra">Reset</button>
       </span>
     </div>
     <h2 id="managerTitle">Accedi</h2>
@@ -813,6 +830,7 @@ const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
+const fabAddWork=document.getElementById('fabAddWork');
 let currentUser=null;
 let currentRole=null;
 const SUPABASE_URL='https://zfccnysnuneccdxgonvh.supabase.co';
@@ -821,6 +839,26 @@ const isConfigured=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_PUBLISHA
 const supabaseClient=isConfigured&&window.supabase
   ?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)
   :null;
+
+function switchAdminTab(tabName){
+  if(tabName==='users'&&currentRole!=='admin')return;
+  document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.adminTab===tabName));
+  document.querySelectorAll('[data-admin-pane]').forEach(pane=>{
+    pane.hidden=pane.dataset.adminPane!==tabName;
+  });
+}
+
+function openManagerOnTab(tabName='site'){
+  const toggle=document.getElementById('manageToggle');
+  manager.hidden=false;
+  toggle.setAttribute('aria-expanded','true');
+  toggle.textContent='Chiudi';
+  if(typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
+  if(['admin','editor'].includes(currentRole)){
+    switchAdminTab(tabName);
+  }
+}
+
 document.getElementById('manageToggle').onclick=e=>{
   const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
   e.currentTarget.setAttribute('aria-expanded',String(!expanded));
@@ -830,6 +868,14 @@ document.getElementById('manageToggle').onclick=e=>{
     ?(currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi')
     :'Chiudi';
 };
+
+/* Pulsante "+" in basso a destra: apre direttamente la gestione immagini/opere */
+fabAddWork.onclick=()=>{
+  openManagerOnTab('images');
+  const imgInput=document.getElementById('newImage');
+  window.setTimeout(()=>imgInput?.focus(),60);
+};
+
 function setEditorStatus(message){editorStatus.textContent=message}
 function setEditorAccess(user,role=null){
   currentUser=user;
@@ -838,7 +884,8 @@ function setEditorAccess(user,role=null){
   logoutButton.hidden=!user;
   const canEdit=['admin','editor'].includes(currentRole);
   editorTools.hidden=!canEdit;
-  managerTitle.textContent=user?(canEdit?'Modifica sito':'Sola visualizzazione'):'Accedi';
+  fabAddWork.hidden=!canEdit;
+  managerTitle.textContent=user?(canEdit?'Gestione e modifica sito':'Sola visualizzazione'):'Accedi';
   managerNote.hidden=!user;
   managerNote.textContent=user
     ?(canEdit?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.')
@@ -857,13 +904,7 @@ function setEditorAccess(user,role=null){
   else workList.replaceChildren();
 }
 document.querySelectorAll('[data-admin-tab]').forEach(button=>{
-  button.onclick=()=>{
-    if(button.dataset.adminTab==='users'&&currentRole!=='admin')return;
-    document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.classList.toggle('active',tab===button));
-    document.querySelectorAll('[data-admin-pane]').forEach(pane=>{
-      pane.hidden=pane.dataset.adminPane!==button.dataset.adminTab;
-    });
-  };
+  button.onclick=()=>switchAdminTab(button.dataset.adminTab);
 });
 document.querySelectorAll('[data-site-subtab]').forEach(button=>{
   button.onclick=()=>{
@@ -1652,141 +1693,6 @@ function syncUploadPreview(){
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
 
-/* Aggiunta rapida opere dal pulsante "+" (anche spostando dal Modifica sito) */
-const quickAddWorkInput=document.createElement('input');
-quickAddWorkInput.type='file';
-quickAddWorkInput.accept='image/jpeg,image/png,image/webp,image/gif';
-quickAddWorkInput.multiple=true;
-quickAddWorkInput.hidden=true;
-document.body.appendChild(quickAddWorkInput);
-
-async function uploadWorksBatch(filesList,options={}){
-  const files=Array.from(filesList||[]);
-  const uploadStatus=document.getElementById('uploadStatus');
-  if(!files.length)return;
-  if(!['admin','editor'].includes(currentRole)){
-    setEditorStatus('Accedi come editor o amministratore per aggiungere opere.');
-    return;
-  }
-  for(const file of files){
-    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
-      setEditorStatus(`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`);
-      return;
-    }
-    if(file.size>50*1024*1024){
-      setEditorStatus(`“${file.name}” supera il limite di 50 MB.`);
-      return;
-    }
-  }
-  const category=options.category||document.getElementById('newCategory')?.value||categories[0]?.id||'num';
-  const customTitle=(options.title??document.getElementById('newTitle')?.value??'').trim();
-  const noteTag=(options.noteTag??document.getElementById('newNoteTag')?.value??'').trim();
-  const description=(options.description??document.getElementById('newDescription')?.value??'').trim();
-  const rawNum=options.numberValue!==undefined?String(options.numberValue):(document.getElementById('newNumber')?.value||'');
-  const usedNumbers=new Set(works.filter(work=>workCategoryId(work)===category).map(work=>numberFromTag(work.tag)).filter(Boolean));
-  let firstNumber=rawNum.trim()?Number(rawNum.trim()):Math.max(0,...usedNumbers)+1;
-  if(category!=='study'||rawNum.trim()){
-    const lastNumber=firstNumber+files.length-1;
-    if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
-      setEditorStatus('La numerazione deve rimanere tra 1 e 9999.');
-      return;
-    }
-    for(let i=0;i<files.length;i++){
-      const number=firstNumber+i;
-      if(usedNumbers.has(number)){
-        setEditorStatus(`Il numero #${String(number).padStart(2,'0')} è già utilizzato.`);
-        return;
-      }
-    }
-  }
-  let succeeded=0;
-  const failures=[];
-  for(const [index,file] of files.entries()){
-    const statusMsg=`Caricamento ${index+1} di ${files.length}: ${file.name}…`;
-    setEditorStatus(statusMsg);
-    if(uploadStatus)uploadStatus.textContent=statusMsg;
-    if(typeof window.fzVeMsg==='function')window.fzVeMsg(statusMsg);
-    let uploaded;
-    try{
-      const tag=category==='study'&&!rawNum.trim()?'Study':numberedTag(category,String(firstNumber+index));
-      const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
-      const finalTitle=files.length===1&&customTitle?customTitle:fileTitle;
-      const nextPos=Math.max(-1,...works.map(item=>item.position))+1;
-      if(!supabaseClient){
-        const localSrc=URL.createObjectURL(file);
-        works.push({
-          id:crypto.randomUUID(),
-          position:nextPos,
-          src:localSrc,
-          title:finalTitle,
-          tag,
-          category,
-          description,
-          note_tag:noteTag
-        });
-        succeeded++;
-        continue;
-      }
-      uploaded=await uploadImage(file);
-      const baseWork={
-        id:crypto.randomUUID(),
-        position:nextPos,
-        src:uploaded.src,
-        title:finalTitle,
-        tag,
-        category,
-        description
-      };
-      let res=await supabaseClient.from('works').insert({...baseWork,note_tag:noteTag}).select().single();
-      if(res.error&&/note_tag/i.test(res.error.message||'')){
-        res=await supabaseClient.from('works').insert(baseWork).select().single();
-      }
-      if(res.error)throw res.error;
-      works.push({...res.data,note_tag:res.data.note_tag??noteTag});
-      succeeded++;
-    }catch(error){
-      let message=error.message;
-      if(uploaded&&supabaseClient){
-        const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
-        if(cleanupError)message+=` (file temporaneo non rimosso: ${cleanupError.message})`;
-      }
-      failures.push(`${file.name}: ${message}`);
-    }
-  }
-  renderGallery();
-  renderEditor();
-  const doneMsg=failures.length
-    ?`Caricate ${succeeded} di ${files.length}. Errori: ${failures.join(' · ')}`
-    :`${succeeded} ${succeeded===1?'opera aggiunta':'opere aggiunte'}.`;
-  setEditorStatus(doneMsg);
-  if(uploadStatus)uploadStatus.textContent=doneMsg;
-  if(typeof window.fzVeMsg==='function')window.fzVeMsg(doneMsg);
-}
-
-quickAddWorkInput.addEventListener('change',async()=>{
-  if(quickAddWorkInput.files?.length){
-    await uploadWorksBatch(quickAddWorkInput.files);
-    quickAddWorkInput.value='';
-  }
-});
-
-window.fzTriggerAddWork=()=>{
-  if(!['admin','editor'].includes(currentRole)){
-    manager.hidden=false;
-    if(typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
-    document.getElementById('manageToggle')?.setAttribute('aria-expanded','true');
-    setEditorStatus('Accedi come editor o amministratore per aggiungere opere.');
-    return;
-  }
-  quickAddWorkInput.click();
-};
-
-document.getElementById('managerAddWorkBtn')?.addEventListener('click',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  window.fzTriggerAddWork();
-});
-
 const collapsedCatBlocks=new Set();
 async function quickMoveWorkCategory(workId,targetCatId){
   const index=works.findIndex(w=>w.id===workId);
@@ -2294,19 +2200,83 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const submitButton=form.querySelector('button[type="submit"]');
   const files=Array.from(imageInput.files);
   if(!files.length){uploadStatus.textContent='Scegli almeno un’immagine da caricare.';imageInput.focus();return}
+  for(const file of files){
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+      uploadStatus.textContent=`“${file.name}” non è un’immagine JPG, PNG, WebP o GIF.`;
+      return;
+    }
+    if(file.size>50*1024*1024){
+      uploadStatus.textContent=`“${file.name}” supera il limite di 50 MB.`;
+      return;
+    }
+  }
+  const category=document.getElementById('newCategory').value;
+  const customTitle=titleInput.value.trim();
+  const noteTag=noteInput.value.trim();
+  const description=descriptionInput.value.trim();
+  const usedNumbers=new Set(works.filter(work=>workCategoryId(work)===category).map(work=>numberFromTag(work.tag)).filter(Boolean));
+  let firstNumber=numberInput.value.trim()?Number(numberInput.value.trim()):Math.max(0,...usedNumbers)+1;
+  if(category!=='study'||numberInput.value.trim()){
+    const lastNumber=firstNumber+files.length-1;
+    if(!Number.isInteger(firstNumber)||firstNumber<1||lastNumber>9999){
+      uploadStatus.textContent='La numerazione deve rimanere tra 1 e 9999.';
+      return;
+    }
+    for(let i=0;i<files.length;i++){
+      const number=firstNumber+i;
+      if(usedNumbers.has(number)){
+        uploadStatus.textContent=`Il numero #${String(number).padStart(2,'0')} è già utilizzato.`;
+        return;
+      }
+    }
+  }
   submitButton.disabled=true;
-  try{
-    await uploadWorksBatch(files,{
-      title:titleInput.value,
-      category:document.getElementById('newCategory').value,
-      numberValue:numberInput.value,
-      noteTag:noteInput.value,
-      description:descriptionInput.value
-    });
+  let succeeded=0;
+  const failures=[];
+  for(const [index,file] of files.entries()){
+    uploadStatus.textContent=`Caricamento ${index+1} di ${files.length}: ${file.name}…`;
+    let uploaded;
+    try{
+      const tag=category==='study'&&!numberInput.value.trim()?'Study':numberedTag(category,String(firstNumber+index));
+      uploaded=await uploadImage(file);
+      const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
+      const finalTitle=files.length===1&&customTitle?customTitle:fileTitle;
+      const baseWork={
+        id:crypto.randomUUID(),
+        position:Math.max(-1,...works.map(item=>item.position))+1,
+        src:uploaded.src,
+        title:finalTitle,
+        tag,
+        category,
+        description
+      };
+      let res=await supabaseClient.from('works').insert({...baseWork,note_tag:noteTag}).select().single();
+      if(res.error&&/note_tag/i.test(res.error.message||'')){
+        res=await supabaseClient.from('works').insert(baseWork).select().single();
+      }
+      if(res.error)throw res.error;
+      works.push({...res.data,note_tag:res.data.note_tag??noteTag});
+      succeeded++;
+    }catch(error){
+      let message=error.message;
+      if(uploaded){
+        const {error:cleanupError}=await supabaseClient.storage.from('gallery').remove([uploaded.path]);
+        if(cleanupError)message+=` (file temporaneo non rimosso: ${cleanupError.message})`;
+      }
+      failures.push(`${file.name}: ${message}`);
+    }
+  }
+  submitButton.disabled=false;
+  renderGallery();
+  renderEditor();
+  if(!failures.length){
     form.reset();
     syncUploadPreview();
-  }finally{
-    submitButton.disabled=false;
+    uploadStatus.textContent=`${succeeded} ${succeeded===1?'immagine aggiunta':'immagini aggiunte'}.`;
+    setEditorStatus(uploadStatus.textContent);
+  }else{
+    uploadStatus.textContent=`Caricate ${succeeded} di ${files.length} immagini. Errori: ${failures.join(' · ')}`;
+    setEditorStatus(uploadStatus.textContent);
   }
 };
 
@@ -2342,11 +2312,7 @@ editOpenedWork.onclick=()=>{
   const index=works.findIndex(work=>work.id===editOpenedWork.dataset.workId);
   if(index<0||!['admin','editor'].includes(currentRole))return;
   close();
-  manager.hidden=false;
-  if(typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
-  const toggle=document.getElementById('manageToggle');
-  toggle.setAttribute('aria-expanded','true');
-  toggle.textContent='Chiudi';
+  openManagerOnTab('images');
   renderCategoryEditor();
   renderEditor();
   const row=workList.querySelector(`[data-work-id="${CSS.escape(works[index].id)}"]`);
@@ -2384,7 +2350,7 @@ if(!isConfigured){
 }
 </script>
 <script>
-/* Editor visuale: livello libero + video + opere/anteprime/facciata + livelli con anteprima e trascinamento */
+/* Editor visuale: livello libero + video + opere/anteprime/facciata + livelli + pannelli ridimensionabili */
 (function(){
 const W=1200,GRID=8;
 const uid=()=>'c'+crypto.randomUUID().slice(0,8);
@@ -2450,7 +2416,7 @@ const K=()=>document.documentElement.clientWidth/W;
 const layer=document.createElement('div');layer.id='cv';document.body.append(layer);
 const guides=document.createElement('div');guides.id='ve-guides';guides.innerHTML='<div class="ve-guide-x"></div><div class="ve-guide-y"></div>';
 const dock=document.createElement('div');dock.id='ve-dock';dock.hidden=true;
-dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip" title="Trascina barra · Angolo per ridimensionare · Doppio clic per centrare">⋮⋮</span><button class="ve-b add-work" data-a="add-work" title="Aggiungi nuove opere alla galleria">+ Opera</button><button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
+dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip" title="Trascina barra · Doppio clic per centrare">⋮⋮</span><button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
 const ins=document.createElement('div');ins.id='ve-ins';ins.hidden=true;
 const layersPanel=document.createElement('aside');layersPanel.id='ve-layers';layersPanel.hidden=true;layersPanel.setAttribute('aria-label','Elementi e sovrapposizione');
 const tg=document.createElement('button');tg.id='ve-tg';tg.type='button';tg.hidden=true;tg.textContent='✎ Editor visuale';
@@ -2458,26 +2424,28 @@ const file=document.createElement('input');file.type='file';file.accept='image/j
 const videoFile=document.createElement('input');videoFile.type='file';videoFile.accept='video/mp4,video/webm,video/ogg';videoFile.hidden=true;
 document.body.append(guides,dock,ins,layersPanel,tg,file,videoFile);
 const msg=t=>{dock.querySelector('#ve-msg').textContent=t};
-window.fzVeMsg=msg;
 const markDirty=()=>{dirty=true;msg('Modifiche non salvate')};
 const snap=()=>{const s=JSON.stringify({c:items(),d:overrides()});if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>60)undo.shift()};
 
-/* --- TRASCINAMENTO E RIDIMENSIONAMENTO PANNELLI (#manager, #ve-layers, #ve-ins, #ve-dock) --- */
-const PANEL_POS_KEY='fz.panels.pos.v1';
+/* --- GESTIONE SPOSTAMENTO E RIDIMENSIONAMENTO DELLE SCHERMATE --- */
+const PANEL_POS_KEY='fz.panels.pos.v2';
 let savedPanelPos={};
 try{const raw=JSON.parse(localStorage.getItem(PANEL_POS_KEY)||'{}');if(raw&&typeof raw==='object')savedPanelPos=raw}catch(e){}
 const persistPanelPos=()=>{try{localStorage.setItem(PANEL_POS_KEY,JSON.stringify(savedPanelPos))}catch(e){}};
 
-function clampPanelCoords(panel,left,top){
+function clampPanelGeometry(panel,left,top,width,height){
   const pad=8;
-  const rect=panel.getBoundingClientRect();
-  const w=rect.width||panel.offsetWidth||260;
-  const h=rect.height||panel.offsetHeight||120;
+  const maxW=Math.max(240,window.innerWidth-pad*2);
+  const maxH=Math.max(120,window.innerHeight-pad*2);
+  const w=width?Math.round(Math.min(maxW,Math.max(240,width))):(panel.getBoundingClientRect().width||panel.offsetWidth||280);
+  const h=height?Math.round(Math.min(maxH,Math.max(120,height))):(panel.getBoundingClientRect().height||panel.offsetHeight||160);
   const maxL=Math.max(pad,window.innerWidth-w-pad);
   const maxT=Math.max(pad,window.innerHeight-h-pad);
   return {
     left:Math.round(Math.min(maxL,Math.max(pad,left))),
-    top:Math.round(Math.min(maxT,Math.max(pad,top)))
+    top:Math.round(Math.min(maxT,Math.max(pad,top))),
+    width:w,
+    height:h
   };
 }
 
@@ -2486,16 +2454,16 @@ function applySavedPanelPos(panelId){
   if(!panel||panel.hidden)return;
   const pos=savedPanelPos[panelId];
   if(!pos||typeof pos!=='object')return;
-  if(typeof pos.width==='number'&&pos.width>120)panel.style.width=Math.round(pos.width)+'px';
-  if(typeof pos.height==='number'&&pos.height>40)panel.style.height=Math.round(pos.height)+'px';
+  if(typeof pos.width==='number')panel.style.width=Math.round(Math.min(window.innerWidth-16,Math.max(230,pos.width)))+'px';
+  if(typeof pos.height==='number')panel.style.height=Math.round(Math.min(window.innerHeight-16,Math.max(60,pos.height)))+'px';
   if(typeof pos.left==='number'&&typeof pos.top==='number'){
     if(panelId==='ve-dock')panel.classList.add('is-free-pos');
     panel.style.right='auto';
     panel.style.bottom='auto';
     panel.style.transform=panelId==='ve-dock'?'none':'';
-    const clamped=clampPanelCoords(panel,pos.left,pos.top);
-    panel.style.left=clamped.left+'px';
-    panel.style.top=clamped.top+'px';
+    const g=clampPanelGeometry(panel,pos.left,pos.top,pos.width,pos.height);
+    panel.style.left=g.left+'px';
+    panel.style.top=g.top+'px';
   }
 }
 
@@ -2512,38 +2480,78 @@ function resetPanelPos(panelId){
   panel.style.height='';
   panel.style.transform='';
   if(panelId==='ve-dock')panel.classList.remove('is-free-pos');
-  if(!panel.hidden)applySavedPanelPos(panelId);
 }
 
 window.fzSyncPanelPos=applySavedPanelPos;
 
-function observePanelResize(panel,panelId){
-  if(!panel||typeof ResizeObserver==='undefined')return;
-  let lastW=0,lastH=0;
-  const ro=new ResizeObserver(entries=>{
-    if(panel.hidden)return;
-    for(const entry of entries){
-      const w=Math.round(entry.contentRect.width);
-      const h=Math.round(entry.contentRect.height);
-      const boxW=Math.round(panel.getBoundingClientRect().width);
-      const boxH=Math.round(panel.getBoundingClientRect().height);
-      if(boxW>0&&boxH>0&&(Math.abs(boxW-lastW)>=2||Math.abs(boxH-lastH)>=2)){
-        lastW=boxW;lastH=boxH;
-        const cur=savedPanelPos[panelId]||{};
-        savedPanelPos[panelId]={...cur,width:boxW,height:boxH};
-        if(typeof cur.left==='number'&&typeof cur.top==='number'){
-          const clamped=clampPanelCoords(panel,cur.left,cur.top);
-          panel.style.left=clamped.left+'px';
-          panel.style.top=clamped.top+'px';
-          savedPanelPos[panelId].left=clamped.left;
-          savedPanelPos[panelId].top=clamped.top;
-        }
+/* Maniglia di ridimensionamento esplicita (drag dall'angolo in basso a destra) + salvataggio resize nativo */
+function attachPanelResizer(panel,panelId){
+  if(!panel)return;
+  let grip=panel.querySelector(':scope > .fz-resize-grip');
+  if(!grip){
+    grip=document.createElement('span');
+    grip.className='fz-resize-grip';
+    grip.textContent='⤡';
+    grip.title='Trascina per ridimensionare la schermata · Doppio clic per ripristinare';
+    panel.appendChild(grip);
+  }
+  grip.addEventListener('dblclick',e=>{
+    e.stopPropagation();
+    resetPanelPos(panelId);
+  });
+  grip.addEventListener('pointerdown',e=>{
+    if(e.button!==0&&e.pointerType==='mouse')return;
+    e.stopPropagation();
+    e.preventDefault();
+    const rect=panel.getBoundingClientRect();
+    const startX=e.clientX,startY=e.clientY;
+    const startW=rect.width,startH=rect.height;
+    const curLeft=rect.left,curTop=rect.top;
+    if(panelId==='ve-dock')panel.classList.add('is-free-pos');
+    panel.style.right='auto';
+    panel.style.bottom='auto';
+    panel.style.left=Math.round(curLeft)+'px';
+    panel.style.top=Math.round(curTop)+'px';
+    panel.style.transform=panelId==='ve-dock'?'none':'';
+
+    const onMove=m=>{
+      const nextW=Math.min(window.innerWidth-curLeft-8,Math.max(230,startW+(m.clientX-startX)));
+      const nextH=Math.min(window.innerHeight-curTop-8,Math.max(60,startH+(m.clientY-startY)));
+      panel.style.width=Math.round(nextW)+'px';
+      panel.style.height=Math.round(nextH)+'px';
+      savedPanelPos[panelId]={
+        left:Math.round(curLeft),
+        top:Math.round(curTop),
+        width:Math.round(nextW),
+        height:Math.round(nextH)
+      };
+    };
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);
+      window.removeEventListener('pointerup',onUp);
+      window.removeEventListener('pointercancel',onUp);
+      persistPanelPos();
+    };
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onUp);
+  });
+
+  if(typeof ResizeObserver!=='undefined'){
+    const ro=new ResizeObserver(()=>{
+      if(panel.hidden)return;
+      const r=panel.getBoundingClientRect();
+      if(r.width>0&&r.height>0&&(panel.style.width||panel.style.height)){
+        savedPanelPos[panelId]={
+          ...(savedPanelPos[panelId]||{}),
+          width:Math.round(r.width),
+          height:Math.round(r.height)
+        };
         persistPanelPos();
       }
-      void w;void h;
-    }
-  });
-  ro.observe(panel);
+    });
+    ro.observe(panel);
+  }
 }
 
 function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
@@ -2573,10 +2581,10 @@ function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
         handle.classList.add('dragging');
       }
       if(!moved)return;
-      const clamped=clampPanelCoords(panel,origLeft+dx,origTop+dy);
-      panel.style.left=clamped.left+'px';
-      panel.style.top=clamped.top+'px';
-      savedPanelPos[panelId]={...(savedPanelPos[panelId]||{}),...clamped};
+      const g=clampPanelGeometry(panel,origLeft+dx,origTop+dy);
+      panel.style.left=g.left+'px';
+      panel.style.top=g.top+'px';
+      savedPanelPos[panelId]={...(savedPanelPos[panelId]||{}),left:g.left,top:g.top,width:g.width,height:g.height};
     };
 
     const onUp=()=>{
@@ -2595,15 +2603,31 @@ function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
 
 const managerEl=document.getElementById('manager');
 const managerDragBar=document.getElementById('managerDragBar');
-makePanelDraggable(managerEl,managerDragBar,'manager',t=>Boolean(t.closest('button,input,select,textarea,a')));
+makePanelDraggable(managerEl,managerDragBar,'manager',t=>Boolean(t.closest('button')));
+attachPanelResizer(managerEl,'manager');
 makePanelDraggable(dock,dock.querySelector('#veDockGrip'),'ve-dock');
-makePanelDraggable(layersPanel,layersPanel,'ve-layers',t=>Boolean(t.closest('.ve-layer-list,.ve-layer-item,.ve-layer-grip,.ve-layer-btn,.ve-layer-thumb,.ve-layer-pick,button,input,select,textarea')));
-makePanelDraggable(ins,ins,'ve-ins',t=>Boolean(t.closest('label,input,textarea,select,button,.acts')));
+attachPanelResizer(dock,'ve-dock');
 
-observePanelResize(managerEl,'manager');
-observePanelResize(layersPanel,'ve-layers');
-observePanelResize(ins,'ve-ins');
-observePanelResize(dock,'ve-dock');
+/* Preset rapidi di ridimensionamento per la schermata di gestione */
+managerDragBar?.querySelectorAll('[data-panel-size]').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const mode=btn.dataset.panelSize;
+    if(mode==='reset'){resetPanelPos('manager');return}
+    const w=mode==='compact'?Math.min(400,window.innerWidth-24):Math.min(920,window.innerWidth-24);
+    const h=mode==='compact'?Math.min(480,window.innerHeight-40):Math.min(820,window.innerHeight-32);
+    const left=Math.max(12,window.innerWidth-w-16);
+    const top=58;
+    managerEl.style.right='auto';
+    managerEl.style.bottom='auto';
+    managerEl.style.left=left+'px';
+    managerEl.style.top=top+'px';
+    managerEl.style.width=w+'px';
+    managerEl.style.height=h+'px';
+    savedPanelPos.manager={left,top,width:w,height:h};
+    persistPanelPos();
+  });
+});
 
 window.addEventListener('resize',()=>{
   ['manager','ve-layers','ve-ins','ve-dock'].forEach(id=>{
@@ -2892,13 +2916,13 @@ function buildLayersPanel(){
   if(!editing){layersPanel.hidden=true;return}
   layersPanel.hidden=false;
   applySavedPanelPos('ve-layers');
-  const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Angolo per ridimensionare · Doppio clic per ripristinare';
+  const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Doppio clic per ripristinare';
   const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='⋮⋮ Livelli & sovrapposizione';
   const hint=document.createElement('span');hint.className='ve-layer-sub';hint.textContent='Trascina ⠿';
   head.append(tag,hint);
   makePanelDraggable(layersPanel,head,'ve-layers');
   const sub=document.createElement('p');sub.className='ve-layer-sub';
-  sub.textContent='Trascina ⠿ per riordinare, l’intestazione per spostare o l’angolo per ridimensionare.';
+  sub.textContent='Trascina ⠿ per riordinare, intestazione per spostare o ⤡ per ridimensionare.';
   const list=document.createElement('div');list.className='ve-layer-list';
   const stack=getCombinedStack();
   stack.forEach((entry,i)=>{
@@ -2962,6 +2986,7 @@ function buildLayersPanel(){
     list.append(row);
   });
   layersPanel.append(head,sub,list);
+  attachPanelResizer(layersPanel,'ve-layers');
 }
 
 function place(e,o,i){
@@ -3043,7 +3068,7 @@ function buildInsp(){
     const title=document.createElement('div');
     title.className='ve-tag';
     title.style.cursor='grab';
-    title.title='Trascina ispettore · Angolo per ridimensionare · Doppio clic per ripristinare';
+    title.title='Trascina ispettore · Doppio clic per ripristinare';
     title.textContent='⋮⋮ Elemento: '+(found?found.label:domSel);
     makePanelDraggable(ins,title,'ve-ins');
     ins.append(title);
@@ -3092,11 +3117,12 @@ function buildInsp(){
     bReset.textContent='Ripristina';
     bReset.onclick=()=>{snap();delete overrides()[domSel];tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()};
     a.append(bGo,bUp,bDn,bCenter,bVis,bReset);ins.append(a);
+    attachPanelResizer(ins,'ve-ins');
     return;
   }
   const o=get(sel);ins.hidden=!o;if(!o)return;
   applySavedPanelPos('ve-ins');
-  const tag=document.createElement('div');tag.className='ve-tag';tag.style.cursor='grab';tag.title='Trascina ispettore · Angolo per ridimensionare · Doppio clic per ripristinare';tag.textContent='⋮⋮ Elemento libero';
+  const tag=document.createElement('div');tag.className='ve-tag';tag.style.cursor='grab';tag.title='Trascina ispettore · Doppio clic per ripristinare';tag.textContent='⋮⋮ Elemento libero';
   makePanelDraggable(ins,tag,'ve-ins');
   ins.append(tag);
   const row=(l,i)=>{const d=document.createElement('label');d.append(l,i);ins.append(d);return i};
@@ -3132,6 +3158,7 @@ function buildInsp(){
    ['Elimina',()=>{items().splice(idx(o),1);sel=null;render();buildInsp()}]
   ].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=()=>{snap();fn();markDirty()};a.append(b)});
   ins.append(a);
+  attachPanelResizer(ins,'ve-ins');
 }
 ins.addEventListener('focusin',snap);ins.addEventListener('pointerdown',snap);
 
@@ -3291,7 +3318,7 @@ function enter(){
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
   applySavedPanelPos('ve-dock');
   applySavedPanelPos('ve-layers');
-  msg('Trascina/ridimensiona · + Opera · ⠿ livelli');
+  msg('Trascina/ridimensiona pannelli · Clicca elementi');
 }
 async function exit(force){
   if(dirty&&!force&&!confirm('Uscire senza salvare le modifiche?'))return;
@@ -3302,8 +3329,7 @@ async function exit(force){
 }
 dock.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  if(a==='add-work'){if(typeof window.fzTriggerAddWork==='function')window.fzTriggerAddWork()}
-  else if(a==='img')file.click();
+  if(a==='img')file.click();
   else if(a==='video')videoFile.click();
   else if(a==='logo')add('text',{text:'✦ FERNANZ',fs:26,w:240,h:50,c:'#c8a24a'});
   else if(a==='rect'||a==='circle')add('shape',{shape:a});
@@ -3586,23 +3612,17 @@ let raf=0;
 if($('main')){
   new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{build()})}).observe($('main'),{childList:true,subtree:true});
 }
-const _a3=applySiteSettings;applySiteSettings=function(){_a3();syncAbout();syncCta2();if(typeof window.applyDomOverrides==='function')window.applyDomOverrides()};
+const _a3=applySiteSettings;applySiteSettings=function(){_a3();syncAbout();syncCta2()};
 build();syncAbout();syncCta2();
-})();
-</script>
-<script>
-/* Avvio istantaneo dalla cache (poi i dati si aggiornano da Supabase) */
-(function(){
-  try{
-    var s=JSON.parse(localStorage.getItem('fz.site.v1')||'null');
-    if(s&&typeof s==='object'){hydrateSiteSettings(s);fzReady('fz-load-t')}
-    var c=JSON.parse(localStorage.getItem('fz.works.v1')||'null');
-    if(c&&Array.isArray(c.w)&&Array.isArray(c.c)&&c.c.length){
-      categories=c.c.map(function(x){return Object.assign({},x,{symbol:categorySymbol(x)})});
-      works=c.w.map(function(w){return Object.assign({},w,{note_tag:w.note_tag||''})});
-      renderFilters();renderGallery();fzReady('fz-load-g');
-    }
-  }catch(e){}
+try{
+  const cw=JSON.parse(localStorage.getItem('fz.works.v1')||'null');
+  if(cw&&Array.isArray(cw.w)&&cw.w.length){
+    if(Array.isArray(cw.c)&&cw.c.length)categories=cw.c;
+    works=cw.w;
+    renderGallery();
+  }
+}catch(e){}
+fzReady('fz-load-g');
 })();
 </script>
 </body>
