@@ -55,10 +55,15 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .category-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .category-manager h3{font-size:16px;margin-bottom:10px}
 .category-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.category-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.symbol-picker-bar{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 10px;align-items:center}
+.symbol-chip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#121110;border:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer;transition:.15s}
+.symbol-chip:hover,.symbol-chip.selected{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.14)}
+.cat-app-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.38);color:var(--accent);font-size:13px;line-height:1;flex-shrink:0}
+.category-form{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:8px;align-items:end}
 .category-list{display:grid;gap:8px;margin-top:12px}
-.category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.category-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
+.category-row input.sym-input{text-align:center;padding-inline:4px;font-size:14px}
 .category-count{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 4px}
 .site-settings,.user-manager{margin-top:6px}
 .site-quickbar{position:sticky;top:-22px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(28,26,24,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px}
@@ -80,10 +85,10 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .user-row select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px}
 .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-.admin-tab{background:#121110;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
+.admin-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#121110;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
 .admin-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.08)}
 .admin-pane[hidden]{display:none}
-.work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,175px) auto auto;gap:8px;margin-top:16px;align-items:center}
+.work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,190px) auto auto;gap:8px;margin-top:16px;align-items:center}
 .work-filter-bar input,.work-filter-bar select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px 10px;font-size:12px}
 .work-category-blocks{display:grid;gap:14px;margin-top:14px}
 .work-cat-block{border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.38);padding:12px}
@@ -95,7 +100,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .work-cat-block.is-collapsed .work-cat-header{padding-bottom:0;border-bottom:0}
 .work-layer-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .layer-badge{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:3px 7px;border-radius:999px;letter-spacing:.04em}
-.quick-move-cat{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:11px;padding:6px 8px;max-width:155px}
+.quick-move-cat{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:11px;padding:6px 8px;max-width:165px}
 .block-manager{padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.35)}
 .block-manager h3{font-size:16px;margin-bottom:10px}
 .block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -116,7 +121,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .custom-block iframe{aspect-ratio:16/9}
 .block-button{display:inline-block;margin-top:16px;background:none;border:1px solid var(--accent);border-radius:999px;color:var(--accent)!important;padding:9px 16px;text-decoration:none!important}
 .block-button:hover{background:var(--accent);color:var(--bg)!important}
-@media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields,.site-settings-form,.site-subnav{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}.work-filter-bar{grid-template-columns:1fr}.category-row{grid-template-columns:minmax(0,1fr) auto auto auto}}
+@media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields,.site-settings-form,.site-subnav{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}.work-filter-bar{grid-template-columns:1fr}.category-row{grid-template-columns:52px minmax(0,1fr) auto auto auto}.category-form{grid-template-columns:60px minmax(0,1fr) auto}}
 #workList{display:grid;gap:10px;margin-top:12px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(28,26,24,.7)}
 .work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -338,9 +343,9 @@ Sketch Works</h1>
     <div id="editorTools" hidden>
       <p class="manager-note" id="roleNote"></p>
       <nav class="admin-tabs" aria-label="Aree amministrative">
-        <button class="admin-tab active" type="button" data-admin-tab="images">Gestisci immagini</button>
-        <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab">Gestisci utenti</button>
-        <button class="admin-tab" type="button" data-admin-tab="site">Modifica sito</button>
+        <button class="admin-tab active" type="button" data-admin-tab="images"><span aria-hidden="true">❖</span><span>Gestisci immagini</span></button>
+        <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><span aria-hidden="true">◉</span><span>Gestisci utenti</span></button>
+        <button class="admin-tab" type="button" data-admin-tab="site"><span aria-hidden="true">⌘</span><span>Modifica sito</span></button>
       </nav>
       <section class="admin-pane" id="imagesPane" data-admin-pane="images">
       <form class="upload-form" id="uploadForm">
@@ -362,11 +367,15 @@ Sketch Works</h1>
       <section class="category-manager" aria-labelledby="categoryTitle">
         <h3 id="categoryTitle">Categorie</h3>
         <div class="category-presets" aria-label="Aggiungi categorie rapide">
-          <button class="editor-button" type="button" data-quick-cat="Illustrazioni">+ Illustrazioni</button>
-          <button class="editor-button" type="button" data-quick-cat="Schizzi">+ Schizzi</button>
-          <button class="editor-button" type="button" data-quick-cat="Personaggi">+ Personaggi</button>
+          <button class="editor-button" type="button" data-quick-cat="Illustrazioni" data-quick-sym="✦">✦ + Illustrazioni</button>
+          <button class="editor-button" type="button" data-quick-cat="Schizzi" data-quick-sym="✎">✎ + Schizzi</button>
+          <button class="editor-button" type="button" data-quick-cat="Personaggi" data-quick-sym="◈">◈ + Personaggi</button>
+        </div>
+        <div class="symbol-picker-bar" id="newCatSymbolBar" role="group" aria-label="Scegli simbolo categoria">
+          <span class="field-hint">Simbolo:</span>
         </div>
         <form class="category-form" id="categoryForm">
+          <label class="editor-field">Simbolo<input id="categorySymbol" type="text" maxlength="4" value="✦" style="text-align:center"></label>
           <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
           <button class="editor-button" type="submit">Aggiungi categoria</button>
         </form>
@@ -398,9 +407,9 @@ Sketch Works</h1>
           <button class="editor-button primary" type="button" id="quickSaveSiteBtn">Salva tutto il sito</button>
         </div>
         <nav class="site-subnav" aria-label="Sezioni modifica sito">
-          <button class="site-subtab active" type="button" data-site-subtab="content">Testi &amp; Contatti</button>
-          <button class="site-subtab" type="button" data-site-subtab="appearance">Layout &amp; Colori</button>
-          <button class="site-subtab" type="button" data-site-subtab="blocks">Finestre &amp; Contenuti</button>
+          <button class="site-subtab active" type="button" data-site-subtab="content">✎ Testi &amp; Contatti</button>
+          <button class="site-subtab" type="button" data-site-subtab="appearance">◈ Layout &amp; Colori</button>
+          <button class="site-subtab" type="button" data-site-subtab="blocks">❖ Finestre &amp; Contenuti</button>
         </nav>
         <form class="site-settings-form" id="siteSettingsForm">
           <div class="site-subpane span-2" data-site-subpane="content">
@@ -512,10 +521,19 @@ Sketch Works</h1>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script>
 const defaultWorks = [];
+const CATEGORY_SYMBOLS=['✦','✎','◈','❖','✺','◉','✧','⌘'];
 const defaultCategories=[
-  {id:'num',name:'Serie numerata',position:0,is_system:true},
-  {id:'study',name:'Studio',position:1,is_system:true}
+  {id:'num',name:'Serie numerata',symbol:'✦',position:0,is_system:true},
+  {id:'study',name:'Studio',symbol:'✎',position:1,is_system:true}
 ];
+function categorySymbol(category){
+  if(!category)return '◈';
+  if(category.symbol&&String(category.symbol).trim())return String(category.symbol).trim();
+  if(category.id==='num')return '✦';
+  if(category.id==='study')return '✎';
+  const h=Array.from(String(category.id||category.name||'')).reduce((acc,ch)=>acc+ch.charCodeAt(0),0);
+  return CATEGORY_SYMBOLS[h%CATEGORY_SYMBOLS.length];
+}
 const defaultSiteSettings={
   kicker:'Portfolio · 2026',
   title:'Schizzi e illustrazioni\nSketch Works',
@@ -1294,7 +1312,7 @@ function categorySelect(category){
   categories.forEach(item=>{
     const option=document.createElement('option');
     option.value=item.id;
-    option.textContent=item.name;
+    option.textContent=`${categorySymbol(item)} ${item.name}`;
     select.appendChild(option);
   });
   select.value=categories.some(item=>item.id===category)?category:categories[0]?.id||'';
@@ -1309,58 +1327,95 @@ function renderCategorySelect(){
   categories.forEach(category=>{
     const option=document.createElement('option');
     option.value=category.id;
-    option.textContent=category.name;
+    option.textContent=`${categorySymbol(category)} ${category.name}`;
     select.appendChild(option);
   });
   select.value=categories.some(category=>category.id===selected)?selected:categories[0]?.id||'';
   if(filterSelect){
     filterSelect.replaceChildren();
-    const allOpt=document.createElement('option');allOpt.value='all';allOpt.textContent='Tutte le categorie';filterSelect.appendChild(allOpt);
+    const allOpt=document.createElement('option');allOpt.value='all';allOpt.textContent='❖ Tutte le categorie';filterSelect.appendChild(allOpt);
     categories.forEach(category=>{
       const option=document.createElement('option');
       option.value=category.id;
-      option.textContent=category.name;
+      option.textContent=`${categorySymbol(category)} ${category.name}`;
       filterSelect.appendChild(option);
     });
     filterSelect.value=categories.some(c=>c.id===selectedFilter)?selectedFilter:'all';
   }
 }
-async function createCategoryByName(rawName){
+function initSymbolPicker(){
+  const bar=document.getElementById('newCatSymbolBar');
+  const symInput=document.getElementById('categorySymbol');
+  if(!bar||!symInput)return;
+  bar.querySelectorAll('.symbol-chip').forEach(el=>el.remove());
+  const syncChips=()=>{
+    bar.querySelectorAll('.symbol-chip').forEach(ch=>ch.classList.toggle('selected',ch.dataset.sym===symInput.value.trim()));
+  };
+  CATEGORY_SYMBOLS.forEach(sym=>{
+    const chip=document.createElement('button');
+    chip.type='button';
+    chip.className='symbol-chip';
+    chip.dataset.sym=sym;
+    chip.textContent=sym;
+    chip.title=`Usa simbolo ${sym}`;
+    chip.onclick=()=>{
+      symInput.value=sym;
+      syncChips();
+    };
+    bar.appendChild(chip);
+  });
+  symInput.addEventListener('input',syncChips);
+  syncChips();
+}
+initSymbolPicker();
+async function createCategoryByName(rawName,rawSymbol=''){
   const name=String(rawName||'').trim();
   if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return false}
   if(categories.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
     setEditorStatus('Esiste già una categoria con questo nome.');
     return false;
   }
-  const category={id:crypto.randomUUID(),name,position:Math.max(-1,...categories.map(item=>item.position))+1,is_system:false};
+  const sym=(String(rawSymbol||'').trim()||CATEGORY_SYMBOLS[categories.length%CATEGORY_SYMBOLS.length]);
+  const category={id:crypto.randomUUID(),name,symbol:sym,position:Math.max(-1,...categories.map(item=>item.position))+1,is_system:false};
   if(!supabaseClient){
     categories.push(category);
     categories.sort((a,b)=>a.position-b.position);
     renderCategoryEditor();renderEditor();renderGallery();
-    setEditorStatus('Categoria aggiunta in anteprima (Supabase non configurato).');
+    setEditorStatus(`Categoria ${sym} “${name}” aggiunta in anteprima (Supabase non configurato).`);
     return true;
   }
-  const {data,error}=await supabaseClient.from('categories').insert(category).select().single();
-  if(error){setEditorStatus(`Aggiunta categoria non riuscita: ${error.message}`);return false}
-  categories.push(data);
+  let res=await supabaseClient.from('categories').insert(category).select().single();
+  if(res.error&&/symbol/i.test(res.error.message||'')){
+    const {symbol:_s,...withoutSym}=category;
+    res=await supabaseClient.from('categories').insert(withoutSym).select().single();
+  }
+  if(res.error){setEditorStatus(`Aggiunta categoria non riuscita: ${res.error.message}`);return false}
+  categories.push({...res.data,symbol:res.data.symbol||sym});
   categories.sort((a,b)=>a.position-b.position);
   renderCategoryEditor();
   renderEditor();
   renderGallery();
-  setEditorStatus(`Categoria “${data.name}” aggiunta.`);
+  setEditorStatus(`Categoria ${sym} “${data?.name||name}” aggiunta.`);
   return true;
 }
 document.querySelectorAll('[data-quick-cat]').forEach(btn=>{
-  btn.onclick=()=>createCategoryByName(btn.dataset.quickCat);
+  btn.onclick=()=>createCategoryByName(btn.dataset.quickCat,btn.dataset.quickSym||'');
 });
 function renderCategoryEditor(){
   renderCategorySelect();
   const list=document.getElementById('categoryList');
   list.replaceChildren();
   categories.forEach(category=>{
+    const sym=categorySymbol(category);
     const countWorks=works.filter(w=>workCategoryId(w)===category.id).length;
     const row=document.createElement('div');
     row.className='category-row';
+    const symInput=document.createElement('input');
+    symInput.type='text';
+    symInput.maxLength=4;
+    symInput.className='sym-input';
+    symInput.value=sym;
+    symInput.setAttribute('aria-label',`Simbolo categoria ${category.name}`);
     const input=document.createElement('input');
     input.type='text';
     input.maxLength=40;
@@ -1375,14 +1430,24 @@ function renderCategoryEditor(){
     save.textContent='Salva';
     save.onclick=async()=>{
       const name=input.value.trim();
+      const nextSym=symInput.value.trim()||sym;
       if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return}
       if(categories.some(item=>item.id!==category.id&&item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
         setEditorStatus('Esiste già una categoria con questo nome.');
         return;
       }
-      const {data,error}=await supabaseClient.from('categories').update({name}).eq('id',category.id).select().single();
-      if(error){setEditorStatus(`Modifica categoria non riuscita: ${error.message}`);return}
-      categories=categories.map(item=>item.id===category.id?data:item);
+      if(!supabaseClient){
+        categories=categories.map(item=>item.id===category.id?{...item,name,symbol:nextSym}:item);
+        renderCategoryEditor();renderEditor();renderGallery();
+        setEditorStatus('Categoria aggiornata in anteprima.');
+        return;
+      }
+      let res=await supabaseClient.from('categories').update({name,symbol:nextSym}).eq('id',category.id).select().single();
+      if(res.error&&/symbol/i.test(res.error.message||'')){
+        res=await supabaseClient.from('categories').update({name}).eq('id',category.id).select().single();
+      }
+      if(res.error){setEditorStatus(`Modifica categoria non riuscita: ${res.error.message}`);return}
+      categories=categories.map(item=>item.id===category.id?{...res.data,symbol:res.data.symbol||nextSym}:item);
       renderCategoryEditor();
       renderEditor();
       renderGallery();
@@ -1401,15 +1466,17 @@ function renderCategoryEditor(){
         return;
       }
       if(!window.confirm(`Eliminare la categoria “${category.name}”?`))return;
-      const {error}=await supabaseClient.from('categories').delete().eq('id',category.id);
-      if(error){setEditorStatus(`Eliminazione categoria non riuscita: ${error.message}`);return}
+      if(supabaseClient){
+        const {error}=await supabaseClient.from('categories').delete().eq('id',category.id);
+        if(error){setEditorStatus(`Eliminazione categoria non riuscita: ${error.message}`);return}
+      }
       categories=categories.filter(item=>item.id!==category.id);
       renderCategoryEditor();
       renderEditor();
       renderGallery();
       setEditorStatus('Categoria eliminata.');
     };
-    row.append(input,countBadge,save,remove);
+    row.append(symInput,input,countBadge,save,remove);
     list.appendChild(row);
   });
 }
@@ -1417,8 +1484,13 @@ document.getElementById('categoryForm').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget;
   const input=document.getElementById('categoryName');
-  const ok=await createCategoryByName(input.value);
-  if(ok)form.reset();
+  const symInput=document.getElementById('categorySymbol');
+  const ok=await createCategoryByName(input.value,symInput?.value||'');
+  if(ok){
+    form.reset();
+    if(symInput)symInput.value=CATEGORY_SYMBOLS[categories.length%CATEGORY_SYMBOLS.length];
+    initSymbolPicker();
+  }
 };
 document.getElementById('suggestNumberBtn')?.addEventListener('click',()=>{
   const cat=document.getElementById('newCategory')?.value||'num';
@@ -1563,7 +1635,7 @@ function buildWorkRow(work,index){
   categories.filter(c=>c.id!==wCat).forEach(c=>{
     const opt=document.createElement('option');
     opt.value=c.id;
-    opt.textContent=`→ ${c.name}`;
+    opt.textContent=`→ ${categorySymbol(c)} ${c.name}`;
     quickCatSel.appendChild(opt);
   });
   quickCatSel.onchange=()=>{
@@ -1710,12 +1782,13 @@ function renderEditor(){
     .map(cat=>({
       id:cat.id,
       name:cat.name,
+      symbol:categorySymbol(cat),
       entries:filtered.filter(({work})=>workCategoryId(work)===cat.id)
     }))
     .filter(g=>g.entries.length>0);
   const knownIds=new Set(categories.map(c=>c.id));
   const orphanEntries=filtered.filter(({work})=>!knownIds.has(workCategoryId(work)));
-  if(orphanEntries.length)groups.push({id:'other',name:'Altre opere',entries:orphanEntries});
+  if(orphanEntries.length)groups.push({id:'other',name:'Altre opere',symbol:'✧',entries:orphanEntries});
 
   groups.forEach(group=>{
     const block=document.createElement('section');
@@ -1727,12 +1800,16 @@ function renderEditor(){
     header.className='work-cat-header';
     const titleBox=document.createElement('div');
     titleBox.className='work-cat-title';
+    const symIcon=document.createElement('span');
+    symIcon.className='cat-app-icon';
+    symIcon.setAttribute('aria-hidden','true');
+    symIcon.textContent=group.symbol;
     const nameEl=document.createElement('span');
     nameEl.textContent=group.name;
     const badgeEl=document.createElement('span');
     badgeEl.className='work-cat-badge';
     badgeEl.textContent=`${group.entries.length} ${group.entries.length===1?'opera':'opere'}`;
-    titleBox.append(nameEl,badgeEl);
+    titleBox.append(symIcon,nameEl,badgeEl);
 
     const toggleBtn=document.createElement('button');
     toggleBtn.type='button';
@@ -1824,7 +1901,7 @@ async function loadWorks(seedIfEmpty=false){
     categories=defaultCategories.map(category=>({...category}));
     setEditorStatus(`Impossibile caricare le categorie. Esegui lo script SQL aggiornato in Supabase: ${categoryError.message}`);
   }else if(loadedCategories.length){
-    categories=loadedCategories;
+    categories=loadedCategories.map(c=>({...c,symbol:categorySymbol(c)}));
   }else{
     categories=defaultCategories.map(category=>({...category}));
   }
@@ -2601,9 +2678,14 @@ function buildFan(list){
   fan.textContent='';fan.hidden=!list.length;
   list.forEach((w,i)=>{
     const b=mk('button','fan-card');b.type='button';b.setAttribute('aria-label',w.title||'Opera');
+    b.dataset.workId=w.id;
     b.style.cssText=`--r:${ROT[i%5]}deg;--ty:${TY[i%5]}px;--d:${DEP[i%5]};--i:${i};z-index:${5-Math.abs(i-2)}`;
     const im=new Image();im.src=w.src;im.alt=w.title||'';im.decoding='async';im.draggable=false;b.append(im);
-    b.onclick=()=>open(idxOf(w));fan.append(b);
+    b.onclick=()=>{
+      const realIndex=works.findIndex(item=>item.id===b.dataset.workId);
+      if(realIndex>=0)open(realIndex);
+    };
+    fan.append(b);
   });
 }
 function randomizeFan(){
