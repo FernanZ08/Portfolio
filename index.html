@@ -8,8 +8,8 @@
 <meta name="description" content="Portfolio personale di illustrazioni e sketch di FernanZ">
 <meta name="theme-color" content="#121110">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Portfolio di FernanZ">
-<meta property="og:description" content="Portfolio personale di illustrazioni e sketch di FernanZ">
+<meta property="og:title" content="FernanZ's Portfolio">
+<meta property="og:description" content="Portfolio personale di illustrazioni e progetti di FernanZ">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23c8a24a' font-family='Georgia,serif'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -81,7 +81,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 
-/* Schermata gestione opere (1 colonna stile livelli Procreate, anti-sovrapposizione) */
+/* Gestione opere */
 #manager.fab-mode{width:min(920px,calc(100vw - 24px));height:min(86vh,880px);background:#171513;border-color:rgba(200,162,74,.45);padding:16px}
 #manager.fab-mode #roleNote,#manager.fab-mode .admin-tabs{display:none}
 
@@ -122,7 +122,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .nw-group.is-collapsed .nw-group-head{border-bottom:0}
 .nw-group.is-collapsed .nw-group-body{display:none}
 
-/* Colonna singola stile livelli Procreate */
+/* Opere */
 .nw-group-body{padding:8px;display:grid;grid-template-columns:1fr;gap:6px}
 
 .nw-item{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:#181614;overflow:hidden;transition:border-color .15s,background .15s}
@@ -304,7 +304,6 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 .cta-links a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent)}
 .cta-links a:hover{color:var(--accent)}
 
-/* Lightbox con supporto pinch-to-zoom a 2 dita e trascinamento */
 #lb{position:fixed;inset:0;background:rgba(8,7,6,.94);display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;padding:24px;text-align:center;overflow:auto;touch-action:none}
 #lb.open{display:flex}
 #lb.zoomed{align-items:flex-start;justify-content:flex-start;padding:48px;text-align:left}
