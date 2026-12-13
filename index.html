@@ -29,7 +29,7 @@ nav button{background:none;border:1px solid var(--line);color:var(--muted);font:
 nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(600px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
+#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(620px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
@@ -387,6 +387,9 @@ Sketch Works</h1>
             <div class="settings-save-bar">
               <button class="editor-button" type="button" id="previewContentNow">Anteprima dal vivo</button>
               <button class="editor-button" type="button" id="resetContentDefaults">Ripristina testi</button>
+              <button class="editor-button" type="button" id="exportSettingsJson">Esporta JSON</button>
+              <button class="editor-button" type="button" id="importSettingsJson">Importa JSON</button>
+              <input id="importSettingsFile" type="file" accept="application/json,.json" hidden>
               <button class="editor-button primary" type="submit">Salva tutto il sito</button>
             </div>
           </div>
@@ -414,6 +417,7 @@ Sketch Works</h1>
               </div>
             </div>
             <div class="settings-save-bar">
+              <button class="editor-button" type="button" id="previewAppearanceNow">Anteprima layout</button>
               <button class="editor-button" type="button" id="resetAppearanceDefaults">Ripristina layout e colori</button>
               <button class="editor-button primary" type="submit">Salva tutto il sito</button>
             </div>
@@ -430,6 +434,7 @@ Sketch Works</h1>
               <button class="editor-button" type="button" data-add-block="link">+ Link / Embed</button>
               <button class="editor-button" type="button" id="showAllBlocks">Mostra tutte</button>
               <button class="editor-button" type="button" id="hideAllBlocks">Nascondi tutte</button>
+              <button class="editor-button" type="button" id="clearAllBlocks">Svuota finestre</button>
               <button class="editor-button primary" type="button" id="saveBlocksNow">Salva finestre</button>
             </div>
             <div class="block-list" id="blockList"></div>
@@ -825,6 +830,12 @@ document.getElementById('previewContentNow')?.addEventListener('click',()=>{
   applySiteSettings();
   setEditorStatus('Anteprima testi e contatti aggiornata. Clicca “Salva tutto il sito” per renderla permanente.');
 });
+document.getElementById('previewAppearanceNow')?.addEventListener('click',()=>{
+  const form=document.getElementById('siteSettingsForm');
+  syncFormToSiteSettings(form);
+  applySiteSettings();
+  setEditorStatus('Anteprima layout e colori aggiornata. Clicca “Salva tutto il sito” per renderla permanente.');
+});
 document.getElementById('resetContentDefaults')?.addEventListener('click',()=>{
   const form=document.getElementById('siteSettingsForm');
   for(const key of ['kicker','title','subtitle','showcaseHint','aboutTitle','aboutText','contactEmail','instagramUrl','copyright']){
@@ -856,6 +867,58 @@ document.getElementById('resetAppearanceDefaults')?.addEventListener('click',()=
   applySiteSettings();
   setEditorStatus('Griglia e colori ripristinati ai valori predefiniti (non ancora salvati).');
 });
+document.getElementById('exportSettingsJson')?.addEventListener('click',()=>{
+  const form=document.getElementById('siteSettingsForm');
+  syncFormToSiteSettings(form);
+  const blob=new Blob([JSON.stringify(siteSettings,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='fernanz-portfolio-settings.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  setEditorStatus('Backup JSON esportato.');
+});
+const importFileInput=document.getElementById('importSettingsFile');
+document.getElementById('importSettingsJson')?.addEventListener('click',()=>importFileInput?.click());
+importFileInput?.addEventListener('change',async()=>{
+  const f=importFileInput.files?.[0];
+  importFileInput.value='';
+  if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    if(!parsed||typeof parsed!=='object')throw new Error('File JSON non valido.');
+    siteSettings={...defaultSiteSettings};
+    for(const key of ['kicker','title','subtitle','showcaseHint','aboutTitle','aboutText','contactEmail','instagramUrl','copyright']){
+      if(typeof parsed[key]==='string')siteSettings[key]=parsed[key];
+    }
+    if([2,3,4].includes(Number(parsed.columns)))siteSettings.columns=Number(parsed.columns);
+    if([960,1120,1320].includes(Number(parsed.maxWidth)))siteSettings.maxWidth=Number(parsed.maxWidth);
+    for(const key of ['bg','panel','ink','muted','accent']){
+      if(typeof parsed[key]==='string'&&/^#[0-9a-f]{6}$/i.test(parsed[key]))siteSettings[key]=parsed[key];
+    }
+    siteSettings.blocks=Array.isArray(parsed.blocks)?parsed.blocks.filter(b=>b&&typeof b==='object').map(b=>({
+      id:typeof b.id==='string'?b.id:blockId(),
+      type:['text','image','video','button','link'].includes(b.type)?b.type:'text',
+      title:typeof b.title==='string'?b.title:'',
+      body:typeof b.body==='string'?b.body:'',
+      imageUrl:typeof b.imageUrl==='string'?b.imageUrl:'',
+      videoUrl:typeof b.videoUrl==='string'?b.videoUrl:'',
+      embedUrl:typeof b.embedUrl==='string'?b.embedUrl:'',
+      buttonLabel:typeof b.buttonLabel==='string'?b.buttonLabel:'',
+      buttonUrl:typeof b.buttonUrl==='string'?b.buttonUrl:'',
+      layout:['right','left','reverse'].includes(b.layout)?b.layout:'right',
+      visible:b.visible!==false
+    })):[];
+    siteSettings.canvas=window.cleanCanvas?window.cleanCanvas(parsed.canvas):[];
+    siteSettings.domOverrides=window.cleanDomOverrides?window.cleanDomOverrides(parsed.domOverrides):{};
+    renderSiteSettingsForm();
+    applySiteSettings();
+    setEditorStatus('Backup JSON importato. Clicca “Salva tutto il sito” per salvarlo su Supabase.');
+  }catch(err){
+    setEditorStatus(`Importazione JSON non riuscita: ${err.message}`);
+  }
+});
 document.getElementById('showAllBlocks')?.addEventListener('click',()=>{
   (siteSettings.blocks||[]).forEach(b=>{b.visible=true});
   renderBlockEditor();renderBlockPreview();
@@ -865,6 +928,13 @@ document.getElementById('hideAllBlocks')?.addEventListener('click',()=>{
   (siteSettings.blocks||[]).forEach(b=>{b.visible=false});
   renderBlockEditor();renderBlockPreview();
   setEditorStatus('Tutte le finestre impostate su nascoste.');
+});
+document.getElementById('clearAllBlocks')?.addEventListener('click',()=>{
+  if(!(siteSettings.blocks||[]).length)return;
+  if(!window.confirm('Rimuovere tutte le finestre personalizzate?'))return;
+  siteSettings.blocks=[];
+  renderBlockEditor();renderBlockPreview();
+  setEditorStatus('Finestre svuotate (ricordati di salvare).');
 });
 function blockId(){return crypto.randomUUID()}
 function renderBlockEditor(){
