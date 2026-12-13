@@ -29,10 +29,10 @@ nav#filters button{background:none;border:1px solid var(--line);color:var(--mute
 nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:var(--accent)}
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(620px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
+#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(650px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
-.manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
+.manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 14px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
 .field-hint{font-size:11px;line-height:1.5;color:var(--muted)}
@@ -60,19 +60,21 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
 .category-count{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 4px}
-.site-settings,.user-manager{margin-top:8px}
+.site-settings,.user-manager{margin-top:6px}
+.site-quickbar{position:sticky;top:-22px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(28,26,24,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px}
+.site-quickbar-group{display:flex;flex-wrap:wrap;gap:6px}
 .site-subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px;padding:4px;background:#121110;border:1px solid var(--line);border-radius:8px}
-.site-subtab{background:none;border:0;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:8px 6px;cursor:pointer}
+.site-subtab{background:none;border:0;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:9px 6px;cursor:pointer}
 .site-subtab.active{background:var(--panel);color:var(--accent);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .site-subpane[hidden]{display:none}
-.settings-group{padding:14px;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.42)}
+.settings-group{padding:14px;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.45)}
 .settings-group-title{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-bottom:12px}
 .preset-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .site-settings h3,.user-manager h3{font-size:16px;margin-bottom:10px}
 .site-settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .site-settings-form .span-2{grid-column:1/-1}
-.site-settings-form input[type=color]{height:40px;padding:3px;width:100%}
-.settings-save-bar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:4px}
+.site-settings-form input[type=color]{height:42px;padding:3px;width:100%;cursor:pointer}
+.settings-save-bar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:6px}
 .user-list{display:grid;gap:8px;margin-top:12px}
 .user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
 .user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
@@ -81,8 +83,16 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .admin-tab{background:#121110;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
 .admin-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.08)}
 .admin-pane[hidden]{display:none}
-.work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,180px) auto;gap:8px;margin-top:16px}
+.work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,175px) auto auto;gap:8px;margin-top:16px;align-items:center}
 .work-filter-bar input,.work-filter-bar select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px 10px;font-size:12px}
+.work-category-blocks{display:grid;gap:14px;margin-top:14px}
+.work-cat-block{border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.38);padding:12px}
+.work-cat-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.work-cat-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.work-cat-badge{font-size:11px;color:var(--accent);background:rgba(200,162,74,.12);border:1px solid rgba(200,162,74,.35);padding:2px 8px;border-radius:999px}
+.work-cat-items{display:grid;gap:10px;margin-top:10px}
+.work-cat-block.is-collapsed .work-cat-items{display:none}
+.work-cat-block.is-collapsed .work-cat-header{padding-bottom:0;border-bottom:0}
 .block-manager{padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.35)}
 .block-manager h3{font-size:16px;margin-bottom:10px}
 .block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -105,7 +115,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .block-button:hover{background:var(--accent);color:var(--bg)!important}
 @media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields,.site-settings-form,.site-subnav{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}.work-filter-bar{grid-template-columns:1fr}.category-row{grid-template-columns:minmax(0,1fr) auto auto auto}}
 #workList{display:grid;gap:10px;margin-top:12px}
-.work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
+.work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(28,26,24,.7)}
 .work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .work-row img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#121110}
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
@@ -362,6 +372,7 @@ Sketch Works</h1>
       <div class="work-filter-bar" aria-label="Filtra elenco opere">
         <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, note o descrizione…">
         <select id="workFilterCategory"><option value="all">Tutte le categorie</option></select>
+        <button class="editor-button" id="toggleAllCatBlocks" type="button">Comprimi blocchi</button>
         <button class="editor-button" id="workFilterReset" type="button">Reset</button>
       </div>
       <div id="workList"></div>
@@ -375,6 +386,14 @@ Sketch Works</h1>
       </section>
       <section class="admin-pane" id="sitePane" data-admin-pane="site" hidden>
       <div class="site-settings" id="siteSettings" hidden>
+        <div class="site-quickbar" role="region" aria-label="Azioni rapide modifica sito">
+          <div class="site-quickbar-group">
+            <button class="editor-button" type="button" id="quickPreviewBtn">Anteprima dal vivo</button>
+            <button class="editor-button" type="button" id="quickExportBtn">Esporta JSON</button>
+            <button class="editor-button" type="button" id="quickImportBtn">Importa JSON</button>
+          </div>
+          <button class="editor-button primary" type="button" id="quickSaveSiteBtn">Salva tutto il sito</button>
+        </div>
         <nav class="site-subnav" aria-label="Sezioni modifica sito">
           <button class="site-subtab active" type="button" data-site-subtab="content">Testi &amp; Contatti</button>
           <button class="site-subtab" type="button" data-site-subtab="appearance">Layout &amp; Colori</button>
@@ -841,18 +860,30 @@ function syncFormToSiteSettings(form){
     if(typeof values[key]==='string'&&/^#[0-9a-f]{6}$/i.test(values[key]))siteSettings[key]=values[key];
   }
 }
-document.getElementById('previewContentNow')?.addEventListener('click',()=>{
+function previewActiveSiteForm(){
   const form=document.getElementById('siteSettingsForm');
   syncFormToSiteSettings(form);
   applySiteSettings();
-  setEditorStatus('Anteprima testi e contatti aggiornata. Clicca “Salva tutto il sito” per renderla permanente.');
-});
-document.getElementById('previewAppearanceNow')?.addEventListener('click',()=>{
+  setEditorStatus('Anteprima aggiornata dal vivo. Clicca “Salva tutto il sito” per renderla permanente.');
+}
+function exportSiteSettingsJson(){
   const form=document.getElementById('siteSettingsForm');
   syncFormToSiteSettings(form);
-  applySiteSettings();
-  setEditorStatus('Anteprima layout e colori aggiornata. Clicca “Salva tutto il sito” per renderla permanente.');
-});
+  const blob=new Blob([JSON.stringify(siteSettings,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='fernanz-portfolio-settings.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  setEditorStatus('Backup JSON esportato.');
+}
+document.getElementById('quickPreviewBtn')?.addEventListener('click',previewActiveSiteForm);
+document.getElementById('quickExportBtn')?.addEventListener('click',exportSiteSettingsJson);
+document.getElementById('quickImportBtn')?.addEventListener('click',()=>importFileInput?.click());
+document.getElementById('quickSaveSiteBtn')?.addEventListener('click',()=>document.getElementById('siteSettingsForm')?.requestSubmit());
+document.getElementById('previewContentNow')?.addEventListener('click',previewActiveSiteForm);
+document.getElementById('previewAppearanceNow')?.addEventListener('click',previewActiveSiteForm);
 document.getElementById('resetContentDefaults')?.addEventListener('click',()=>{
   const form=document.getElementById('siteSettingsForm');
   for(const key of ['kicker','title','subtitle','showcaseHint','aboutTitle','aboutText','contactEmail','instagramUrl','copyright']){
@@ -884,18 +915,7 @@ document.getElementById('resetAppearanceDefaults')?.addEventListener('click',()=
   applySiteSettings();
   setEditorStatus('Griglia e colori ripristinati ai valori predefiniti (non ancora salvati).');
 });
-document.getElementById('exportSettingsJson')?.addEventListener('click',()=>{
-  const form=document.getElementById('siteSettingsForm');
-  syncFormToSiteSettings(form);
-  const blob=new Blob([JSON.stringify(siteSettings,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='fernanz-portfolio-settings.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  setEditorStatus('Backup JSON esportato.');
-});
+document.getElementById('exportSettingsJson')?.addEventListener('click',exportSiteSettingsJson);
 const importFileInput=document.getElementById('importSettingsFile');
 document.getElementById('importSettingsJson')?.addEventListener('click',()=>importFileInput?.click());
 importFileInput?.addEventListener('change',async()=>{
@@ -1421,199 +1441,275 @@ function syncUploadPreview(){
 }
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
+const collapsedCatBlocks=new Set();
+function buildWorkRow(work,index){
+  const wCat=workCategoryId(work);
+  const row=document.createElement('div');
+  row.className='work-row';
+  row.dataset.workId=work.id;
+  const image=document.createElement('img');
+  image.src=work.src;
+  image.alt=work.title;
+  const titleLabel=document.createElement('label');
+  titleLabel.textContent='Titolo';
+  const titleInput=document.createElement('input');
+  titleInput.type='text';
+  titleInput.maxLength=120;
+  titleInput.value=work.title;
+  titleLabel.appendChild(titleInput);
+  const categoryLabel=document.createElement('label');
+  categoryLabel.textContent='Categoria';
+  const categoryInput=categorySelect(wCat);
+  categoryLabel.appendChild(categoryInput);
+  const numberLabel=document.createElement('label');
+  numberLabel.textContent='Numero';
+  const numberInput=document.createElement('input');
+  numberInput.type='number';
+  numberInput.min='1';
+  numberInput.max='9999';
+  numberInput.step='1';
+  numberInput.inputMode='numeric';
+  numberInput.value=numberFromTag(work.tag)||'';
+  const saveNumberButton=document.createElement('button');
+  saveNumberButton.type='button';
+  saveNumberButton.className='editor-button';
+  saveNumberButton.textContent='Salva numero';
+  numberLabel.append(numberInput,saveNumberButton);
+  const noteLabel=document.createElement('label');
+  noteLabel.textContent='Note / Tag personalizzati';
+  const noteInput=document.createElement('input');
+  noteInput.type='text';
+  noteInput.maxLength=80;
+  noteInput.value=work.note_tag||'';
+  noteLabel.appendChild(noteInput);
+  const descriptionLabel=document.createElement('label');
+  descriptionLabel.className='description-field';
+  descriptionLabel.textContent='Descrizione';
+  const descriptionInput=document.createElement('textarea');
+  descriptionInput.maxLength=1000;
+  descriptionInput.rows=2;
+  descriptionInput.value=work.description||'';
+  descriptionLabel.appendChild(descriptionInput);
+  const replaceLabel=document.createElement('label');
+  replaceLabel.className='replace-field';
+  replaceLabel.textContent='Sostituisci immagine';
+  const fileInput=document.createElement('input');
+  fileInput.type='file';
+  fileInput.accept='image/jpeg,image/png,image/webp,image/gif';
+  replaceLabel.appendChild(fileInput);
+  const fields=document.createElement('div');
+  fields.className='work-fields';
+  fields.append(titleLabel,categoryLabel,numberLabel,noteLabel,descriptionLabel,replaceLabel);
+  const actions=document.createElement('div');
+  actions.className='work-actions';
+  const saveButton=document.createElement('button');
+  saveButton.type='button';
+  saveButton.className='editor-button';
+  saveButton.textContent='Salva';
+  const rowStatus=document.createElement('p');
+  rowStatus.className='row-status';
+  rowStatus.setAttribute('role','status');
+  fields.appendChild(rowStatus);
+  saveNumberButton.onclick=async()=>{
+    const previous=works[index];
+    rowStatus.textContent='';
+    saveNumberButton.disabled=true;
+    try{
+      const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
+      const {data,error}=await supabaseClient.from('works').update({tag,category:categoryInput.value}).eq('id',previous.id).select('*').single();
+      if(error)throw error;
+      if(data.tag!==tag)throw new Error('Il database non ha confermato il numero richiesto.');
+      works[index]={...previous,...data};
+      renderGallery();
+      numberInput.value=numberFromTag(data.tag)||'';
+      rowStatus.textContent=data.tag==='Study'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
+      setEditorStatus(`Numero aggiornato per “${data.title}”.`);
+    }catch(error){
+      rowStatus.textContent=`Numero non salvato: ${error.message}`;
+      setEditorStatus(`Numero non salvato: ${error.message}`);
+    }finally{
+      saveNumberButton.disabled=false;
+    }
+  };
+  saveButton.onclick=async()=>{
+    const newTitle=titleInput.value.trim();
+    if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
+    const previous=works[index];
+    let replacementPath;
+    try{
+      const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
+      let src=previous.src;
+      if(fileInput.files[0]){
+        const uploaded=await uploadImage(fileInput.files[0]);
+        src=uploaded.src;
+        replacementPath=uploaded.path;
+      }
+      const noteTag=noteInput.value.trim();
+      const updated={
+        src,
+        title:newTitle,
+        tag,
+        category:categoryInput.value,
+        description:descriptionInput.value.trim()
+      };
+      let res=await supabaseClient.from('works').update({...updated,note_tag:noteTag}).eq('id',previous.id).select().single();
+      if(res.error&&/note_tag/i.test(res.error.message||'')){
+        res=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
+      }
+      if(res.error)throw res.error;
+      works[index]={...previous,...res.data,note_tag:res.data.note_tag??noteTag};
+      renderGallery();
+      renderEditor();
+      const savedNumber=numberFromTag(works[index].tag);
+      const confirmation=savedNumber?`Salvato · Numero #${String(savedNumber).padStart(2,'0')}`:'Salvato · Senza numero';
+      workList.querySelector(`[data-work-id="${CSS.escape(previous.id)}"] .row-status`)?.append(confirmation);
+      setEditorStatus('Modifiche salvate.');
+    }catch(error){
+      if(replacementPath)await supabaseClient.storage.from('gallery').remove([replacementPath]);
+      rowStatus.textContent=`Non salvato: ${error.message}`;
+      setEditorStatus(`Salvataggio non riuscito: ${error.message}`);
+      return;
+    }
+    if(replacementPath){
+      const oldPath=storagePath(previous.src);
+      if(oldPath){
+        const {error}=await supabaseClient.storage.from('gallery').remove([oldPath]);
+        if(error)setEditorStatus(`Modifica salvata; non è stato possibile rimuovere il vecchio file: ${error.message}`);
+      }
+    }
+  };
+  const moveUpButton=document.createElement('button');
+  moveUpButton.type='button';
+  moveUpButton.className='editor-button reorder-button';
+  moveUpButton.textContent='Prima';
+  moveUpButton.title='Sposta l’immagine prima';
+  moveUpButton.disabled=index===0;
+  moveUpButton.onclick=()=>moveWork(index,-1);
+  const moveDownButton=document.createElement('button');
+  moveDownButton.type='button';
+  moveDownButton.className='editor-button reorder-button';
+  moveDownButton.textContent='Dopo';
+  moveDownButton.title='Sposta l’immagine dopo';
+  moveDownButton.disabled=index===works.length-1;
+  moveDownButton.onclick=()=>moveWork(index,1);
+  const deleteButton=document.createElement('button');
+  deleteButton.type='button';
+  deleteButton.className='editor-button danger';
+  deleteButton.textContent='Elimina';
+  deleteButton.onclick=async()=>{
+    if(works.length===1){setEditorStatus('Deve rimanere almeno un’immagine.');return}
+    if(!window.confirm(`Eliminare “${work.title}”?`))return;
+    try{
+      const {error}=await supabaseClient.from('works').delete().eq('id',work.id);
+      if(error)throw error;
+      works=works.filter(item=>item.id!==work.id);
+      renderGallery();
+      renderEditor();
+      const oldPath=storagePath(work.src);
+      if(oldPath){
+        const {error:storageError}=await supabaseClient.storage.from('gallery').remove([oldPath]);
+        if(storageError)throw new Error(`Immagine rimossa dalla galleria ma file non eliminato: ${storageError.message}`);
+      }
+      setEditorStatus('Immagine eliminata.');
+    }catch(error){
+      setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
+    }
+  };
+  actions.append(moveUpButton,moveDownButton,saveButton,deleteButton,rowStatus);
+  row.append(image,fields,actions);
+  return row;
+}
 function renderEditor(){
   workList.replaceChildren();
   if(editorTools.hidden)return;
   const q=(document.getElementById('workSearchInput')?.value||'').trim().toLocaleLowerCase();
   const catFilter=document.getElementById('workFilterCategory')?.value||'all';
-  works.forEach((work,index)=>{
-    const wCat=workCategoryId(work);
-    if(catFilter!=='all'&&wCat!==catFilter)return;
-    if(q){
-      const hay=`${work.title||''} ${work.tag||''} ${work.note_tag||''} ${work.description||''}`.toLocaleLowerCase();
-      if(!hay.includes(q))return;
-    }
-    const row=document.createElement('div');
-    row.className='work-row';
-    row.dataset.workId=work.id;
-    const image=document.createElement('img');
-    image.src=work.src;
-    image.alt=work.title;
-    const titleLabel=document.createElement('label');
-    titleLabel.textContent='Titolo';
-    const titleInput=document.createElement('input');
-    titleInput.type='text';
-    titleInput.maxLength=120;
-    titleInput.value=work.title;
-    titleLabel.appendChild(titleInput);
-    const categoryLabel=document.createElement('label');
-    categoryLabel.textContent='Categoria';
-    const categoryInput=categorySelect(wCat);
-    categoryLabel.appendChild(categoryInput);
-    const numberLabel=document.createElement('label');
-    numberLabel.textContent='Numero';
-    const numberInput=document.createElement('input');
-    numberInput.type='number';
-    numberInput.min='1';
-    numberInput.max='9999';
-    numberInput.step='1';
-    numberInput.inputMode='numeric';
-    numberInput.value=numberFromTag(work.tag)||'';
-    const saveNumberButton=document.createElement('button');
-    saveNumberButton.type='button';
-    saveNumberButton.className='editor-button';
-    saveNumberButton.textContent='Salva numero';
-    numberLabel.append(numberInput,saveNumberButton);
-    const noteLabel=document.createElement('label');
-    noteLabel.textContent='Note / Tag personalizzati';
-    const noteInput=document.createElement('input');
-    noteInput.type='text';
-    noteInput.maxLength=80;
-    noteInput.value=work.note_tag||'';
-    noteLabel.appendChild(noteInput);
-    const descriptionLabel=document.createElement('label');
-    descriptionLabel.className='description-field';
-    descriptionLabel.textContent='Descrizione';
-    const descriptionInput=document.createElement('textarea');
-    descriptionInput.maxLength=1000;
-    descriptionInput.rows=2;
-    descriptionInput.value=work.description||'';
-    descriptionLabel.appendChild(descriptionInput);
-    const replaceLabel=document.createElement('label');
-    replaceLabel.className='replace-field';
-    replaceLabel.textContent='Sostituisci immagine';
-    const fileInput=document.createElement('input');
-    fileInput.type='file';
-    fileInput.accept='image/jpeg,image/png,image/webp,image/gif';
-    replaceLabel.appendChild(fileInput);
-    const fields=document.createElement('div');
-    fields.className='work-fields';
-    fields.append(titleLabel,categoryLabel,numberLabel,noteLabel,descriptionLabel,replaceLabel);
-    const actions=document.createElement('div');
-    actions.className='work-actions';
-    const saveButton=document.createElement('button');
-    saveButton.type='button';
-    saveButton.className='editor-button';
-    saveButton.textContent='Salva';
-    const rowStatus=document.createElement('p');
-    rowStatus.className='row-status';
-    rowStatus.setAttribute('role','status');
-    fields.appendChild(rowStatus);
-    saveNumberButton.onclick=async()=>{
-      const previous=works[index];
-      rowStatus.textContent='';
-      saveNumberButton.disabled=true;
-      try{
-        const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
-        const {data,error}=await supabaseClient.from('works').update({tag,category:categoryInput.value}).eq('id',previous.id).select('*').single();
-        if(error)throw error;
-        if(data.tag!==tag)throw new Error('Il database non ha confermato il numero richiesto.');
-        works[index]={...previous,...data};
-        renderGallery();
-        numberInput.value=numberFromTag(data.tag)||'';
-        rowStatus.textContent=data.tag==='Study'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
-        setEditorStatus(`Numero aggiornato per “${data.title}”.`);
-      }catch(error){
-        rowStatus.textContent=`Numero non salvato: ${error.message}`;
-        setEditorStatus(`Numero non salvato: ${error.message}`);
-      }finally{
-        saveNumberButton.disabled=false;
+  const filtered=works
+    .map((work,index)=>({work,index}))
+    .filter(({work})=>{
+      const wCat=workCategoryId(work);
+      if(catFilter!=='all'&&wCat!==catFilter)return false;
+      if(q){
+        const hay=`${work.title||''} ${work.tag||''} ${work.note_tag||''} ${work.description||''}`.toLocaleLowerCase();
+        if(!hay.includes(q))return false;
       }
+      return true;
+    });
+  if(!filtered.length){
+    const empty=document.createElement('p');
+    empty.className='editor-status';
+    empty.textContent='Nessuna opera corrisponde ai filtri selezionati.';
+    workList.appendChild(empty);
+    return;
+  }
+  const blocksWrap=document.createElement('div');
+  blocksWrap.className='work-category-blocks';
+  const groups=categories
+    .map(cat=>({
+      id:cat.id,
+      name:cat.name,
+      entries:filtered.filter(({work})=>workCategoryId(work)===cat.id)
+    }))
+    .filter(g=>g.entries.length>0);
+  const knownIds=new Set(categories.map(c=>c.id));
+  const orphanEntries=filtered.filter(({work})=>!knownIds.has(workCategoryId(work)));
+  if(orphanEntries.length)groups.push({id:'other',name:'Altre opere',entries:orphanEntries});
+
+  groups.forEach(group=>{
+    const block=document.createElement('section');
+    const isCollapsed=collapsedCatBlocks.has(group.id);
+    block.className=`work-cat-block${isCollapsed?' is-collapsed':''}`;
+    block.dataset.catBlock=group.id;
+
+    const header=document.createElement('div');
+    header.className='work-cat-header';
+    const titleBox=document.createElement('div');
+    titleBox.className='work-cat-title';
+    const nameEl=document.createElement('span');
+    nameEl.textContent=group.name;
+    const badgeEl=document.createElement('span');
+    badgeEl.className='work-cat-badge';
+    badgeEl.textContent=`${group.entries.length} ${group.entries.length===1?'opera':'opere'}`;
+    titleBox.append(nameEl,badgeEl);
+
+    const toggleBtn=document.createElement('button');
+    toggleBtn.type='button';
+    toggleBtn.className='editor-button';
+    toggleBtn.textContent=isCollapsed?'Espandi':'Comprimi';
+    toggleBtn.onclick=()=>{
+      if(collapsedCatBlocks.has(group.id))collapsedCatBlocks.delete(group.id);
+      else collapsedCatBlocks.add(group.id);
+      renderEditor();
     };
-    saveButton.onclick=async()=>{
-      const newTitle=titleInput.value.trim();
-      if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
-      const previous=works[index];
-      let replacementPath;
-      try{
-        const tag=tagForWork(categoryInput.value,numberInput.value,previous.id);
-        let src=previous.src;
-        if(fileInput.files[0]){
-          const uploaded=await uploadImage(fileInput.files[0]);
-          src=uploaded.src;
-          replacementPath=uploaded.path;
-        }
-        const noteTag=noteInput.value.trim();
-        const updated={
-          src,
-          title:newTitle,
-          tag,
-          category:categoryInput.value,
-          description:descriptionInput.value.trim()
-        };
-        let res=await supabaseClient.from('works').update({...updated,note_tag:noteTag}).eq('id',previous.id).select().single();
-        if(res.error&&/note_tag/i.test(res.error.message||'')){
-          res=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
-        }
-        if(res.error)throw res.error;
-        works[index]={...previous,...res.data,note_tag:res.data.note_tag??noteTag};
-        renderGallery();
-        renderEditor();
-        const savedNumber=numberFromTag(works[index].tag);
-        const confirmation=savedNumber?`Salvato · Numero #${String(savedNumber).padStart(2,'0')}`:'Salvato · Senza numero';
-        workList.querySelector(`[data-work-id="${CSS.escape(previous.id)}"] .row-status`)?.append(confirmation);
-        setEditorStatus('Modifiche salvate.');
-      }catch(error){
-        if(replacementPath)await supabaseClient.storage.from('gallery').remove([replacementPath]);
-        rowStatus.textContent=`Non salvato: ${error.message}`;
-        setEditorStatus(`Salvataggio non riuscito: ${error.message}`);
-        return;
-      }
-      if(replacementPath){
-        const oldPath=storagePath(previous.src);
-        if(oldPath){
-          const {error}=await supabaseClient.storage.from('gallery').remove([oldPath]);
-          if(error)setEditorStatus(`Modifica salvata; non è stato possibile rimuovere il vecchio file: ${error.message}`);
-        }
-      }
-    };
-    const moveUpButton=document.createElement('button');
-    moveUpButton.type='button';
-    moveUpButton.className='editor-button reorder-button';
-    moveUpButton.textContent='Prima';
-    moveUpButton.title='Sposta l’immagine prima';
-    moveUpButton.disabled=index===0;
-    moveUpButton.onclick=()=>moveWork(index,-1);
-    const moveDownButton=document.createElement('button');
-    moveDownButton.type='button';
-    moveDownButton.className='editor-button reorder-button';
-    moveDownButton.textContent='Dopo';
-    moveDownButton.title='Sposta l’immagine dopo';
-    moveDownButton.disabled=index===works.length-1;
-    moveDownButton.onclick=()=>moveWork(index,1);
-    const deleteButton=document.createElement('button');
-    deleteButton.type='button';
-    deleteButton.className='editor-button danger';
-    deleteButton.textContent='Elimina';
-    deleteButton.onclick=async()=>{
-      if(works.length===1){setEditorStatus('Deve rimanere almeno un’immagine.');return}
-      if(!window.confirm(`Eliminare “${work.title}”?`))return;
-      try{
-        const {error}=await supabaseClient.from('works').delete().eq('id',work.id);
-        if(error)throw error;
-        works=works.filter(item=>item.id!==work.id);
-        renderGallery();
-        renderEditor();
-        const oldPath=storagePath(work.src);
-        if(oldPath){
-          const {error:storageError}=await supabaseClient.storage.from('gallery').remove([oldPath]);
-          if(storageError)throw new Error(`Immagine rimossa dalla galleria ma file non eliminato: ${storageError.message}`);
-        }
-        setEditorStatus('Immagine eliminata.');
-      }catch(error){
-        setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
-      }
-    };
-    actions.append(moveUpButton,moveDownButton,saveButton,deleteButton,rowStatus);
-    row.append(image,fields,actions);
-    workList.appendChild(row);
+    header.append(titleBox,toggleBtn);
+
+    const itemsBox=document.createElement('div');
+    itemsBox.className='work-cat-items';
+    group.entries.forEach(({work,index})=>itemsBox.appendChild(buildWorkRow(work,index)));
+
+    block.append(header,itemsBox);
+    blocksWrap.appendChild(block);
   });
+  workList.appendChild(blocksWrap);
 }
+document.getElementById('toggleAllCatBlocks')?.addEventListener('click',e=>{
+  const btn=e.currentTarget;
+  const visibleGroupIds=categories.map(c=>c.id);
+  const allCollapsed=visibleGroupIds.length>0&&visibleGroupIds.every(id=>collapsedCatBlocks.has(id));
+  if(allCollapsed){
+    collapsedCatBlocks.clear();
+    btn.textContent='Comprimi blocchi';
+  }else{
+    visibleGroupIds.forEach(id=>collapsedCatBlocks.add(id));
+    btn.textContent='Espandi blocchi';
+  }
+  renderEditor();
+});
 document.getElementById('workSearchInput')?.addEventListener('input',renderEditor);
 document.getElementById('workFilterCategory')?.addEventListener('change',renderEditor);
 document.getElementById('workFilterReset')?.addEventListener('click',()=>{
   const s=document.getElementById('workSearchInput');const c=document.getElementById('workFilterCategory');
-  if(s)s.value='';if(c)c.value='all';renderEditor();
+  if(s)s.value='';if(c)c.value='all';collapsedCatBlocks.clear();renderEditor();
 });
 function storagePath(src){
   const marker='/storage/v1/object/public/gallery/';
@@ -1904,6 +2000,7 @@ editOpenedWork.onclick=()=>{
   renderEditor();
   const row=workList.querySelector(`[data-work-id="${CSS.escape(works[index].id)}"]`);
   if(!row)return;
+  row.closest('.work-cat-block')?.classList.remove('is-collapsed');
   row.classList.add('editing');
   row.scrollIntoView({block:'center'});
   row.querySelector('input[type="file"]')?.focus();
