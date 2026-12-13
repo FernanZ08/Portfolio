@@ -136,6 +136,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .card .cap .work-caption{min-width:0}
 .card .cap .description{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.45;letter-spacing:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #lb .description{color:var(--muted);font-size:13px;line-height:1.6;max-width:min(620px,88vw);margin-top:6px}
+#lb .lb-category{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.4);color:var(--accent);font-size:12px;letter-spacing:.06em}
 @media(max-width:700px){.work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}.work-fields .replace-field,.work-fields .description-field{grid-column:1/-1}}
 @media(max-width:640px){.manage-toggle{top:10px;right:10px}#manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);padding:16px}}
 
@@ -540,7 +541,7 @@ Sketch Works</h1>
   </div>
   <div class="bar">
     <button id="prev" aria-label="Precedente">‹</button>
-    <div><span id="lbTitle"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
+    <div><span id="lbTitle"></span><br><span id="lbCategory" class="lb-category"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
     <button id="next" aria-label="Successiva">›</button>
   </div>
 </div>
@@ -2165,8 +2166,8 @@ document.getElementById('uploadForm').onsubmit=async event=>{
 };
 
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
-      lbTitle=document.getElementById('lbTitle'),count=document.getElementById('count'),
-      lbDescription=document.getElementById('lbDescription'),
+      lbTitle=document.getElementById('lbTitle'),lbCategory=document.getElementById('lbCategory'),
+      count=document.getElementById('count'),lbDescription=document.getElementById('lbDescription'),
       editOpenedWork=document.getElementById('editOpenedWork');
 let cur=0;
 function open(i){
@@ -2179,11 +2180,14 @@ function open(i){
 function show(){
   const w=works[cur];
   if(!w)return;
-  const category=categories.find(item=>item.id===workCategoryId(w));
+  const catId=workCategoryId(w);
+  const category=categories.find(item=>item.id===catId);
+  const categoryLabel=category?`${categorySymbol(category)} Categoria: ${category.name}`:`Categoria: ${catId}`;
   lbImg.src=w.src;
   lbImg.alt=w.title||'';
-  const metaParts=[category&&!category.is_system?category.name:'',w.tag,w.note_tag||''].filter(Boolean);
+  const metaParts=[w.tag,w.note_tag||''].filter(Boolean);
   lbTitle.textContent=w.title+(metaParts.length?` · ${metaParts.join(' · ')}`:'');
+  lbCategory.textContent=categoryLabel;
   count.textContent=(cur+1)+' / '+works.length;
   lbDescription.textContent=w.description||'';
   editOpenedWork.hidden=!['admin','editor'].includes(currentRole);
@@ -2309,6 +2313,21 @@ document.body.append(guides,dock,ins,layersPanel,tg,file,videoFile);
 const msg=t=>{dock.querySelector('#ve-msg').textContent=t};
 const markDirty=()=>{dirty=true;msg('Modifiche non salvate')};
 const snap=()=>{const s=JSON.stringify({c:items(),d:overrides()});if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>60)undo.shift()};
+
+function scrollToTargetElement(el){
+  if(!el||!el.isConnected)return;
+  const hiddenSection=el.closest('[hidden]');
+  if(hiddenSection)hiddenSection.hidden=false;
+  const prevDisplay=el.style.display;
+  if(getComputedStyle(el).display==='none')el.style.display='';
+  const rect=el.getBoundingClientRect();
+  const hasSize=rect.width>0||rect.height>0||el.offsetParent!==null;
+  if(hasSize){
+    el.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  }else if(prevDisplay==='none'){
+    el.style.display=prevDisplay;
+  }
+}
 
 function syncSettingFromDom(key,val){
   const map={siteKicker:'kicker',siteTitle:'title',siteSubtitle:'subtitle',showcaseHint:'showcaseHint',footerAboutTitle:'aboutTitle',footerAboutText:'aboutText',copyrightText:'copyright'};
@@ -2563,8 +2582,8 @@ function attachProcreateLayerDrag(row,entry,listEl){
         layerDrag=null;
         applyOrderedStack(stack);
       }else{
-        if(entry.kind==='canvas')selectCanvas(entry.id);
-        else selectDom(entry.key);
+        if(entry.kind==='canvas')selectCanvas(entry.id,true);
+        else selectDom(entry.key,true);
       }
     };
 
@@ -2599,8 +2618,8 @@ function buildLayersPanel(){
     pick.innerHTML=`<span>${entry.label}</span><span class="ve-layer-meta">${entry.group} · z:${entry.z}</span>`;
     pick.onclick=e=>{
       e.stopPropagation();
-      if(entry.kind==='canvas')selectCanvas(entry.id);
-      else selectDom(entry.key);
+      if(entry.kind==='canvas')selectCanvas(entry.id,true);
+      else selectDom(entry.key,true);
     };
     const topBtn=document.createElement('button');topBtn.type='button';topBtn.className='ve-layer-btn';topBtn.textContent='⤒';topBtn.title='Porta subito in cima';topBtn.disabled=i===0;
     topBtn.onclick=e=>{e.stopPropagation();moveStackEntryToEdge(entry,true)};
@@ -2678,19 +2697,28 @@ function refresh(o){
   const tx=e.querySelector('.tx');if(tx&&document.activeElement!==tx)tx.textContent=o.text;
   fit();buildLayersPanel();markDirty();
 }
-function selectCanvas(id){
+function selectCanvas(id,shouldScroll=false){
   sel=id;domSel=null;
   layer.querySelectorAll('.ci').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));
   tagExistingDomElements();
   buildInsp();
   buildLayersPanel();
+  if(shouldScroll){
+    const o=get(id);
+    const cvEl=o?el(o):null;
+    if(cvEl)scrollToTargetElement(cvEl);
+  }
 }
-function selectDom(key){
+function selectDom(key,shouldScroll=false){
   domSel=key;sel=null;
   layer.querySelectorAll('.ci').forEach(e=>e.classList.remove('sel'));
   tagExistingDomElements();
   buildInsp();
   buildLayersPanel();
+  if(shouldScroll){
+    const targetEl=document.querySelector(`[data-ve-item="${CSS.escape(key)}"]`);
+    if(targetEl)scrollToTargetElement(targetEl);
+  }
 }
 function buildInsp(){
   ins.textContent='';
@@ -2733,6 +2761,8 @@ function buildInsp(){
     const zInp=row('Priorità sovrapposizione (z-index)',inp('number',ov.zIndex??'',v=>{ov.zIndex=v===''?undefined:num(v,0,-50,200)},{min:-50,max:200}));
     zInp.placeholder='Auto';
     const a=document.createElement('div');a.className='acts';
+    const bGo=document.createElement('button');bGo.type='button';bGo.className='ve-b';bGo.textContent='Vai all’elemento';
+    bGo.onclick=()=>scrollToTargetElement(targetEl);
     const bTop=document.createElement('button');bTop.type='button';bTop.className='ve-b';bTop.textContent='⤒ In cima';
     bTop.onclick=()=>moveStackEntryToEdge({kind:'dom',key:domSel},true);
     const bUp=document.createElement('button');bUp.type='button';bUp.className='ve-b';bUp.textContent='↑ Sopra';
@@ -2750,7 +2780,7 @@ function buildInsp(){
     const bReset=document.createElement('button');bReset.type='button';bReset.className='ve-b';
     bReset.textContent='Ripristina';
     bReset.onclick=()=>{snap();delete overrides()[domSel];tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()};
-    a.append(bTop,bUp,bDn,bBot,bCenter,bVis,bReset);ins.append(a);
+    a.append(bGo,bTop,bUp,bDn,bBot,bCenter,bVis,bReset);ins.append(a);
     return;
   }
   const o=get(sel);ins.hidden=!o;if(!o)return;
@@ -2780,7 +2810,8 @@ function buildInsp(){
   row('Rotazione',inp('range',o.r,v=>o.r=+v,{min:-180,max:180}));
   row('Opacità',inp('range',o.o,v=>o.o=+v,{min:.05,max:1,step:.05}));
   const a=document.createElement('div');a.className='acts';
-  [['Centra X',()=>{o.x=Math.round((W-o.w)/2);render();buildInsp()}],
+  [['Vai all’elemento',()=>{const cvEl=el(o);if(cvEl)scrollToTargetElement(cvEl)}],
+   ['Centra X',()=>{o.x=Math.round((W-o.w)/2);render();buildInsp()}],
    ['Duplica',()=>{const c={...o,id:uid(),x:o.x+24,y:o.y+24};items().push(c);sel=c.id;render();buildInsp()}],
    ['⤒ In cima',()=>{moveStackEntryToEdge({kind:'canvas',id:o.id,obj:o},true)}],
    ['↑ Sopra',()=>{const l=items(),i=idx(o);if(i<l.length-1){[l[i],l[i+1]]=[l[i+1],l[i]];render()}}],
@@ -2946,7 +2977,7 @@ function enter(){
   const toggle=document.getElementById('manageToggle');
   if(toggle?.getAttribute('aria-expanded')==='true')toggle.click();
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
-  msg('Trascina i livelli come in Procreate · ⤒/⤓ cima/fondo · + Video');
+  msg('Trascina i livelli · Click = vai all’elemento · ⤒/⤓ cima/fondo');
 }
 async function exit(force){
   if(dirty&&!force&&!confirm('Uscire senza salvare le modifiche?'))return;
