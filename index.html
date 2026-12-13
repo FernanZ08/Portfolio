@@ -310,17 +310,22 @@ body.ve #ve-guides{display:block}
 #ve-ins input,#ve-ins textarea,#ve-ins select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:7px}
 #ve-ins input[type=color]{height:34px;padding:2px}
 #ve-ins .acts{display:flex;flex-wrap:wrap;gap:6px}
-#ve-layers{position:fixed;left:12px;top:12px;width:304px;max-height:calc(100dvh - 92px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-layers{position:fixed;left:12px;top:12px;width:326px;max-height:calc(100dvh - 92px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
 .ve-layer-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ve-layer-sub{font-size:11px;color:var(--muted);line-height:1.4}
-.ve-layer-list{display:flex;flex-direction:column;gap:5px}
-.ve-layer-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#121110;font-size:12px}
+.ve-layer-list{display:flex;flex-direction:column;gap:5px;position:relative}
+.ve-layer-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto auto;gap:3px;align-items:center;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:#121110;font-size:12px;touch-action:none;transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .15s,background .15s,box-shadow .18s,opacity .15s}
 .ve-layer-item.sel{border-color:var(--accent);background:rgba(200,162,74,.12)}
 .ve-layer-item.hidden-el{opacity:.5}
+.ve-layer-item.is-dragging{opacity:.88;border-color:var(--accent);background:rgba(200,162,74,.2);box-shadow:0 10px 24px rgba(0,0,0,.55);z-index:5;cursor:grabbing}
+.ve-layer-item.drop-above{border-top:2px solid var(--accent);transform:translateY(2px)}
+.ve-layer-item.drop-below{border-bottom:2px solid var(--accent);transform:translateY(-2px)}
+.ve-layer-grip{display:inline-flex;align-items:center;justify-content:center;width:18px;color:var(--muted);font-size:12px;cursor:grab;user-select:none;-webkit-user-select:none;line-height:1}
+.ve-layer-grip:hover{color:var(--accent)}
 .ve-layer-pick{background:none;border:0;color:var(--ink);font:inherit;font-size:12px;text-align:left;cursor:pointer;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ve-layer-pick:hover{color:var(--accent)}
 .ve-layer-meta{display:block;font-size:10px;color:var(--muted)}
-.ve-layer-btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:11px;padding:4px 7px;border-radius:6px;cursor:pointer;line-height:1}
+.ve-layer-btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:11px;padding:4px 6px;border-radius:6px;cursor:pointer;line-height:1}
 .ve-layer-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .ve-layer-btn:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:640px){#ve-ins{top:auto;bottom:80px;left:8px;right:8px;width:auto;max-height:32dvh}#ve-layers{top:10px;left:8px;right:8px;width:auto;max-height:28dvh}}
@@ -2228,7 +2233,7 @@ if(!isConfigured){
 }
 </script>
 <script>
-/* Editor visuale: livello libero + video + opere/anteprime/facciata + sovrapposizione su/giù */
+/* Editor visuale: livello libero + video + opere/anteprime/facciata + livelli trascinabili in stile Procreate */
 (function(){
 const W=1200,GRID=8;
 const uid=()=>'c'+crypto.randomUUID().slice(0,8);
@@ -2420,6 +2425,47 @@ function getCombinedStack(){
   return [...cvItems,...domItems].sort((a,b)=>b.z-a.z);
 }
 
+function applyOrderedStack(orderedEntries){
+  const total=orderedEntries.length;
+  const domKeys=new Set();
+  const nextCanvas=[];
+  orderedEntries.forEach((entry,pos)=>{
+    const topDownRank=total-pos;
+    if(entry.kind==='dom'){
+      domKeys.add(entry.key);
+      const ov=overrides()[entry.key]||(overrides()[entry.key]={dx:0,dy:0,hidden:false});
+      ov.zIndex=topDownRank;
+      ov.order=pos;
+    }else if(entry.kind==='canvas'&&entry.obj){
+      nextCanvas.push(entry.obj);
+    }
+  });
+  if(nextCanvas.length){
+    nextCanvas.reverse();
+    siteSettings.canvas=nextCanvas;
+  }
+  getDomRegistry().forEach((d,i)=>{
+    if(!domKeys.has(d.key)){
+      const ov=overrides()[d.key]||(overrides()[d.key]={dx:0,dy:0,hidden:false});
+      if(typeof ov.zIndex!=='number')ov.zIndex=i;
+    }
+  });
+  render();
+  buildInsp();
+  markDirty();
+}
+
+function moveStackEntryToEdge(entry,toTop){
+  snap();
+  const stack=getCombinedStack();
+  const pos=stack.findIndex(x=>(x.kind==='canvas'&&x.id===entry.id)||(x.kind==='dom'&&x.key===entry.key));
+  if(pos<0)return;
+  const [picked]=stack.splice(pos,1);
+  if(toTop)stack.unshift(picked);
+  else stack.push(picked);
+  applyOrderedStack(stack);
+}
+
 function moveStackEntry(entry,dir){
   snap();
   if(entry.kind==='canvas'){
@@ -2453,33 +2499,117 @@ function moveStackEntry(entry,dir){
   markDirty();
 }
 
+let layerDrag=null;
+function attachProcreateLayerDrag(row,entry,listEl){
+  row.addEventListener('pointerdown',e=>{
+    if(e.button!==0&&e.pointerType==='mouse')return;
+    if(e.target.closest('button'))return;
+    const startX=e.clientX,startY=e.clientY;
+    const allRows=[...listEl.querySelectorAll('.ve-layer-item')];
+    const fromIndex=allRows.indexOf(row);
+    if(fromIndex<0)return;
+    let active=false;
+    let targetIndex=fromIndex;
+    let placeAfter=false;
+
+    const clearDropMarkers=()=>{
+      allRows.forEach(r=>r.classList.remove('drop-above','drop-below','is-dragging'));
+    };
+
+    const onMove=m=>{
+      const dy=m.clientY-startY,dx=m.clientX-startX;
+      if(!active&&Math.hypot(dx,dy)<5)return;
+      if(!active){
+        active=true;
+        snap();
+        layerDrag=entry;
+        row.classList.add('is-dragging');
+      }
+      allRows.forEach(r=>r.classList.remove('drop-above','drop-below'));
+      let chosenIdx=fromIndex;
+      let after=false;
+      for(let i=0;i<allRows.length;i++){
+        const rect=allRows[i].getBoundingClientRect();
+        const mid=rect.top+rect.height/2;
+        if(m.clientY>mid){
+          chosenIdx=i;
+          after=true;
+        }else if(i===0&&m.clientY<=mid){
+          chosenIdx=0;
+          after=false;
+          break;
+        }
+      }
+      targetIndex=chosenIdx;
+      placeAfter=after;
+      const indicatorRow=allRows[targetIndex];
+      if(indicatorRow&&indicatorRow!==row){
+        indicatorRow.classList.add(placeAfter?'drop-below':'drop-above');
+      }
+    };
+
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);
+      window.removeEventListener('pointerup',onUp);
+      window.removeEventListener('pointercancel',onUp);
+      clearDropMarkers();
+      if(active){
+        const stack=getCombinedStack();
+        const [moved]=stack.splice(fromIndex,1);
+        let insertAt=targetIndex+(placeAfter?1:0);
+        if(fromIndex<insertAt)insertAt-=1;
+        insertAt=Math.max(0,Math.min(stack.length,insertAt));
+        stack.splice(insertAt,0,moved);
+        layerDrag=null;
+        applyOrderedStack(stack);
+      }else{
+        if(entry.kind==='canvas')selectCanvas(entry.id);
+        else selectDom(entry.key);
+      }
+    };
+
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onUp);
+  });
+}
+
 function buildLayersPanel(){
   layersPanel.textContent='';
   if(!editing){layersPanel.hidden=true;return}
   layersPanel.hidden=false;
   const head=document.createElement('div');head.className='ve-layer-head';
-  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='Elementi & sovrapposizione';
-  const hint=document.createElement('span');hint.className='ve-layer-sub';hint.textContent='↑ sopra · ↓ sotto';
+  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='Livelli & sovrapposizione';
+  const hint=document.createElement('span');hint.className='ve-layer-sub';hint.textContent='Trascina ⠿ · ⤒/⤓';
   head.append(tag,hint);
   const sub=document.createElement('p');sub.className='ve-layer-sub';
-  sub.textContent='Libero, opere, anteprime e facciata. Sposta su/giù per mettere elementi sopra o dietro.';
+  sub.textContent='Trascina i livelli su/giù come in Procreate o usa ⤒/↑/↓/⤓ per cambiare l’ordine.';
   const list=document.createElement('div');list.className='ve-layer-list';
   const stack=getCombinedStack();
   stack.forEach((entry,i)=>{
     const row=document.createElement('div');
     const isSelected=(entry.kind==='canvas'&&sel===entry.id)||(entry.kind==='dom'&&domSel===entry.key);
     row.className='ve-layer-item'+(isSelected?' sel':'')+(entry.hidden?' hidden-el':'');
+    const grip=document.createElement('span');
+    grip.className='ve-layer-grip';
+    grip.textContent='⠿';
+    grip.title='Trascina per riordinare come i livelli di Procreate';
     const pick=document.createElement('button');
     pick.type='button';pick.className='ve-layer-pick';
     pick.innerHTML=`<span>${entry.label}</span><span class="ve-layer-meta">${entry.group} · z:${entry.z}</span>`;
-    pick.onclick=()=>{
+    pick.onclick=e=>{
+      e.stopPropagation();
       if(entry.kind==='canvas')selectCanvas(entry.id);
       else selectDom(entry.key);
     };
-    const up=document.createElement('button');up.type='button';up.className='ve-layer-btn';up.textContent='↑';up.title='Porta sopra (più in alto)';up.disabled=i===0;
+    const topBtn=document.createElement('button');topBtn.type='button';topBtn.className='ve-layer-btn';topBtn.textContent='⤒';topBtn.title='Porta subito in cima';topBtn.disabled=i===0;
+    topBtn.onclick=e=>{e.stopPropagation();moveStackEntryToEdge(entry,true)};
+    const up=document.createElement('button');up.type='button';up.className='ve-layer-btn';up.textContent='↑';up.title='Porta sopra di un livello';up.disabled=i===0;
     up.onclick=e=>{e.stopPropagation();moveStackEntry(entry,-1)};
-    const dn=document.createElement('button');dn.type='button';dn.className='ve-layer-btn';dn.textContent='↓';dn.title='Porta sotto (più in basso)';dn.disabled=i===stack.length-1;
+    const dn=document.createElement('button');dn.type='button';dn.className='ve-layer-btn';dn.textContent='↓';dn.title='Porta sotto di un livello';dn.disabled=i===stack.length-1;
     dn.onclick=e=>{e.stopPropagation();moveStackEntry(entry,1)};
+    const botBtn=document.createElement('button');botBtn.type='button';botBtn.className='ve-layer-btn';botBtn.textContent='⤓';botBtn.title='Manda subito in fondo';botBtn.disabled=i===stack.length-1;
+    botBtn.onclick=e=>{e.stopPropagation();moveStackEntryToEdge(entry,false)};
     const vis=document.createElement('button');vis.type='button';vis.className='ve-layer-btn';
     if(entry.kind==='dom'){
       vis.textContent=entry.hidden?'◉':'◎';vis.title=entry.hidden?'Mostra elemento':'Nascondi elemento';
@@ -2497,7 +2627,8 @@ function buildLayersPanel(){
         if(iCanvas>=0){items().splice(iCanvas,1);if(sel===entry.id)sel=null;render();buildInsp();buildLayersPanel();markDirty()}
       };
     }
-    row.append(pick,up,dn,vis);
+    row.append(grip,pick,topBtn,up,dn,botBtn,vis);
+    attachProcreateLayerDrag(row,entry,list);
     list.append(row);
   });
   layersPanel.append(head,sub,list);
@@ -2602,10 +2733,14 @@ function buildInsp(){
     const zInp=row('Priorità sovrapposizione (z-index)',inp('number',ov.zIndex??'',v=>{ov.zIndex=v===''?undefined:num(v,0,-50,200)},{min:-50,max:200}));
     zInp.placeholder='Auto';
     const a=document.createElement('div');a.className='acts';
+    const bTop=document.createElement('button');bTop.type='button';bTop.className='ve-b';bTop.textContent='⤒ In cima';
+    bTop.onclick=()=>moveStackEntryToEdge({kind:'dom',key:domSel},true);
     const bUp=document.createElement('button');bUp.type='button';bUp.className='ve-b';bUp.textContent='↑ Sopra';
     bUp.onclick=()=>moveStackEntry({kind:'dom',key:domSel},-1);
     const bDn=document.createElement('button');bDn.type='button';bDn.className='ve-b';bDn.textContent='↓ Sotto';
     bDn.onclick=()=>moveStackEntry({kind:'dom',key:domSel},1);
+    const bBot=document.createElement('button');bBot.type='button';bBot.className='ve-b';bBot.textContent='⤓ In fondo';
+    bBot.onclick=()=>moveStackEntryToEdge({kind:'dom',key:domSel},false);
     const bCenter=document.createElement('button');bCenter.type='button';bCenter.className='ve-b';
     bCenter.textContent='Centra X';
     bCenter.onclick=()=>{snap();ov.dx=0;tagExistingDomElements();buildInsp();markDirty()};
@@ -2615,7 +2750,7 @@ function buildInsp(){
     const bReset=document.createElement('button');bReset.type='button';bReset.className='ve-b';
     bReset.textContent='Ripristina';
     bReset.onclick=()=>{snap();delete overrides()[domSel];tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()};
-    a.append(bUp,bDn,bCenter,bVis,bReset);ins.append(a);
+    a.append(bTop,bUp,bDn,bBot,bCenter,bVis,bReset);ins.append(a);
     return;
   }
   const o=get(sel);ins.hidden=!o;if(!o)return;
@@ -2647,8 +2782,10 @@ function buildInsp(){
   const a=document.createElement('div');a.className='acts';
   [['Centra X',()=>{o.x=Math.round((W-o.w)/2);render();buildInsp()}],
    ['Duplica',()=>{const c={...o,id:uid(),x:o.x+24,y:o.y+24};items().push(c);sel=c.id;render();buildInsp()}],
+   ['⤒ In cima',()=>{moveStackEntryToEdge({kind:'canvas',id:o.id,obj:o},true)}],
    ['↑ Sopra',()=>{const l=items(),i=idx(o);if(i<l.length-1){[l[i],l[i+1]]=[l[i+1],l[i]];render()}}],
    ['↓ Sotto',()=>{const l=items(),i=idx(o);if(i>0){[l[i],l[i-1]]=[l[i-1],l[i]];render()}}],
+   ['⤓ In fondo',()=>{moveStackEntryToEdge({kind:'canvas',id:o.id,obj:o},false)}],
    ['Elimina',()=>{items().splice(idx(o),1);sel=null;render();buildInsp()}]
   ].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=()=>{snap();fn();markDirty()};a.append(b)});
   ins.append(a);
@@ -2809,7 +2946,7 @@ function enter(){
   const toggle=document.getElementById('manageToggle');
   if(toggle?.getAttribute('aria-expanded')==='true')toggle.click();
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
-  msg('Usa ↑/↓ per sovrapporre opere, anteprime e elementi · + Video per caricare video');
+  msg('Trascina i livelli come in Procreate · ⤒/⤓ cima/fondo · + Video');
 }
 async function exit(force){
   if(dirty&&!force&&!confirm('Uscire senza salvare le modifiche?'))return;
