@@ -29,18 +29,21 @@ nav button{background:none;border:1px solid var(--line);color:var(--muted);font:
 nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
-#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(560px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
+#manager{position:fixed;top:64px;right:20px;z-index:41;width:min(580px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 16px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
 .field-hint{font-size:11px;line-height:1.5;color:var(--muted)}
-.editor-field input,.editor-field select,.editor-field textarea,.work-row input,.work-row select,.work-row textarea{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
+.editor-field input,.editor-field select,.editor-field textarea,.work-row input,.work-row select,.work-row textarea{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
+.editor-field input:focus,.editor-field select:focus,.editor-field textarea:focus,.work-row input:focus,.work-row select:focus,.work-row textarea:focus{border-color:var(--accent);outline:none}
 .editor-field textarea,.work-row textarea{resize:vertical;min-height:64px}
 .editor-field input[type=file],.work-row input[type=file]{font-size:11px}
-.editor-button{background:none;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:12px;padding:9px 12px;cursor:pointer}
+.editor-button{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:12px;padding:9px 12px;cursor:pointer;transition:.18s}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
+.editor-button.primary{background:var(--accent);border-color:var(--accent);color:#121110;font-weight:600}
+.editor-button.primary:hover{filter:brightness(1.06);color:#121110}
 .editor-button:disabled{opacity:.55;cursor:wait}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
 #uploadStatus{grid-column:1/-1;margin:0}
@@ -50,31 +53,38 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .category-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .category-list{display:grid;gap:8px;margin-top:12px}
 .category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
-.category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:9px}
-.site-settings,.user-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
+.site-settings,.user-manager{margin-top:8px}
+.site-subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px;padding:4px;background:#121110;border:1px solid var(--line);border-radius:8px}
+.site-subtab{background:none;border:0;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:8px 6px;cursor:pointer}
+.site-subtab.active{background:var(--panel);color:var(--accent);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.site-subpane[hidden]{display:none}
+.settings-group{padding:14px;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.42)}
+.settings-group-title{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-bottom:12px}
 .site-settings h3,.user-manager h3{font-size:16px;margin-bottom:10px}
-.site-settings-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
-.site-settings-form [name=subtitle],.site-settings-form [name=aboutText],.site-settings-form button{grid-column:1/-1}
-.site-settings-form input[type=color]{height:38px;padding:3px}
+.site-settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.site-settings-form .span-2{grid-column:1/-1}
+.site-settings-form input[type=color]{height:40px;padding:3px;width:100%}
+.settings-save-bar{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .user-list{display:grid;gap:8px;margin-top:12px}
 .user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
 .user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
-.user-row select{background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:8px}
+.user-row select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px}
 .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-.admin-tab{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
-.admin-tab.active{border-color:var(--accent);color:var(--accent)}
+.admin-tab{background:#121110;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:inherit;font-size:12px;padding:10px 6px;cursor:pointer}
+.admin-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.08)}
 .admin-pane[hidden]{display:none}
 .work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,180px) auto;gap:8px;margin-top:16px}
-.work-filter-bar input,.work-filter-bar select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;padding:8px 10px;font-size:12px}
-.block-manager{margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:8px}
+.work-filter-bar input,.work-filter-bar select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px 10px;font-size:12px}
+.block-manager{padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.35)}
 .block-manager h3{font-size:16px;margin-bottom:10px}
-.block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.block-list{display:grid;gap:10px}
-.block-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid var(--line);border-radius:7px;background:rgba(18,17,16,.45)}
+.block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.block-list{display:grid;gap:12px}
+.block-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.55)}
 .block-card.is-hidden{opacity:.65;border-style:dashed}
 .block-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .block-fields .block-wide{grid-column:1/-1}
-.block-actions{display:flex;flex-direction:column;gap:7px}
+.block-actions{display:flex;flex-direction:column;gap:6px}
 .block-preview-list{display:grid;gap:18px;margin:24px 0}
 .custom-block{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:center;padding:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .custom-block.text-only{grid-template-columns:1fr}
@@ -86,7 +96,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .custom-block iframe{aspect-ratio:16/9}
 .block-button{display:inline-block;margin-top:16px;background:none;border:1px solid var(--accent);border-radius:999px;color:var(--accent)!important;padding:9px 16px;text-decoration:none!important}
 .block-button:hover{background:var(--accent);color:var(--bg)!important}
-@media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}.work-filter-bar{grid-template-columns:1fr}}
+@media(max-width:700px){.block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}.block-fields,.site-settings-form,.site-subnav{grid-template-columns:1fr}.custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}.work-filter-bar{grid-template-columns:1fr}}
 #workList{display:grid;gap:10px;margin-top:12px}
 .work-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:6px}
 .work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -346,40 +356,75 @@ Sketch Works</h1>
       </section>
       </section>
       <section class="admin-pane" id="sitePane" data-admin-pane="site" hidden>
-      <section class="site-settings" id="siteSettings" aria-labelledby="siteSettingsTitle" hidden>
-        <h3 id="siteSettingsTitle">Testi, impaginazione e aspetto</h3>
+      <div class="site-settings" id="siteSettings" hidden>
+        <nav class="site-subnav" aria-label="Sezioni modifica sito">
+          <button class="site-subtab active" type="button" data-site-subtab="content">Testi &amp; Contatti</button>
+          <button class="site-subtab" type="button" data-site-subtab="appearance">Layout &amp; Colori</button>
+          <button class="site-subtab" type="button" data-site-subtab="blocks">Finestre &amp; Contenuti</button>
+        </nav>
         <form class="site-settings-form" id="siteSettingsForm">
-          <label class="editor-field">Sovratitolo<input name="kicker" type="text" maxlength="100"></label>
-          <label class="editor-field">Titolo (puoi andare a capo)<textarea name="title" maxlength="160" rows="2" required></textarea></label>
-          <label class="editor-field">Sottotitolo<textarea name="subtitle" maxlength="1000" rows="3"></textarea></label>
-          <label class="editor-field">Testo anteprima immagini<input name="showcaseHint" type="text" maxlength="200"></label>
-          <label class="editor-field">Titolo sezione informazioni<input name="aboutTitle" type="text" maxlength="80"></label>
-          <label class="editor-field">Testo informazioni<textarea name="aboutText" maxlength="1000" rows="3"></textarea></label>
-          <label class="editor-field">Email di contatto<input name="contactEmail" type="email" maxlength="200"></label>
-          <label class="editor-field">Link Instagram<input name="instagramUrl" type="url" maxlength="500" placeholder="https://instagram.com/..."></label>
-          <label class="editor-field">Testo copyright<input name="copyright" type="text" maxlength="300"></label>
-          <label class="editor-field">Colonne galleria<select name="columns"><option value="2">2 colonne</option><option value="3">3 colonne</option><option value="4">4 colonne</option></select></label>
-          <label class="editor-field">Larghezza contenuto<select name="maxWidth"><option value="960">Stretta</option><option value="1120">Standard</option><option value="1320">Ampia</option></select></label>
-          <label class="editor-field">Sfondo<input name="bg" type="color"></label>
-          <label class="editor-field">Pannelli<input name="panel" type="color"></label>
-          <label class="editor-field">Testo<input name="ink" type="color"></label>
-          <label class="editor-field">Testo secondario<input name="muted" type="color"></label>
-          <label class="editor-field">Colore evidenza<input name="accent" type="color"></label>
-          <button class="editor-button" type="submit">Salva testi e aspetto</button>
+          <div class="site-subpane span-2" data-site-subpane="content">
+            <div class="settings-group">
+              <div class="settings-group-title">Intestazione principale</div>
+              <div class="site-settings-form">
+                <label class="editor-field">Sovratitolo<input name="kicker" type="text" maxlength="100"></label>
+                <label class="editor-field">Testo anteprima immagini<input name="showcaseHint" type="text" maxlength="200"></label>
+                <label class="editor-field span-2">Titolo (puoi andare a capo)<textarea name="title" maxlength="160" rows="2" required></textarea></label>
+                <label class="editor-field span-2">Sottotitolo<textarea name="subtitle" maxlength="1000" rows="3"></textarea></label>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-group-title">Biografia &amp; Contatti</div>
+              <div class="site-settings-form">
+                <label class="editor-field span-2">Titolo sezione informazioni<input name="aboutTitle" type="text" maxlength="80"></label>
+                <label class="editor-field span-2">Testo informazioni<textarea name="aboutText" maxlength="1000" rows="3"></textarea></label>
+                <label class="editor-field">Email di contatto<input name="contactEmail" type="email" maxlength="200"></label>
+                <label class="editor-field">Link Instagram<input name="instagramUrl" type="url" maxlength="500" placeholder="https://instagram.com/..."></label>
+                <label class="editor-field span-2">Testo copyright<input name="copyright" type="text" maxlength="300"></label>
+              </div>
+            </div>
+            <div class="settings-save-bar">
+              <button class="editor-button primary" type="submit">Salva tutto il sito</button>
+            </div>
+          </div>
+          <div class="site-subpane span-2" data-site-subpane="appearance" hidden>
+            <div class="settings-group">
+              <div class="settings-group-title">Griglia e larghezza</div>
+              <div class="site-settings-form">
+                <label class="editor-field">Colonne galleria<select name="columns"><option value="2">2 colonne</option><option value="3">3 colonne</option><option value="4">4 colonne</option></select></label>
+                <label class="editor-field">Larghezza contenuto<select name="maxWidth"><option value="960">Stretta</option><option value="1120">Standard</option><option value="1320">Ampia</option></select></label>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-group-title">Palette colori</div>
+              <div class="site-settings-form">
+                <label class="editor-field">Sfondo<input name="bg" type="color"></label>
+                <label class="editor-field">Pannelli<input name="panel" type="color"></label>
+                <label class="editor-field">Testo<input name="ink" type="color"></label>
+                <label class="editor-field">Testo secondario<input name="muted" type="color"></label>
+                <label class="editor-field span-2">Colore evidenza<input name="accent" type="color"></label>
+              </div>
+            </div>
+            <div class="settings-save-bar">
+              <button class="editor-button primary" type="submit">Salva tutto il sito</button>
+            </div>
+          </div>
         </form>
-      </section>
-      <section class="block-manager" aria-labelledby="blockManagerTitle">
-        <h3 id="blockManagerTitle">Finestre e contenuti</h3>
-        <div class="block-toolbar">
-          <button class="editor-button" type="button" data-add-block="text">+ Testo</button>
-          <button class="editor-button" type="button" data-add-block="image">+ Immagine</button>
-          <button class="editor-button" type="button" data-add-block="video">+ Video</button>
-          <button class="editor-button" type="button" data-add-block="button">+ Pulsante</button>
-          <button class="editor-button" type="button" data-add-block="link">+ Link / Embed</button>
-          <button class="editor-button" type="button" id="saveBlocksNow">Salva finestre</button>
+        <div class="site-subpane" data-site-subpane="blocks" hidden>
+          <section class="block-manager" aria-labelledby="blockManagerTitle">
+            <h3 id="blockManagerTitle">Finestre e contenuti</h3>
+            <div class="block-toolbar">
+              <button class="editor-button" type="button" data-add-block="text">+ Testo</button>
+              <button class="editor-button" type="button" data-add-block="image">+ Immagine</button>
+              <button class="editor-button" type="button" data-add-block="video">+ Video</button>
+              <button class="editor-button" type="button" data-add-block="button">+ Pulsante</button>
+              <button class="editor-button" type="button" data-add-block="link">+ Link / Embed</button>
+              <button class="editor-button primary" type="button" id="saveBlocksNow">Salva finestre</button>
+            </div>
+            <div class="block-list" id="blockList"></div>
+          </section>
         </div>
-        <div class="block-list" id="blockList"></div>
-      </section>
+      </div>
       </section>
     </div>
   </section>
@@ -644,6 +689,14 @@ document.querySelectorAll('[data-admin-tab]').forEach(button=>{
     document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.classList.toggle('active',tab===button));
     document.querySelectorAll('[data-admin-pane]').forEach(pane=>{
       pane.hidden=pane.dataset.adminPane!==button.dataset.adminTab;
+    });
+  };
+});
+document.querySelectorAll('[data-site-subtab]').forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll('[data-site-subtab]').forEach(tab=>tab.classList.toggle('active',tab===button));
+    document.querySelectorAll('[data-site-subpane]').forEach(pane=>{
+      pane.hidden=pane.dataset.siteSubpane!==button.dataset.siteSubtab;
     });
   };
 });
@@ -956,10 +1009,10 @@ document.getElementById('siteSettingsForm').onsubmit=async event=>{
     setEditorStatus('Scegli un valore valido per colonne e larghezza.');
     return;
   }
-  const button=form.querySelector('button[type="submit"]');
-  button.disabled=true;
+  const buttons=Array.from(form.querySelectorAll('button[type="submit"]'));
+  buttons.forEach(b=>b.disabled=true);
   const {error}=await supabaseClient.from('site_settings').upsert({id:'site',settings:updated}).select().single();
-  button.disabled=false;
+  buttons.forEach(b=>b.disabled=false);
   if(error){setEditorStatus(`Salvataggio delle impostazioni non riuscito: ${error.message}`);return}
   siteSettings=updated;
   applySiteSettings();
