@@ -81,6 +81,7 @@ nav button.on,nav button:hover{border-color:var(--accent);color:var(--accent)}
 .custom-block.reverse>.block-media{order:-1}
 .custom-block h2{font-size:clamp(24px,4vw,38px);line-height:1.2;margin-bottom:10px}
 .custom-block p{line-height:1.75;color:var(--muted)}
+.custom-block .block-embed-note{margin-top:10px;font-size:12px;color:var(--accent)}
 .custom-block img,.custom-block iframe,.custom-block video{display:block;width:100%;max-height:520px;border:0;border-radius:8px;object-fit:cover;background:#000}
 .custom-block iframe{aspect-ratio:16/9}
 .block-button{display:inline-block;margin-top:16px;background:none;border:1px solid var(--accent);border-radius:999px;color:var(--accent)!important;padding:9px 16px;text-decoration:none!important}
@@ -313,6 +314,7 @@ Sketch Works</h1>
         <label class="editor-field">Titolo (vuoto = nome file; in gruppo usa i nomi file)<input id="newTitle" type="text" maxlength="120"></label>
         <label class="editor-field">Categoria<select id="newCategory"></select></label>
         <label class="editor-field">Numero (vuoto = automatico)<input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
+        <label class="editor-field">Note / Tag personalizzati<input id="newNoteTag" type="text" maxlength="80" placeholder="es. Procreate, Figura, Bozza"></label>
         <label class="editor-field">Descrizione (facoltativa, applicata a tutte)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
         <button class="editor-button" type="submit">Aggiungi immagini</button>
         <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
@@ -326,7 +328,7 @@ Sketch Works</h1>
         <div class="category-list" id="categoryList"></div>
       </section>
       <div class="work-filter-bar" aria-label="Filtra elenco opere">
-        <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag o descrizione…">
+        <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, note o descrizione…">
         <select id="workFilterCategory"><option value="all">Tutte le categorie</option></select>
         <button class="editor-button" id="workFilterReset" type="button">Reset</button>
       </div>
@@ -369,6 +371,7 @@ Sketch Works</h1>
           <button class="editor-button" type="button" data-add-block="image">+ Immagine</button>
           <button class="editor-button" type="button" data-add-block="video">+ Video</button>
           <button class="editor-button" type="button" data-add-block="button">+ Pulsante</button>
+          <button class="editor-button" type="button" data-add-block="link">+ Link / Embed</button>
           <button class="editor-button" type="button" id="saveBlocksNow">Salva finestre</button>
         </div>
         <div class="block-list" id="blockList"></div>
@@ -427,7 +430,7 @@ const defaultSiteSettings={
 };
 let siteSettings={...defaultSiteSettings};
 let categories=defaultCategories.map(category=>({...category}));
-let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:'',category:work.tag==='Study'?'study':'num'}));
+let works = defaultWorks.map((work,position)=>({...work,id:work.src,position,description:'',note_tag:'',category:work.tag==='Study'?'study':'num'}));
 const grid = document.getElementById('grid');
 const floatStage = document.getElementById('floatStage');
 const floatCards = [];
@@ -523,10 +526,11 @@ function renderGallery(){
       const title=document.createElement('b');
       title.textContent=w.title;
       captionText.appendChild(title);
-      if(w.description){
+      if(w.description||w.note_tag){
         const description=document.createElement('p');
         description.className='description';
-        description.textContent=w.description;
+        const parts=[w.note_tag?`[${w.note_tag}]`:'',w.description||''].filter(Boolean);
+        description.textContent=parts.join(' · ');
         captionText.appendChild(description);
       }
       const tag=document.createElement('span');
@@ -683,25 +687,29 @@ function renderBlockPreview(){
   list.replaceChildren();
   const blocks=Array.isArray(siteSettings.blocks)?siteSettings.blocks:[];
   blocks.filter(block=>block.visible!==false).forEach(block=>{
-    if(!block.title&&!block.body&&!block.imageUrl&&!block.videoUrl&&!block.buttonLabel)return;
+    const embedUrl=safeVideoUrl(block.videoUrl||block.embedUrl||'');
+    const externalUrl=safeExternalUrl(block.buttonUrl||block.embedUrl||'');
+    if(!block.title&&!block.body&&!block.imageUrl&&!block.videoUrl&&!block.embedUrl&&!block.buttonLabel)return;
     const section=document.createElement('section');
-    section.className=`custom-block ${block.type==='text'||(!block.imageUrl&&!block.videoUrl)?'text-only':''} ${block.layout==='left'||block.layout==='reverse'?'reverse':''}`;
+    section.className=`custom-block ${block.type==='text'||(!block.imageUrl&&!block.videoUrl&&!embedUrl)?'text-only':''} ${block.layout==='left'||block.layout==='reverse'?'reverse':''}`;
     const copy=document.createElement('div');
     copy.className='block-copy';
     if(block.title){const title=document.createElement('h2');title.textContent=block.title;copy.appendChild(title)}
     if(block.body){const body=document.createElement('p');body.textContent=block.body;copy.appendChild(body)}
-    if(block.buttonLabel&&block.buttonUrl){
-      const url=safeExternalUrl(block.buttonUrl);
-      if(url){const button=document.createElement('a');button.className='block-button';button.textContent=block.buttonLabel;button.href=url;button.rel='noopener noreferrer';copy.appendChild(button)}
+    const ctaLabel=block.buttonLabel||(block.type==='link'&&externalUrl?'Apri link esterno':'');
+    if(ctaLabel&&externalUrl){
+      const button=document.createElement('a');button.className='block-button';button.textContent=ctaLabel;button.href=externalUrl;button.target='_blank';button.rel='noopener noreferrer';copy.appendChild(button);
+    }
+    if(block.type==='link'&&block.embedUrl&&!embedUrl&&externalUrl){
+      const note=document.createElement('p');note.className='block-embed-note';note.textContent=block.embedUrl;copy.appendChild(note);
     }
     section.appendChild(copy);
     if(block.imageUrl){
       const url=safeExternalUrl(block.imageUrl);
       if(url){const media=document.createElement('div');media.className='block-media';const image=document.createElement('img');image.src=url;image.alt=block.title||'';media.appendChild(image);section.appendChild(media)}
-    }else if(block.videoUrl){
+    }else if(block.videoUrl||embedUrl){
       const direct=safeExternalUrl(block.videoUrl);
-      const embed=safeVideoUrl(block.videoUrl);
-      if(embed){const media=document.createElement('div');media.className='block-media';const frame=document.createElement('iframe');frame.src=embed;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;media.appendChild(frame);section.appendChild(media)}
+      if(embedUrl){const media=document.createElement('div');media.className='block-media';const frame=document.createElement('iframe');frame.src=embedUrl;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;media.appendChild(frame);section.appendChild(media)}
       else if(direct&&/\.(mp4|webm|ogg)(\?|$)/i.test(direct)){const media=document.createElement('div');media.className='block-media';const video=document.createElement('video');video.src=direct;video.controls=true;media.appendChild(video);section.appendChild(media)}
     }
     list.appendChild(section);
@@ -750,10 +758,10 @@ function renderBlockEditor(){
     typeLabel.textContent='Tipo finestra';
     const typeSelect=document.createElement('select');
     typeSelect.dataset.blockField='type';
-    [['text','Testo'],['image','Immagine'],['video','Video'],['button','Pulsante']].forEach(([val,txt])=>{
+    [['text','Testo'],['image','Immagine'],['video','Video'],['button','Pulsante'],['link','Link / Embed']].forEach(([val,txt])=>{
       const opt=document.createElement('option');opt.value=val;opt.textContent=txt;typeSelect.appendChild(opt);
     });
-    typeSelect.value=['text','image','video','button'].includes(block.type)?block.type:'text';
+    typeSelect.value=['text','image','video','button','link'].includes(block.type)?block.type:'text';
     typeLabel.appendChild(typeSelect);
 
     fields.append(
@@ -762,6 +770,7 @@ function renderBlockEditor(){
       makeField('Testo','textarea','body',block.body||'',true),
       makeField('URL immagine','url','imageUrl',block.imageUrl||'',true),
       makeField('URL video YouTube, Vimeo o MP4','url','videoUrl',block.videoUrl||'',true),
+      makeField('URL esterno o Embed (YouTube, Vimeo, link)','url','embedUrl',block.embedUrl||'',true),
       makeField('Etichetta pulsante','text','buttonLabel',block.buttonLabel||''),
       makeField('Link pulsante','url','buttonUrl',block.buttonUrl||'')
     );
@@ -855,6 +864,7 @@ document.querySelectorAll('[data-add-block]').forEach(button=>{
       body:'',
       imageUrl:'',
       videoUrl:'',
+      embedUrl:'',
       buttonLabel:'',
       buttonUrl:'',
       layout:'right',
@@ -876,11 +886,12 @@ async function loadSiteSettings(){
   if(Array.isArray(stored.blocks)){
     siteSettings.blocks=stored.blocks.filter(block=>block&&typeof block==='object').map(block=>({
       id:typeof block.id==='string'?block.id:blockId(),
-      type:['text','image','video','button'].includes(block.type)?block.type:'text',
+      type:['text','image','video','button','link'].includes(block.type)?block.type:'text',
       title:typeof block.title==='string'?block.title:'',
       body:typeof block.body==='string'?block.body:'',
       imageUrl:typeof block.imageUrl==='string'?block.imageUrl:'',
       videoUrl:typeof block.videoUrl==='string'?block.videoUrl:'',
+      embedUrl:typeof block.embedUrl==='string'?block.embedUrl:'',
       buttonLabel:typeof block.buttonLabel==='string'?block.buttonLabel:'',
       buttonUrl:typeof block.buttonUrl==='string'?block.buttonUrl:'',
       layout:['right','left','reverse'].includes(block.layout)?block.layout:'right',
@@ -1140,7 +1151,7 @@ function renderEditor(){
     const wCat=workCategoryId(work);
     if(catFilter!=='all'&&wCat!==catFilter)return;
     if(q){
-      const hay=`${work.title||''} ${work.tag||''} ${work.description||''}`.toLocaleLowerCase();
+      const hay=`${work.title||''} ${work.tag||''} ${work.note_tag||''} ${work.description||''}`.toLocaleLowerCase();
       if(!hay.includes(q))return;
     }
     const row=document.createElement('div');
@@ -1174,6 +1185,13 @@ function renderEditor(){
     saveNumberButton.className='editor-button';
     saveNumberButton.textContent='Salva numero';
     numberLabel.append(numberInput,saveNumberButton);
+    const noteLabel=document.createElement('label');
+    noteLabel.textContent='Note / Tag personalizzati';
+    const noteInput=document.createElement('input');
+    noteInput.type='text';
+    noteInput.maxLength=80;
+    noteInput.value=work.note_tag||'';
+    noteLabel.appendChild(noteInput);
     const descriptionLabel=document.createElement('label');
     descriptionLabel.className='description-field';
     descriptionLabel.textContent='Descrizione';
@@ -1191,7 +1209,7 @@ function renderEditor(){
     replaceLabel.appendChild(fileInput);
     const fields=document.createElement('div');
     fields.className='work-fields';
-    fields.append(titleLabel,categoryLabel,numberLabel,descriptionLabel,replaceLabel);
+    fields.append(titleLabel,categoryLabel,numberLabel,noteLabel,descriptionLabel,replaceLabel);
     const actions=document.createElement('div');
     actions.className='work-actions';
     const saveButton=document.createElement('button');
@@ -1211,7 +1229,7 @@ function renderEditor(){
         const {data,error}=await supabaseClient.from('works').update({tag,category:categoryInput.value}).eq('id',previous.id).select('*').single();
         if(error)throw error;
         if(data.tag!==tag)throw new Error('Il database non ha confermato il numero richiesto.');
-        works[index]=data;
+        works[index]={...previous,...data};
         renderGallery();
         numberInput.value=numberFromTag(data.tag)||'';
         rowStatus.textContent=data.tag==='Study'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
@@ -1236,6 +1254,7 @@ function renderEditor(){
           src=uploaded.src;
           replacementPath=uploaded.path;
         }
+        const noteTag=noteInput.value.trim();
         const updated={
           src,
           title:newTitle,
@@ -1243,12 +1262,15 @@ function renderEditor(){
           category:categoryInput.value,
           description:descriptionInput.value.trim()
         };
-        const {data,error}=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
-        if(error)throw error;
-        works[index]=data;
+        let res=await supabaseClient.from('works').update({...updated,note_tag:noteTag}).eq('id',previous.id).select().single();
+        if(res.error&&/note_tag/i.test(res.error.message||'')){
+          res=await supabaseClient.from('works').update(updated).eq('id',previous.id).select().single();
+        }
+        if(res.error)throw res.error;
+        works[index]={...previous,...res.data,note_tag:res.data.note_tag??noteTag};
         renderGallery();
         renderEditor();
-        const savedNumber=numberFromTag(data.tag);
+        const savedNumber=numberFromTag(works[index].tag);
         const confirmation=savedNumber?`Salvato · Numero #${String(savedNumber).padStart(2,'0')}`:'Salvato · Senza numero';
         workList.querySelector(`[data-work-id="${CSS.escape(previous.id)}"] .row-status`)?.append(confirmation);
         setEditorStatus('Modifiche salvate.');
@@ -1377,7 +1399,7 @@ async function loadWorks(seedIfEmpty=false){
     return;
   }
   if(data.length){
-    works=data;
+    works=data.map(w=>({...w,note_tag:w.note_tag||''}));
     renderGallery();
     renderEditor();
     return;
@@ -1410,11 +1432,11 @@ async function loadWorks(seedIfEmpty=false){
           src=uploaded.src;
           uploadedPaths.push(uploaded.path);
         }
-        seed.push({...work,id:crypto.randomUUID(),position,src,description:work.description||'',category:work.tag==='Study'?'study':'num'});
+        seed.push({...work,id:crypto.randomUUID(),position,src,description:work.description||'',note_tag:work.note_tag||'',category:work.tag==='Study'?'study':'num'});
       }
       const {data:created,error:insertError}=await supabaseClient.from('works').insert(seed).select();
       if(insertError)throw insertError;
-      works=created.sort((a,b)=>a.position-b.position);
+      works=created.sort((a,b)=>a.position-b.position).map(w=>({...w,note_tag:w.note_tag||''}));
       setEditorStatus(initialWorks===defaultWorks?'Galleria condivisa inizializzata.':'Modifiche locali importate nella galleria condivisa.');
     }catch(error){
       if(uploadedPaths.length)await supabaseClient.storage.from('gallery').remove(uploadedPaths);
@@ -1480,11 +1502,13 @@ document.getElementById('uploadForm').onsubmit=async event=>{
   const imageInput=document.getElementById('newImage');
   const titleInput=document.getElementById('newTitle');
   const numberInput=document.getElementById('newNumber');
+  const noteInput=document.getElementById('newNoteTag');
   const descriptionInput=document.getElementById('newDescription');
   const uploadStatus=document.getElementById('uploadStatus');
   const submitButton=form.querySelector('button[type="submit"]');
   const files=Array.from(imageInput.files);
   const title=titleInput.value.trim();
+  const noteTag=noteInput.value.trim();
   if(!files.length){uploadStatus.textContent='Scegli almeno un’immagine da caricare.';imageInput.focus();return}
   if(!supabaseClient){uploadStatus.textContent='Connessione alla galleria non disponibile. Ricarica la pagina e riprova.';return}
   for(const file of files){
@@ -1527,7 +1551,7 @@ document.getElementById('uploadForm').onsubmit=async event=>{
         uploaded=await uploadImage(file);
         const tag=category==='study'&&!numberInput.value?'Study':numberedTag(category,String(firstNumber+index));
         const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
-        const work={
+        const baseWork={
           id:crypto.randomUUID(),
           position:Math.max(-1,...works.map(item=>item.position))+1,
           src:uploaded.src,
@@ -1536,9 +1560,12 @@ document.getElementById('uploadForm').onsubmit=async event=>{
           category,
           description:descriptionInput.value.trim()
         };
-        const {data,error}=await supabaseClient.from('works').insert(work).select().single();
-        if(error)throw error;
-        works.push(data);
+        let res=await supabaseClient.from('works').insert({...baseWork,note_tag:noteTag}).select().single();
+        if(res.error&&/note_tag/i.test(res.error.message||'')){
+          res=await supabaseClient.from('works').insert(baseWork).select().single();
+        }
+        if(res.error)throw res.error;
+        works.push({...res.data,note_tag:res.data.note_tag??noteTag});
         succeeded++;
       }catch(error){
         let message=error.message;
@@ -1580,7 +1607,8 @@ function show(){
   lbImg.alt=w.title||'';
   lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
   count.textContent=(cur+1)+' / '+works.length;
-  lbDescription.textContent=w.description||'';
+  const descParts=[w.note_tag?`Note/Tag: ${w.note_tag}`:'',w.description||''].filter(Boolean);
+  lbDescription.textContent=descParts.join(' · ');
   editOpenedWork.hidden=!['admin','editor'].includes(currentRole);
   editOpenedWork.dataset.workId=w.id;
 }
