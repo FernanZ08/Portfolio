@@ -80,25 +80,61 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
 
-/* Schermata dedicata all'aggiunta e gestione opere */
-#manager.fab-mode{width:min(960px,calc(100vw - 32px));height:min(84vh,840px);background:linear-gradient(180deg,rgba(200,162,74,.06),transparent 210px),var(--panel);border-color:rgba(200,162,74,.45)}
+/* Nuova schermata dedicata all'aggiunta e gestione opere */
+#manager.fab-mode{width:min(1020px,calc(100vw - 28px));height:min(86vh,880px);background:#171513;border-color:rgba(200,162,74,.45);padding:18px 20px}
 #manager.fab-mode #roleNote,#manager.fab-mode .admin-tabs{display:none}
-.studio-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.55)}
-.studio-kpis{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.studio-pill{font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(200,162,74,.12);border:1px solid rgba(200,162,74,.35);color:var(--accent)}
-.studio-sub{font-size:12px;color:var(--muted)}
-#manager.fab-mode #imagesPane{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
-#manager.fab-mode .studio-header{grid-column:1/-1;margin-bottom:0}
-#manager.fab-mode #uploadForm{padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(18,17,16,.48);border-bottom:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr))}
-#manager.fab-mode .upload-form-title{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--accent);letter-spacing:.03em;text-transform:uppercase}
-#manager.fab-mode .category-manager{margin-top:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(18,17,16,.48)}
-#manager.fab-mode .work-filter-bar,#manager.fab-mode .bulk-work-bar,#manager.fab-mode #workList{grid-column:1/-1;margin-top:0}
-@media(min-width:740px){
-  #manager.fab-mode #workList .work-cat-items{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:780px){
-  #manager.fab-mode #imagesPane{grid-template-columns:1fr}
-}
+
+.nw-shell{display:flex;flex-direction:column;gap:14px}
+.nw-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(200,162,74,.14),rgba(200,162,74,.03));border:1px solid rgba(200,162,74,.32)}
+.nw-banner-title{font-size:15px;font-weight:600;color:var(--ink)}
+.nw-banner-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.nw-metrics{display:flex;gap:8px;flex-wrap:wrap}
+.nw-chip{font-size:11px;font-weight:600;padding:5px 11px;border-radius:999px;background:#121110;border:1px solid var(--line);color:var(--accent)}
+
+.nw-top-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:start}
+@media(max-width:820px){.nw-top-grid{grid-template-columns:1fr}}
+
+.nw-card{background:#121110;border:1px solid var(--line);border-radius:12px;padding:16px}
+.nw-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.nw-card-title{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+
+.nw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nw-form-grid .nw-full{grid-column:1/-1}
+@media(max-width:560px){.nw-form-grid{grid-template-columns:1fr}}
+
+.nw-dropzone{border:1.5px dashed rgba(200,162,74,.45);border-radius:10px;padding:12px;background:rgba(28,26,24,.55);transition:border-color .18s,background .18s}
+.nw-dropzone:hover,.nw-dropzone.is-over{border-color:var(--accent);background:rgba(200,162,74,.08)}
+.nw-dropzone-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.nw-dropzone-label{font-size:12px;font-weight:600;color:var(--ink)}
+
+.nw-cat-stack{display:flex;flex-direction:column;gap:12px}
+.nw-cat-add{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+
+.nw-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,195px) auto auto;gap:8px;align-items:center}
+@media(max-width:720px){.nw-toolbar{grid-template-columns:1fr}}
+
+.nw-bulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#121110;border:1px solid var(--line);font-size:12px}
+.nw-bulk-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+.nw-catalog{display:flex;flex-direction:column;gap:12px}
+.nw-group{border:1px solid var(--line);border-radius:12px;background:#121110;overflow:hidden}
+.nw-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:rgba(28,26,24,.85);border-bottom:1px solid var(--line)}
+.nw-group.is-collapsed .nw-group-head{border-bottom:0}
+.nw-group.is-collapsed .nw-group-body{display:none}
+.nw-group-body{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:780px){.nw-group-body{grid-template-columns:1fr}}
+
+.nw-item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#181614;align-items:start}
+.nw-item.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.nw-item-aside{display:flex;flex-direction:column;align-items:center;gap:6px}
+.nw-item-aside img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#121110}
+.nw-item-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nw-item-toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.nw-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.nw-item-btns{display:flex;flex-wrap:wrap;gap:6px}
+.nw-item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nw-item-grid .nw-span2{grid-column:1/-1}
+@media(max-width:520px){.nw-item-grid{grid-template-columns:1fr}}
 
 .fz-resize-grip{position:sticky;bottom:-14px;left:100%;margin-left:auto;margin-top:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(200,162,74,.18);border:1px solid rgba(200,162,74,.5);color:var(--accent);font-size:12px;line-height:1;cursor:nwse-resize;touch-action:none;user-select:none;-webkit-user-select:none;z-index:8;flex-shrink:0}
 .fz-resize-grip:hover{background:var(--accent);color:#121110}
@@ -116,37 +152,34 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 14px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .upload-form .span-2{grid-column:1/-1}
-.editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
-.field-hint{font-size:11px;line-height:1.5;color:var(--muted)}
-.editor-field input,.editor-field select,.editor-field textarea,.work-row input,.work-row select,.work-row textarea{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
-.editor-field input:focus,.editor-field select:focus,.editor-field textarea:focus,.work-row input:focus,.work-row select:focus,.work-row textarea:focus{border-color:var(--accent);outline:none}
-.editor-field textarea,.work-row textarea{resize:vertical;min-height:64px}
-.editor-field input[type=file],.work-row input[type=file]{font-size:11px}
+.editor-field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+.field-hint{font-size:11px;line-height:1.45;color:var(--muted)}
+.editor-field input,.editor-field select,.editor-field textarea,.nw-item input,.nw-item select,.nw-item textarea,.nw-toolbar input,.nw-toolbar select,.nw-bulk select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-size:12px;padding:8px 10px}
+.editor-field input:focus,.editor-field select:focus,.editor-field textarea:focus,.nw-item input:focus,.nw-item select:focus,.nw-item textarea:focus,.nw-toolbar input:focus,.nw-toolbar select:focus,.nw-bulk select:focus{border-color:var(--accent);outline:none}
+.editor-field textarea,.nw-item textarea{resize:vertical;min-height:58px}
+.editor-field input[type=file],.nw-item input[type=file]{font-size:11px}
 .inline-input-btn{display:flex;gap:6px;align-items:center}
 .inline-input-btn input{flex:1;min-width:0}
-.upload-preview{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.upload-preview img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#121110}
-.editor-button{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:12px;padding:9px 12px;cursor:pointer;transition:.18s}
+.upload-preview{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.upload-preview img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#121110}
+.editor-button{background:#121110;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-size:12px;padding:7px 11px;cursor:pointer;transition:.18s}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button.primary{background:var(--accent);border-color:var(--accent);color:#121110;font-weight:600}
 .editor-button.primary:hover{filter:brightness(1.06);color:#121110}
 .editor-button:disabled{opacity:.45;cursor:not-allowed}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
-#uploadStatus{grid-column:1/-1;margin:0}
+#uploadStatus{margin:6px 0 0}
 #editorTools[hidden],#loginForm[hidden],#logoutButton[hidden],.admin-pane[hidden],.site-subpane[hidden],.category-gallery[hidden],.category-preview[hidden],.fan[hidden],.feat[hidden]{display:none}
 
-.category-manager{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
-.category-manager h3,.site-settings h3,.user-manager h3,.block-manager h3{font-size:16px;margin-bottom:10px}
-.category-presets,.preset-bar,.symbol-picker-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;align-items:center}
-.symbol-chip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#121110;border:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer;transition:.15s}
+.category-presets,.preset-bar,.symbol-picker-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
+.symbol-chip{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:#181614;border:1px solid var(--line);color:var(--ink);font-size:13px;cursor:pointer;transition:.15s}
 .symbol-chip:hover,.symbol-chip.selected{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.14)}
 .cat-app-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.38);color:var(--accent);font-size:13px;line-height:1;flex-shrink:0}
-.category-form{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:8px;align-items:end}
-.category-list,.user-list,.work-category-blocks,.block-preview-list,.block-list,#workList{display:grid;gap:10px;margin-top:12px}
-.category-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
-.category-row input{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:9px 10px}
-.category-row input.sym-input{text-align:center;padding-inline:4px;font-size:14px}
-.category-count{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 4px}
+.category-list,.user-list,.block-preview-list,.block-list{display:grid;gap:8px;margin-top:10px}
+.category-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.category-row input{min-width:0;background:#181614;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-size:12px;padding:7px 8px}
+.category-row input.sym-input{text-align:center;padding-inline:4px;font-size:13px}
+.category-count{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 2px}
 
 .site-settings,.user-manager{margin-top:6px}
 .site-quickbar{position:sticky;top:-22px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(28,26,24,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px}
@@ -164,26 +197,15 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .user-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .user-row select{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px}
 
-.work-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,200px) auto auto;gap:8px;margin-top:16px;align-items:center}
-.work-filter-bar input,.work-filter-bar select,.bulk-work-bar select{min-width:0;background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px 10px;font-size:12px}
-.bulk-work-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.55);font-size:12px}
-.bulk-work-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.work-cat-block{border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.38);padding:12px}
-.work-cat-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.work-cat-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
-.work-cat-badge{font-size:11px;color:var(--accent);background:rgba(200,162,74,.12);border:1px solid rgba(200,162,74,.35);padding:2px 8px;border-radius:999px}
-.work-cat-items{display:grid;gap:10px;margin-top:10px}
-.work-cat-block.is-collapsed .work-cat-items{display:none}
-.work-cat-block.is-collapsed .work-cat-header{padding-bottom:0;border-bottom:0}
-.work-layer-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
-.layer-badge{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:3px 7px;border-radius:999px;letter-spacing:.04em}
-.quick-move-cat{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:11px;padding:6px 8px;max-width:165px}
+.layer-badge{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:2px 7px;border-radius:999px;letter-spacing:.03em}
+.quick-move-cat{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:11px;padding:5px 7px;max-width:150px}
 .row-drag-grip{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1px dashed rgba(200,162,74,.45);color:var(--accent);font-size:12px;cursor:grab;touch-action:none;user-select:none}
 .row-drag-grip:active{cursor:grabbing}
-.work-row.dragging-row{opacity:.85;border-color:var(--accent);background:rgba(200,162,74,.14)}
-.work-row.drop-target-above{border-top:2px solid var(--accent)}
-.work-row.drop-target-below{border-bottom:2px solid var(--accent)}
+.nw-item.dragging-row{opacity:.85;border-color:var(--accent);background:rgba(200,162,74,.14)}
+.nw-item.drop-target-above{border-top:2px solid var(--accent)}
+.nw-item.drop-target-below{border-bottom:2px solid var(--accent)}
 .work-select-chk{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+.row-status{margin:0;color:var(--muted);font-size:11px;line-height:1.45}
 
 .block-manager{padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.35)}
 .block-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.55)}
@@ -201,16 +223,6 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .custom-block iframe{aspect-ratio:16/9}
 .block-button{display:inline-block;margin-top:16px;background:none;border:1px solid var(--accent);border-radius:999px;color:var(--accent)!important;padding:9px 16px;text-decoration:none!important}
 .block-button:hover{background:var(--accent);color:var(--bg)!important}
-
-.work-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(28,26,24,.72)}
-.work-row.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.work-row img{width:64px;height:64px;object-fit:cover;border-radius:6px;background:#121110;border:1px solid var(--line)}
-.work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
-.work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.work-fields .description-field,.work-fields .replace-field,.work-fields .row-status{grid-column:1/-1}
-.work-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.work-actions .reorder-button{min-width:38px;padding-inline:8px}
-.row-status{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 
 #grid{display:block;padding:20px 0}
 .big,.category-preview h2,.category-gallery h2{font-family:var(--display);font-weight:400;text-transform:uppercase;text-align:center;line-height:1;letter-spacing:.005em}
@@ -283,16 +295,21 @@ footer a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(-
 
 #lb{position:fixed;inset:0;background:rgba(8,7,6,.94);display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;padding:24px;text-align:center;overflow:auto}
 #lb.open{display:flex}
-#lb .lb-stage{position:relative;display:inline-flex;max-width:94vw}
-#lb img{display:block;max-width:94vw;max-height:74vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:max-height .2s,max-width .2s}
-#lb.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
+#lb.zoomed{align-items:flex-start;justify-content:flex-start;padding:48px;text-align:left}
+#lb .lb-stage{position:relative;display:inline-flex;max-width:94vw;flex-shrink:0}
+#lb.zoomed .lb-stage{max-width:none}
+#lb img{display:block;max-width:94vw;max-height:74vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:max-height .2s,max-width .2s;-webkit-user-drag:none;user-select:none}
+#lb.zoomed img{max-width:none;max-height:none;cursor:grab;touch-action:none}
+#lb.zoomed.panning img{cursor:grabbing}
 #lb #editOpenedWork{position:absolute;right:12px;bottom:12px;background:rgba(18,17,16,.92);box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #lb .bar{display:flex;align-items:center;gap:22px;margin-top:16px;color:var(--ink);font-size:14px}
+#lb.zoomed .bar,#lb.zoomed .lb-actions{position:sticky;left:24px}
 #lb .bar button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:16px;flex-shrink:0}
 #lb .bar button:hover{border-color:var(--accent);color:var(--accent)}
 #lb .close{position:fixed;top:18px;right:22px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer;z-index:52}
 #lb .description{color:var(--muted);font-size:13px;line-height:1.6;max-width:min(620px,88vw);margin-top:6px}
 .lb-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#lb.zoomed .lb-badges{justify-content:flex-start}
 #lb .lb-category{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.4);color:var(--accent);font-size:12px;letter-spacing:.06em}
 .lb-meta-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font-size:12px}
 .lb-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
@@ -388,9 +405,7 @@ body.ve #ve-guides{display:block}
   .block-card{grid-template-columns:1fr}.block-actions{flex-direction:row;flex-wrap:wrap}
   .block-fields,.site-settings-form,.site-subnav{grid-template-columns:1fr}
   .custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}
-  .work-filter-bar{grid-template-columns:1fr}
-  .category-row{grid-template-columns:52px minmax(0,1fr) auto auto auto}.category-form{grid-template-columns:60px minmax(0,1fr) auto}
-  .work-row{grid-template-columns:48px minmax(0,1fr)}.work-row img{width:48px;height:48px}.work-fields{grid-column:1/-1}.work-actions{grid-column:2;grid-row:1}.work-row .work-actions .danger{padding:7px}
+  .category-row{grid-template-columns:46px minmax(0,1fr) auto auto auto}
 }
 @media(max-width:640px){
   .manage-toggle{top:10px;right:10px}
@@ -421,7 +436,7 @@ Sketch Works</h1>
   <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
-<button id="fabAddWork" type="button" title="Gestione immagini" aria-label="Apri o chiudi gestione immagini" aria-expanded="false">+</button>
+<button id="fabAddWork" type="button" title="Aggiungi e gestisci opere" aria-label="Apri o chiudi schermata aggiunta opere" aria-expanded="false">+</button>
 
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
@@ -468,72 +483,111 @@ Sketch Works</h1>
         <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><span aria-hidden="true">◉</span><span>Gestisci utenti</span></button>
       </nav>
 
+      <!-- Schermata opere rifatta da zero -->
       <section class="admin-pane" id="imagesPane" data-admin-pane="images" hidden>
-        <div class="studio-header" id="studioHeader">
-          <div>
-            <div class="studio-sub">Studio opere · Caricamento rapido, categorie e ordinamento</div>
+        <div class="nw-shell">
+          <div class="nw-banner">
+            <div>
+              <div class="nw-banner-title">Nuova schermata opere &amp; categorie</div>
+              <div class="nw-banner-sub">Carica multipli file, assegna numero o tag, organizza le categorie e riordina l’archivio.</div>
+            </div>
+            <div class="nw-metrics">
+              <span class="nw-chip" id="studioWorksCount">0 opere</span>
+              <span class="nw-chip" id="studioCatsCount">0 categorie</span>
+            </div>
           </div>
-          <div class="studio-kpis">
-            <span class="studio-pill" id="studioWorksCount">0 opere</span>
-            <span class="studio-pill" id="studioCatsCount">0 categorie</span>
+
+          <div class="nw-top-grid">
+            <div class="nw-card">
+              <div class="nw-card-head">
+                <span class="nw-card-title">Aggiungi nuove opere</span>
+              </div>
+              <form class="nw-form-grid" id="uploadForm">
+                <div class="nw-dropzone nw-full" id="nwDropzone">
+                  <div class="nw-dropzone-top">
+                    <span class="nw-dropzone-label">Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)</span>
+                  </div>
+                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" style="width:100%">
+                  <div class="upload-preview" id="uploadPreview" aria-label="Anteprima file selezionati"></div>
+                </div>
+
+                <label class="editor-field">Titolo (vuoto = nome file)
+                  <input id="newTitle" type="text" maxlength="120">
+                  <small class="field-hint" id="uploadTitlePreview"></small>
+                </label>
+
+                <label class="editor-field">Categoria
+                  <select id="newCategory"></select>
+                </label>
+
+                <label class="editor-field">Numero (vuoto = automatico)
+                  <span class="inline-input-btn">
+                    <input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric">
+                    <button class="editor-button" type="button" id="suggestNumberBtn" title="Suggerisci prossimo numero libero">Prossimo</button>
+                  </span>
+                </label>
+
+                <label class="editor-field">Strumenti / Tag
+                  <input id="newNoteTag" type="text" maxlength="80" placeholder="es. Procreate, Figura, Bozza">
+                </label>
+
+                <label class="editor-field nw-full">Descrizione (facoltativa, applicata a tutte)
+                  <textarea id="newDescription" maxlength="1000" rows="2"></textarea>
+                </label>
+
+                <button class="editor-button primary nw-full" type="submit">Aggiungi opere alla galleria</button>
+                <p class="editor-status nw-full" id="uploadStatus" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div class="nw-cat-stack">
+              <div class="nw-card">
+                <div class="nw-card-head">
+                  <span class="nw-card-title">Categorie &amp; simboli</span>
+                </div>
+                <div class="category-presets">
+                  <button class="editor-button" type="button" data-quick-cat="Illustrazioni" data-quick-sym="✦">✦ + Illustrazioni</button>
+                  <button class="editor-button" type="button" data-quick-cat="Schizzi" data-quick-sym="✎">✎ + Schizzi</button>
+                  <button class="editor-button" type="button" data-quick-cat="Personaggi" data-quick-sym="◈">◈ + Personaggi</button>
+                </div>
+                <div class="symbol-picker-bar" id="newCatSymbolBar" role="group" aria-label="Scegli simbolo categoria">
+                  <span class="field-hint">Simbolo:</span>
+                </div>
+                <form class="nw-cat-add" id="categoryForm">
+                  <label class="editor-field">Simbolo<input id="categorySymbol" type="text" maxlength="4" value="✦" style="text-align:center"></label>
+                  <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
+                  <button class="editor-button" type="submit">Crea</button>
+                </form>
+                <div class="category-list" id="categoryList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nw-card">
+            <div class="nw-card-head">
+              <span class="nw-card-title">Archivio opere caricate</span>
+            </div>
+            <div class="nw-toolbar" aria-label="Filtra elenco opere">
+              <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, numero o descrizione…">
+              <select id="workFilterCategory"><option value="all">Tutte le categorie</option></select>
+              <button class="editor-button" id="toggleAllCatBlocks" type="button">Comprimi gruppi</button>
+              <button class="editor-button" id="workFilterReset" type="button">Reset</button>
+            </div>
+
+            <div class="nw-bulk" id="bulkWorkBar" aria-label="Azioni rapide sulle opere selezionate">
+              <span id="bulkSelectedCount">0 selezionate</span>
+              <div class="nw-bulk-group">
+                <button class="editor-button" type="button" id="bulkSelectVisible">Seleziona visibili</button>
+                <button class="editor-button" type="button" id="bulkClearSelection">Deseleziona</button>
+                <select id="bulkTargetCategory" aria-label="Categoria di destinazione per selezione multipla"></select>
+                <button class="editor-button" type="button" id="bulkMoveBtn">Sposta</button>
+                <button class="editor-button danger" type="button" id="bulkDeleteBtn">Elimina</button>
+              </div>
+            </div>
+
+            <div id="workList"></div>
           </div>
         </div>
-
-        <form class="upload-form" id="uploadForm">
-          <div class="upload-form-title">1. Carica nuove opere</div>
-          <label class="editor-field span-2">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Più file supportati · max 50 MB ciascuno</small></label>
-          <label class="editor-field">Titolo (vuoto = nome file)<input id="newTitle" type="text" maxlength="120"><small class="field-hint" id="uploadTitlePreview"></small></label>
-          <label class="editor-field">Categoria<select id="newCategory"></select></label>
-          <label class="editor-field">Numero (vuoto = automatico)
-            <span class="inline-input-btn">
-              <input id="newNumber" type="number" min="1" max="9999" step="1" inputmode="numeric">
-              <button class="editor-button" type="button" id="suggestNumberBtn" title="Suggerisci il prossimo numero libero">Prossimo</button>
-            </span>
-          </label>
-          <label class="editor-field">Strumenti / Tag<input id="newNoteTag" type="text" maxlength="80" placeholder="es. Procreate, Figura, Bozza"></label>
-          <label class="editor-field span-2">Descrizione (facoltativa, applicata a tutte)<textarea id="newDescription" maxlength="1000" rows="2"></textarea></label>
-          <div class="upload-preview" id="uploadPreview" aria-label="Anteprima file selezionati"></div>
-          <button class="editor-button primary span-2" type="submit">Aggiungi immagini</button>
-          <p class="editor-status" id="uploadStatus" role="status" aria-live="polite"></p>
-        </form>
-
-        <section class="category-manager" aria-labelledby="categoryTitle">
-          <h3 id="categoryTitle">2. Categorie e simboli</h3>
-          <div class="category-presets">
-            <button class="editor-button" type="button" data-quick-cat="Illustrazioni" data-quick-sym="✦">✦ + Illustrazioni</button>
-            <button class="editor-button" type="button" data-quick-cat="Schizzi" data-quick-sym="✎">✎ + Schizzi</button>
-            <button class="editor-button" type="button" data-quick-cat="Personaggi" data-quick-sym="◈">◈ + Personaggi</button>
-          </div>
-          <div class="symbol-picker-bar" id="newCatSymbolBar" role="group" aria-label="Scegli simbolo categoria">
-            <span class="field-hint">Simbolo:</span>
-          </div>
-          <form class="category-form" id="categoryForm">
-            <label class="editor-field">Simbolo<input id="categorySymbol" type="text" maxlength="4" value="✦" style="text-align:center"></label>
-            <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
-            <button class="editor-button" type="submit">Aggiungi categoria</button>
-          </form>
-          <div class="category-list" id="categoryList"></div>
-        </section>
-
-        <div class="work-filter-bar" aria-label="Filtra elenco opere">
-          <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, note o descrizione…">
-          <select id="workFilterCategory"><option value="all">Tutte le categorie</option></select>
-          <button class="editor-button" id="toggleAllCatBlocks" type="button">Comprimi blocchi</button>
-          <button class="editor-button" id="workFilterReset" type="button">Reset</button>
-        </div>
-
-        <div class="bulk-work-bar" id="bulkWorkBar" aria-label="Azioni rapide sulle opere selezionate">
-          <span id="bulkSelectedCount">0 selezionate</span>
-          <div class="bulk-work-actions">
-            <button class="editor-button" type="button" id="bulkSelectVisible">Seleziona visibili</button>
-            <button class="editor-button" type="button" id="bulkClearSelection">Deseleziona</button>
-            <select id="bulkTargetCategory" aria-label="Categoria di destinazione per selezione multipla"></select>
-            <button class="editor-button" type="button" id="bulkMoveBtn">Sposta selezionate</button>
-            <button class="editor-button danger" type="button" id="bulkDeleteBtn">Elimina selezionate</button>
-          </div>
-        </div>
-
-        <div id="workList"></div>
       </section>
 
       <section class="admin-pane" id="usersPane" data-admin-pane="users" hidden>
@@ -967,7 +1021,7 @@ function syncFabState(){
   fabAddWork.classList.toggle('is-open',open);
   fabAddWork.textContent=open?'×':'+';
   fabAddWork.setAttribute('aria-expanded',String(open));
-  fabAddWork.title=open?'Chiudi gestione immagini':'Gestione immagini';
+  fabAddWork.title=open?'Chiudi schermata opere':'Aggiungi e gestisci opere';
 }
 
 function closeManagerPanel(){
@@ -1020,7 +1074,7 @@ function setEditorAccess(user,role=null){
   editorTools.hidden=!editOk;
   fabAddWork.hidden=!editOk;
   if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear()}
-  managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione immagini e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
+  managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione opere e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=!user;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
   document.getElementById('siteSettings').hidden=!editOk;
@@ -1298,7 +1352,6 @@ function hydrateSiteSettings(stored){
 }
 window.fzHydrateSettings=hydrateSiteSettings;
 
-// Applica immediatamente eventuale cache locale salvata prima di attendere Supabase
 try{
   const cachedSite=JSON.parse(localStorage.getItem('fz.site.v1')||'null');
   if(cachedSite&&typeof cachedSite==='object')hydrateSiteSettings(cachedSite);
@@ -1377,7 +1430,7 @@ async function loadUsers(){
   });
 }
 
-/* --- Categorie & Opere --- */
+/* --- Categorie & Opere (Rifatto da zero) --- */
 const nextNumberedTag=(catId,exceptId=null)=>{
   const nums=works.filter(w=>w.id!==exceptId&&workCategoryId(w)===catId).map(w=>numberFromTag(w.tag)||0);
   return '#'+String(Math.max(0,...nums)+1).padStart(2,'0');
@@ -1506,6 +1559,19 @@ function syncUploadPreview(){
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
 
+const dropzone=document.getElementById('nwDropzone');
+dropzone?.addEventListener('dragover',e=>{e.preventDefault();dropzone.classList.add('is-over')});
+dropzone?.addEventListener('dragleave',()=>dropzone.classList.remove('is-over'));
+dropzone?.addEventListener('drop',e=>{
+  e.preventDefault();dropzone.classList.remove('is-over');
+  const imgIn=document.getElementById('newImage');
+  if(!imgIn||!e.dataTransfer?.files?.length)return;
+  const dt=new DataTransfer();
+  for(const f of e.dataTransfer.files)dt.items.add(f);
+  imgIn.files=dt.files;
+  syncUploadPreview();
+});
+
 function updateBulkUi(){
   const lbl=document.getElementById('bulkSelectedCount');
   if(lbl)lbl.textContent=`${selectedWorkIds.size} ${selectedWorkIds.size===1?'selezionata':'selezionate'}`;
@@ -1555,9 +1621,9 @@ function attachWorkRowDrag(grip,row,itemsBox){
     if(e.button!==0&&e.pointerType==='mouse')return;
     e.stopPropagation();
     const sourceId=row.dataset.workId;
-    const rows=[...itemsBox.querySelectorAll('.work-row')];
+    const rows=[...itemsBox.querySelectorAll('.nw-item')];
     const sx=e.clientX,sy=e.clientY;
-    let active=false,dropTarget=null,after=false;
+    let active=false,dropTarget=null;
 
     const clearMarkers=()=>rows.forEach(r=>r.classList.remove('dragging-row','drop-target-above','drop-target-below'));
     const onMove=m=>{
@@ -1570,7 +1636,7 @@ function attachWorkRowDrag(grip,row,itemsBox){
         const rect=r.getBoundingClientRect();
         if(m.clientY>=rect.top-6&&m.clientY<=rect.bottom+6){
           dropTarget=r;
-          after=m.clientY>rect.top+rect.height/2;
+          const after=m.clientY>rect.top+rect.height/2;
           r.classList.add(after?'drop-target-below':'drop-target-above');
           break;
         }
@@ -1582,8 +1648,7 @@ function attachWorkRowDrag(grip,row,itemsBox){
       window.removeEventListener('pointercancel',onUp);
       clearMarkers();
       if(active&&dropTarget){
-        const targetId=dropTarget.dataset.workId;
-        reorderWorkToTarget(sourceId,targetId);
+        reorderWorkToTarget(sourceId,dropTarget.dataset.workId);
       }
     };
     window.addEventListener('pointermove',onMove);
@@ -1594,42 +1659,57 @@ function attachWorkRowDrag(grip,row,itemsBox){
 
 function buildWorkRow(work,index,itemsBox){
   const wCat=workCategoryId(work);
-  const row=document.createElement('div');row.className='work-row';row.dataset.workId=work.id;
+  const card=document.createElement('div');card.className='nw-item';card.dataset.workId=work.id;
+
+  const aside=document.createElement('div');aside.className='nw-item-aside';
   const img=document.createElement('img');img.src=work.src;img.alt=work.title;
-
-  const mkLbl=(txt,ctrl)=>{const l=document.createElement('label');l.textContent=txt;l.appendChild(ctrl);return l};
-  const titleIn=document.createElement('input');titleIn.type='text';titleIn.maxLength=120;titleIn.value=work.title;
-  const catSel=document.createElement('select');populateCategorySelect(catSel,wCat);
-  const numIn=document.createElement('input');numIn.type='number';numIn.min='1';numIn.max='9999';numIn.step='1';numIn.inputmode='numeric';numIn.value=numberFromTag(work.tag)||'';
-  const saveNumBtn=document.createElement('button');saveNumBtn.type='button';saveNumBtn.className='editor-button';saveNumBtn.textContent='Salva numero';
-  const numLbl=mkLbl('Numero',numIn);numLbl.appendChild(saveNumBtn);
-  const noteIn=document.createElement('input');noteIn.type='text';noteIn.maxLength=80;noteIn.value=work.note_tag||'';
-  const descIn=document.createElement('textarea');descIn.maxLength=1000;descIn.rows=2;descIn.value=work.description||'';
-  const descLbl=mkLbl('Descrizione',descIn);descLbl.classList.add('description-field');
-  const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='image/jpeg,image/png,image/webp,image/gif';
-  const repLbl=mkLbl('Sostituisci immagine',fileIn);repLbl.classList.add('replace-field');
-
-  const layerBar=document.createElement('div');layerBar.className='work-layer-controls';
   const selChk=document.createElement('input');selChk.type='checkbox';selChk.className='work-select-chk';
   selChk.checked=selectedWorkIds.has(work.id);
   selChk.setAttribute('aria-label',`Seleziona ${work.title}`);
   selChk.onchange=()=>{if(selChk.checked)selectedWorkIds.add(work.id);else selectedWorkIds.delete(work.id);updateBulkUi()};
-
   const dragGrip=document.createElement('span');dragGrip.className='row-drag-grip';dragGrip.textContent='⠿';dragGrip.title='Trascina per riordinare';
-  attachWorkRowDrag(dragGrip,row,itemsBox);
+  attachWorkRowDrag(dragGrip,card,itemsBox);
+  aside.append(img,selChk,dragGrip);
 
+  const main=document.createElement('div');main.className='nw-item-main';
+  const topRow=document.createElement('div');topRow.className='nw-item-toprow';
+  const meta=document.createElement('div');meta.className='nw-item-meta';
   const badge=document.createElement('span');badge.className='layer-badge';badge.textContent=`#${index+1} · pos ${work.position}`;
-  const upBtn=document.createElement('button');upBtn.type='button';upBtn.className='editor-button reorder-button';upBtn.textContent='↑ Su';upBtn.disabled=index===0;upBtn.onclick=()=>moveWork(index,-1);
-  const dnBtn=document.createElement('button');dnBtn.type='button';dnBtn.className='editor-button reorder-button';dnBtn.textContent='↓ Giù';dnBtn.disabled=index===works.length-1;dnBtn.onclick=()=>moveWork(index,1);
+  const upBtn=document.createElement('button');upBtn.type='button';upBtn.className='editor-button';upBtn.textContent='↑';upBtn.title='Sposta su';upBtn.disabled=index===0;upBtn.onclick=()=>moveWork(index,-1);
+  const dnBtn=document.createElement('button');dnBtn.type='button';dnBtn.className='editor-button';dnBtn.textContent='↓';dnBtn.title='Sposta giù';dnBtn.disabled=index===works.length-1;dnBtn.onclick=()=>moveWork(index,1);
   const qSel=document.createElement('select');qSel.className='quick-move-cat';qSel.setAttribute('aria-label',`Sposta ${work.title} in categoria`);
-  qSel.add(new Option('Sposta in categoria…',''));
+  qSel.add(new Option('Sposta in…',''));
   categories.filter(c=>c.id!==wCat).forEach(c=>qSel.add(new Option(`→ ${categorySymbol(c)} ${c.name}`,c.id)));
   qSel.onchange=()=>{if(!qSel.value)return;const t=qSel.value;qSel.value='';quickMoveWorkCategory(work.id,t)};
-  layerBar.append(selChk,dragGrip,badge,upBtn,dnBtn,qSel);
+  meta.append(badge,upBtn,dnBtn,qSel);
 
-  const fields=document.createElement('div');fields.className='work-fields';
-  const rowStatus=document.createElement('p');rowStatus.className='row-status';rowStatus.setAttribute('role','status');
-  fields.append(mkLbl('Titolo',titleIn),mkLbl('Categoria',catSel),numLbl,mkLbl('Strumenti / Tag',noteIn),descLbl,repLbl,layerBar,rowStatus);
+  const btns=document.createElement('div');btns.className='nw-item-btns';
+  const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.className='editor-button primary';saveBtn.textContent='Salva';
+  const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='editor-button danger';delBtn.textContent='Elimina';
+  btns.append(saveBtn,delBtn);
+  topRow.append(meta,btns);
+
+  const mkLbl=(txt,ctrl,span2=false)=>{const l=document.createElement('label');l.className=`editor-field${span2?' nw-span2':''}`;l.textContent=txt;l.appendChild(ctrl);return l};
+  const titleIn=document.createElement('input');titleIn.type='text';titleIn.maxLength=120;titleIn.value=work.title;
+  const catSel=document.createElement('select');populateCategorySelect(catSel,wCat);
+  const numIn=document.createElement('input');numIn.type='number';numIn.min='1';numIn.max='9999';numIn.step='1';numIn.inputmode='numeric';numIn.value=numberFromTag(work.tag)||'';
+  const saveNumBtn=document.createElement('button');saveNumBtn.type='button';saveNumBtn.className='editor-button';saveNumBtn.textContent='Num';saveNumBtn.title='Salva solo il numero';
+  const numBox=document.createElement('span');numBox.className='inline-input-btn';numBox.append(numIn,saveNumBtn);
+  const noteIn=document.createElement('input');noteIn.type='text';noteIn.maxLength=80;noteIn.value=work.note_tag||'';
+  const descIn=document.createElement('textarea');descIn.maxLength=1000;descIn.rows=2;descIn.value=work.description||'';
+  const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='image/jpeg,image/png,image/webp,image/gif';
+
+  const gridBox=document.createElement('div');gridBox.className='nw-item-grid';
+  const rowStatus=document.createElement('p');rowStatus.className='row-status nw-span2';rowStatus.setAttribute('role','status');
+  gridBox.append(
+    mkLbl('Titolo',titleIn),
+    mkLbl('Categoria',catSel),
+    mkLbl('Numero',numBox),
+    mkLbl('Strumenti / Tag',noteIn),
+    mkLbl('Descrizione',descIn,true),
+    mkLbl('Sostituisci file',fileIn,true),
+    rowStatus
+  );
 
   saveNumBtn.onclick=async()=>{
     const prev=works[index];rowStatus.textContent='Salvataggio numero…';saveNumBtn.disabled=true;
@@ -1651,7 +1731,6 @@ function buildWorkRow(work,index,itemsBox){
     finally{saveNumBtn.disabled=false}
   };
 
-  const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.className='editor-button primary';saveBtn.textContent='Salva';
   saveBtn.onclick=async()=>{
     const newTitle=titleIn.value.trim();
     if(!newTitle){setEditorStatus('Il titolo non può essere vuoto.');return}
@@ -1687,7 +1766,6 @@ function buildWorkRow(work,index,itemsBox){
     }
   };
 
-  const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='editor-button danger';delBtn.textContent='Elimina';
   delBtn.onclick=async()=>{
     if(works.length===1){setEditorStatus('Deve rimanere almeno un’immagine.');return}
     if(!confirm(`Eliminare “${work.title}”?`))return;
@@ -1702,8 +1780,9 @@ function buildWorkRow(work,index,itemsBox){
     }catch(err){setEditorStatus(`Eliminazione non riuscita: ${err.message}`)}
   };
 
-  const actions=document.createElement('div');actions.className='work-actions';actions.append(saveBtn,delBtn,rowStatus);
-  row.append(img,fields,actions);return row;
+  main.append(topRow,gridBox);
+  card.append(aside,main);
+  return card;
 }
 
 function getFilteredWorksEntries(){
@@ -1725,7 +1804,7 @@ function renderEditor(){
   if(!filtered.length){
     const p=document.createElement('p');p.className='editor-status';p.textContent='Nessuna opera corrisponde ai filtri selezionati.';workList.appendChild(p);return;
   }
-  const wrap=document.createElement('div');wrap.className='work-category-blocks';
+  const wrap=document.createElement('div');wrap.className='nw-catalog';
   const known=new Set(categories.map(c=>c.id));
   const groups=categories.map(c=>({id:c.id,name:c.name,symbol:categorySymbol(c),entries:filtered.filter(({work})=>workCategoryId(work)===c.id)})).filter(g=>g.entries.length);
   const orphans=filtered.filter(({work})=>!known.has(workCategoryId(work)));
@@ -1734,17 +1813,17 @@ function renderEditor(){
   groups.forEach(g=>{
     const block=document.createElement('section');
     const col=collapsedCatBlocks.has(g.id);
-    block.className=`work-cat-block${col?' is-collapsed':''}`;
-    const head=document.createElement('div');head.className='work-cat-header';
-    const title=document.createElement('div');title.className='work-cat-title';
+    block.className=`nw-group${col?' is-collapsed':''}`;
+    const head=document.createElement('div');head.className='nw-group-head';
+    const title=document.createElement('div');title.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600';
     const sym=document.createElement('span');sym.className='cat-app-icon';sym.setAttribute('aria-hidden','true');sym.textContent=g.symbol;
     const nm=document.createElement('span');nm.textContent=g.name;
-    const badge=document.createElement('span');badge.className='work-cat-badge';badge.textContent=`${g.entries.length} ${g.entries.length===1?'opera':'opere'}`;
+    const badge=document.createElement('span');badge.className='nw-chip';badge.textContent=`${g.entries.length} ${g.entries.length===1?'opera':'opere'}`;
     title.append(sym,nm,badge);
     const tBtn=document.createElement('button');tBtn.type='button';tBtn.className='editor-button';tBtn.textContent=col?'Espandi':'Comprimi';
     tBtn.onclick=()=>{if(collapsedCatBlocks.has(g.id))collapsedCatBlocks.delete(g.id);else collapsedCatBlocks.add(g.id);renderEditor()};
     head.append(title,tBtn);
-    const itemsBox=document.createElement('div');itemsBox.className='work-cat-items';
+    const itemsBox=document.createElement('div');itemsBox.className='nw-group-body';
     g.entries.forEach(({work,index})=>itemsBox.appendChild(buildWorkRow(work,index,itemsBox)));
     block.append(head,itemsBox);wrap.appendChild(block);
   });
@@ -1793,8 +1872,8 @@ document.getElementById('bulkDeleteBtn')?.addEventListener('click',async()=>{
 document.getElementById('toggleAllCatBlocks')?.addEventListener('click',e=>{
   const ids=categories.map(c=>c.id);
   const allCol=ids.length>0&&ids.every(id=>collapsedCatBlocks.has(id));
-  if(allCol){collapsedCatBlocks.clear();e.currentTarget.textContent='Comprimi blocchi'}
-  else{ids.forEach(id=>collapsedCatBlocks.add(id));e.currentTarget.textContent='Espandi blocchi'}
+  if(allCol){collapsedCatBlocks.clear();e.currentTarget.textContent='Comprimi gruppi'}
+  else{ids.forEach(id=>collapsedCatBlocks.add(id));e.currentTarget.textContent='Espandi gruppi'}
   renderEditor();
 });
 document.getElementById('workSearchInput')?.addEventListener('input',renderEditor);
@@ -1940,13 +2019,18 @@ document.getElementById('uploadForm').onsubmit=async e=>{
   setEditorStatus(st.textContent);
 };
 
-/* --- Lightbox con Zoom 100% e Badge Metadati --- */
+/* --- Lightbox con Zoom 100% e Panning senza cambio opera accidentale --- */
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbTitle=document.getElementById('lbTitle'),lbCategory=document.getElementById('lbCategory'),lbTagMeta=document.getElementById('lbTagMeta'),countEl=document.getElementById('count'),lbDescription=document.getElementById('lbDescription'),editOpenedWork=document.getElementById('editOpenedWork'),lbZoomBtn=document.getElementById('lbZoomBtn');
 let cur=0;
+let lbPanActive=false,lbPanMoved=false,lbPanStartX=0,lbPanStartY=0,lbScrollStartX=0,lbScrollStartY=0;
 
 function setLbZoom(zoomed){
-  lb.classList.toggle('zoomed',Boolean(zoomed));
-  if(lbZoomBtn)lbZoomBtn.textContent=zoomed?'Adatta schermo':'Zoom 100%';
+  const isZoom=Boolean(zoomed);
+  lb.classList.toggle('zoomed',isZoom);
+  lb.classList.remove('panning');
+  lbPanActive=false;
+  if(!isZoom){lb.scrollLeft=0;lb.scrollTop=0}
+  if(lbZoomBtn)lbZoomBtn.textContent=isZoom?'Adatta schermo':'Zoom 100%';
 }
 
 function showLb(){
@@ -1969,21 +2053,58 @@ function openLb(i){if(!works.length)return;cur=((i%works.length)+works.length)%w
 function closeLb(){setLbZoom(false);lb.classList.remove('open');document.body.style.overflow=''}
 
 lbZoomBtn?.addEventListener('click',e=>{e.stopPropagation();setLbZoom(!lb.classList.contains('zoomed'))});
-lbImg.addEventListener('click',e=>{e.stopPropagation();setLbZoom(!lb.classList.contains('zoomed'))});
+
+lbImg.addEventListener('pointerdown',e=>{
+  if(!lb.classList.contains('zoomed'))return;
+  e.preventDefault();
+  e.stopPropagation();
+  lbPanActive=true;
+  lbPanMoved=false;
+  lbPanStartX=e.clientX;
+  lbPanStartY=e.clientY;
+  lbScrollStartX=lb.scrollLeft;
+  lbScrollStartY=lb.scrollTop;
+  lb.classList.add('panning');
+  lbImg.setPointerCapture?.(e.pointerId);
+});
+
+lbImg.addEventListener('pointermove',e=>{
+  if(!lbPanActive||!lb.classList.contains('zoomed'))return;
+  const dx=e.clientX-lbPanStartX;
+  const dy=e.clientY-lbPanStartY;
+  if(Math.hypot(dx,dy)>4)lbPanMoved=true;
+  lb.scrollLeft=lbScrollStartX-dx;
+  lb.scrollTop=lbScrollStartY-dy;
+});
+
+function endLbPan(){
+  if(!lbPanActive)return;
+  lbPanActive=false;
+  lb.classList.remove('panning');
+  setTimeout(()=>{lbPanMoved=false},0);
+}
+lbImg.addEventListener('pointerup',endLbPan);
+lbImg.addEventListener('pointercancel',endLbPan);
+
+lbImg.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(lbPanMoved)return;
+  setLbZoom(!lb.classList.contains('zoomed'));
+});
 
 editOpenedWork.onclick=()=>{
   const i=works.findIndex(w=>w.id===editOpenedWork.dataset.workId);
   if(i<0||!canEdit())return;
   closeLb();openManagerOnTab('images',true);renderCategoryEditor();renderEditor();
   const row=workList.querySelector(`[data-work-id="${CSS.escape(works[i].id)}"]`);if(!row)return;
-  row.closest('.work-cat-block')?.classList.remove('is-collapsed');
+  row.closest('.nw-group')?.classList.remove('is-collapsed');
   row.classList.add('editing');row.scrollIntoView({block:'center'});row.querySelector('input[type="file"]')?.focus();
   setTimeout(()=>row.classList.remove('editing'),2500);
 };
 document.getElementById('prev').onclick=e=>{e.stopPropagation();if(works.length){cur=(cur-1+works.length)%works.length;showLb()}};
 document.getElementById('next').onclick=e=>{e.stopPropagation();if(works.length){cur=(cur+1)%works.length;showLb()}};
 document.querySelector('#lb .close').onclick=closeLb;
-lb.onclick=e=>{if(e.target===lb)closeLb()};
+lb.onclick=e=>{if(e.target===lb&&!lb.classList.contains('zoomed'))closeLb()};
 document.addEventListener('keydown',e=>{
   if(!lb.classList.contains('open'))return;
   if(e.key==='Escape')closeLb();
@@ -2169,8 +2290,8 @@ managerDragBar?.querySelectorAll('[data-panel-size]').forEach(btn=>{
   btn.onclick=e=>{
     e.stopPropagation();const mode=btn.dataset.panelSize;
     if(mode==='reset'){resetPanelPos('manager');return}
-    const w=mode==='compact'?Math.min(400,innerWidth-24):Math.min(960,innerWidth-24);
-    const h=mode==='compact'?Math.min(480,innerHeight-40):Math.min(840,innerHeight-32);
+    const w=mode==='compact'?Math.min(400,innerWidth-24):Math.min(1020,innerWidth-24);
+    const h=mode==='compact'?Math.min(480,innerHeight-40):Math.min(880,innerHeight-32);
     const left=Math.max(12,innerWidth-w-16),top=58;
     freeAnchor(managerEl,'manager');managerEl.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${h}px;right:auto;bottom:auto`;
     savedPanelPos.manager={left,top,width:w,height:h};persistPanelPos();
@@ -2715,8 +2836,8 @@ function buildShowcase(){
 }
 
 const lbEl=document.getElementById('lb');let x0=0,y0=0;
-lbEl?.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
-lbEl?.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)document.getElementById(dx<0?'next':'prev')?.click();else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)closeLb()},{passive:true});
+lbEl?.addEventListener('touchstart',e=>{if(lbEl.classList.contains('zoomed'))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+lbEl?.addEventListener('touchend',e=>{if(lbEl.classList.contains('zoomed'))return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)document.getElementById(dx<0?'next':'prev')?.click();else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)closeLb()},{passive:true});
 const share=mk('button','editor-button','lbShare');share.type='button';share.textContent='Condividi link';$('#lbActionsBar')?.append(share);
 share.onclick=()=>{if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(()=>{});return}navigator.clipboard?.writeText(location.href).then(()=>{share.textContent='Link copiato ✓';setTimeout(()=>share.textContent='Condividi link',1800)})};
 
