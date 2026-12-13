@@ -60,9 +60,10 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
 
-/* Pulsante "+" rapido in basso a destra fuori dal pannello di gestione */
-#fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s}
+/* Pulsante "+" rapido in basso a destra */
+#fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s,background .2s,color .2s}
 #fabAddWork:hover{transform:scale(1.07);filter:brightness(1.06);box-shadow:0 14px 34px rgba(200,162,74,.4)}
+#fabAddWork.is-open{background:var(--panel);color:var(--accent);border:2px solid var(--accent);font-size:24px}
 #fabAddWork[hidden],body.ve #fabAddWork{display:none}
 
 /* Pulsante Editor Visuale in alto a sinistra */
@@ -74,6 +75,21 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #manager{position:fixed;top:64px;right:20px;z-index:43;width:min(680px,calc(100vw - 40px));height:min(76vh,760px);min-width:300px;min-height:240px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow:auto;resize:both;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
+
+/* Impaginazione dedicata quando aperto dal pulsante "+" */
+#manager.fab-mode{width:min(920px,calc(100vw - 32px));height:min(82vh,820px);background:linear-gradient(180deg,rgba(200,162,74,.05),transparent 180px),var(--panel);border-color:rgba(200,162,74,.45)}
+#manager.fab-mode #roleNote,#manager.fab-mode .admin-tabs{display:none}
+#manager.fab-mode #imagesPane{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+#manager.fab-mode #uploadForm{padding:14px;border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.45);grid-template-columns:repeat(2,minmax(0,1fr))}
+#manager.fab-mode .category-manager{margin-top:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:rgba(18,17,16,.45)}
+#manager.fab-mode .work-filter-bar,#manager.fab-mode #workList{grid-column:1/-1;margin-top:4px}
+@media(min-width:701px){
+  #manager.fab-mode #workList .work-cat-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  #manager.fab-mode #imagesPane{grid-template-columns:1fr}
+}
+
 .fz-resize-grip{position:sticky;bottom:-14px;left:100%;margin-left:auto;margin-top:8px;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(200,162,74,.18);border:1px solid rgba(200,162,74,.5);color:var(--accent);font-size:12px;line-height:1;cursor:nwse-resize;touch-action:none;user-select:none;-webkit-user-select:none;z-index:8;flex-shrink:0}
 .fz-resize-grip:hover{background:var(--accent);color:#121110}
 .panel-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:-4px -4px 12px;border:1px dashed rgba(200,162,74,.4);border-radius:8px;background:rgba(18,17,16,.65);color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -124,7 +140,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .site-settings,.user-manager{margin-top:6px}
 .site-quickbar{position:sticky;top:-22px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(28,26,24,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px}
 .site-quickbar-group{display:flex;flex-wrap:wrap;gap:6px}
-.site-subnav,.admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0;padding:4px;background:#121110;border:1px solid var(--line);border-radius:8px}
+.site-subnav,.admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0;padding:4px;background:#121110;border:1px solid var(--line);border-radius:8px}
 .site-subtab,.admin-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;padding:9px 6px;cursor:pointer}
 .site-subtab.active,.admin-tab.active{background:var(--panel);color:var(--accent);font-weight:600}
 .settings-group{padding:14px;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.45)}
@@ -383,7 +399,7 @@ Sketch Works</h1>
   <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
-<button id="fabAddWork" type="button" hidden title="Aggiungi e gestisci immagini" aria-label="Aggiungi e gestisci immagini">+</button>
+<button id="fabAddWork" type="button" title="Gestione immagini" aria-label="Apri o chiudi gestione immagini" aria-expanded="false">+</button>
 
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
@@ -419,12 +435,11 @@ Sketch Works</h1>
     <div id="editorTools" hidden>
       <p class="manager-note" id="roleNote"></p>
       <nav class="admin-tabs" aria-label="Aree amministrative">
-        <button class="admin-tab active" type="button" data-admin-tab="images"><span aria-hidden="true">❖</span><span>Gestisci immagini</span></button>
+        <button class="admin-tab active" type="button" data-admin-tab="site"><span aria-hidden="true">⌘</span><span>Modifica sito</span></button>
         <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><span aria-hidden="true">◉</span><span>Gestisci utenti</span></button>
-        <button class="admin-tab" type="button" data-admin-tab="site"><span aria-hidden="true">⌘</span><span>Modifica sito</span></button>
       </nav>
 
-      <section class="admin-pane" id="imagesPane" data-admin-pane="images">
+      <section class="admin-pane" id="imagesPane" data-admin-pane="images" hidden>
         <form class="upload-form" id="uploadForm">
           <label class="editor-field">Immagini<input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true"><small class="field-hint">Più file supportati · max 50 MB ciascuno</small></label>
           <label class="editor-field">Titolo (vuoto = nome file)<input id="newTitle" type="text" maxlength="120"><small class="field-hint" id="uploadTitlePreview"></small></label>
@@ -477,7 +492,7 @@ Sketch Works</h1>
         </section>
       </section>
 
-      <section class="admin-pane" id="sitePane" data-admin-pane="site" hidden>
+      <section class="admin-pane" id="sitePane" data-admin-pane="site">
         <div class="site-settings" id="siteSettings" hidden>
           <div class="site-quickbar" role="region" aria-label="Azioni rapide modifica sito">
             <div class="site-quickbar-group">
@@ -826,32 +841,56 @@ const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
 const fabAddWork=document.getElementById('fabAddWork');
 const setEditorStatus=m=>{editorStatus.textContent=m};
+let fabPanelOpen=false;
+
+function syncFabState(){
+  const open=fabPanelOpen&&!manager.hidden&&canEdit();
+  fabPanelOpen=open;
+  manager.classList.toggle('fab-mode',open);
+  fabAddWork.classList.toggle('is-open',open);
+  fabAddWork.textContent=open?'×':'+';
+  fabAddWork.setAttribute('aria-expanded',String(open));
+  fabAddWork.title=open?'Chiudi gestione immagini':'Gestione immagini';
+}
+
+function closeManagerPanel(){
+  const toggle=document.getElementById('manageToggle');
+  fabPanelOpen=false;
+  manager.hidden=true;
+  manager.classList.remove('fab-mode');
+  toggle.setAttribute('aria-expanded','false');
+  toggle.textContent=currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi';
+  syncFabState();
+}
 
 function switchAdminTab(tab){
+  if(tab==='images'&&!fabPanelOpen)tab='site';
   if(tab==='users'&&currentRole!=='admin')return;
   document.querySelectorAll('[data-admin-tab]').forEach(t=>t.classList.toggle('active',t.dataset.adminTab===tab));
   document.querySelectorAll('[data-admin-pane]').forEach(p=>{p.hidden=p.dataset.adminPane!==tab});
 }
 
-function openManagerOnTab(tab='site'){
+function openManagerOnTab(tab='site',fromFab=false){
   const toggle=document.getElementById('manageToggle');
+  fabPanelOpen=fromFab&&canEdit();
   manager.hidden=false;
   toggle.setAttribute('aria-expanded','true');
   toggle.textContent='Chiudi';
+  syncFabState();
   window.fzSyncPanelPos?.('manager');
   if(canEdit())switchAdminTab(tab);
 }
 
 document.getElementById('manageToggle').onclick=e=>{
   const exp=e.currentTarget.getAttribute('aria-expanded')==='true';
-  e.currentTarget.setAttribute('aria-expanded',String(!exp));
-  manager.hidden=exp;
-  if(!exp)window.fzSyncPanelPos?.('manager');
-  e.currentTarget.textContent=exp?(currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi'):'Chiudi';
+  if(exp){closeManagerPanel();return}
+  openManagerOnTab('site',false);
 };
 
 fabAddWork.onclick=()=>{
-  openManagerOnTab('images');
+  if(!canEdit())return;
+  if(fabPanelOpen&&!manager.hidden){closeManagerPanel();return}
+  openManagerOnTab('images',true);
   setTimeout(()=>document.getElementById('newImage')?.focus(),60);
 };
 
@@ -863,20 +902,24 @@ function setEditorAccess(user,role=null){
   const editOk=canEdit();
   editorTools.hidden=!editOk;
   fabAddWork.hidden=!editOk;
-  managerTitle.textContent=user?(editOk?'Gestione e modifica sito':'Sola visualizzazione'):'Accedi';
+  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode')}
+  managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione immagini e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=!user;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
   document.getElementById('siteSettings').hidden=!editOk;
   document.getElementById('roleNote').textContent=currentRole==='admin'
     ?'Amministratore: puoi modificare il sito e gestire i ruoli degli utenti.'
-    :'Editor: puoi modificare testi, aspetto, immagini, finestre e categorie.';
+    :'Editor: puoi modificare testi, aspetto e finestre del sito.';
   const isAdmin=currentRole==='admin';
   document.getElementById('userManager').hidden=!isAdmin;
   document.getElementById('usersTab').hidden=!isAdmin;
   const toggle=document.getElementById('manageToggle');
   toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Chiudi':editOk?'Modifica sito':user?'Account':'Accedi';
-  if(editOk){renderCategoryEditor();renderEditor();renderSiteSettingsForm()}
-  else workList.replaceChildren();
+  if(editOk){
+    switchAdminTab(fabPanelOpen?'images':'site');
+    renderCategoryEditor();renderEditor();renderSiteSettingsForm();
+  }else workList.replaceChildren();
+  syncFabState();
 }
 
 document.querySelectorAll('[data-admin-tab]').forEach(b=>{b.onclick=()=>switchAdminTab(b.dataset.adminTab)});
@@ -1528,7 +1571,7 @@ async function loadWorks(seedIfEmpty=false){
   const {data,error}=await worksReq;
   if(error){setEditorStatus(`Impossibile caricare le immagini condivise. Verifica di aver eseguito lo script SQL aggiornato: ${error.message}`);return}
   window.fzLive=true;
-  if(data.length){works=data.map(w=>({...w,note_tag:w.note_tag||''}));renderGallery();renderEditor();return}
+  if(data.length){works=data.sort((a,b)=>a.position-b.position).map(w=>({...w,note_tag:w.note_tag||''}));renderGallery();renderEditor();return}
   if(seedIfEmpty&&'indexedDB' in window){
     const legacy=await new Promise(res=>{
       const req=indexedDB.open('sketch-portfolio',1);
@@ -1609,6 +1652,7 @@ document.getElementById('uploadForm').onsubmit=async e=>{
       errs.push(`${f.name}: ${msg}`);
     }
   }
+  works.sort((a,b)=>a.position-b.position);
   subBtn.disabled=false;renderGallery();renderEditor();
   if(!errs.length){form.reset();syncUploadPreview();st.textContent=`${ok} ${ok===1?'immagine aggiunta':'immagini aggiunte'}.`}
   else st.textContent=`Caricate ${ok} di ${files.length} immagini. Errori: ${errs.join(' · ')}`;
@@ -1635,7 +1679,7 @@ function closeLb(){lb.classList.remove('open');document.body.style.overflow=''}
 editOpenedWork.onclick=()=>{
   const i=works.findIndex(w=>w.id===editOpenedWork.dataset.workId);
   if(i<0||!canEdit())return;
-  closeLb();openManagerOnTab('images');renderCategoryEditor();renderEditor();
+  closeLb();openManagerOnTab('images',true);renderCategoryEditor();renderEditor();
   const row=workList.querySelector(`[data-work-id="${CSS.escape(works[i].id)}"]`);if(!row)return;
   row.closest('.work-cat-block')?.classList.remove('is-collapsed');
   row.classList.add('editing');row.scrollIntoView({block:'center'});row.querySelector('input[type="file"]')?.focus();
@@ -2183,7 +2227,7 @@ async function save(){
 }
 
 function enter(){
-  const t=document.getElementById('manageToggle');if(t?.getAttribute('aria-expanded')==='true')t.click();
+  closeManagerPanel();
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
   applySavedPanelPos('ve-dock');applySavedPanelPos('ve-layers');
   msg('Trascina/ridimensiona pannelli · Clicca elementi');
