@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FernanZ's Portfolio</title>
-<meta name="description" content="FernanZ 的个人插画与速写作品集">
+<title>Portfolio di FernanZ</title>
+<meta name="description" content="Portfolio personale di illustrazioni e速写/sketch di FernanZ">
 <meta name="theme-color" content="#121110">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FernanZ's Portfolio">
-<meta property="og:description" content="FernanZ 的个人插画与速写作品集">
+<meta property="og:title" content="Portfolio di FernanZ">
+<meta property="og:description" content="Portfolio personale di illustrazioni e schizzi di FernanZ">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23c8a24a' font-family='Georgia,serif'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -262,27 +262,27 @@ body.ve .ci.sel .ch{display:block}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"FernanZ 的个人插画与速写作品集"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e schizzi di FernanZ"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
 
 <header><div class="wrap">
   <div class="kicker" id="siteKicker">Portfolio · 2026</div>
-  <h1 id="siteTitle">速写与插画
+  <h1 id="siteTitle">Schizzi e illustrazioni
 Sketch Works</h1>
-  <p class="sub" id="siteSubtitle">一组以数字速写为主的练习与创作：人物、动物、静物与想象。持续更新中。</p>
+  <p class="sub" id="siteSubtitle">Una raccolta di esercizi e creazioni basate su schizzi digitali: figure, animali, nature morte e immaginazione. In costante aggiornamento.</p>
   <nav id="filters">
-    <button data-f="all" class="on">全部</button>
-    <button data-f="num">编号系列</button>
-    <button data-f="study">速写练习</button>
+    <button data-f="all" class="on">Tutte</button>
+    <button data-f="num">Serie numerata</button>
+    <button data-f="study">Studio</button>
   </nav>
   <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
 <main id="main" tabindex="-1"><div class="wrap">
-  <section class="showcase" aria-label="Floating artwork preview">
-    <p class="showcase-hint" id="showcaseHint">Floating preview · New works every 30 seconds · Click an image to open</p>
+  <section class="showcase" aria-label="Anteprima fluttuante delle opere">
+    <p class="showcase-hint" id="showcaseHint">Anteprima fluttuante · Nuove opere ogni 30 secondi · Clicca un’immagine per aprirla</p>
     <div id="floatStage"></div>
   </section>
   <div class="block-preview-list" id="blockPreviewList"></div>
@@ -370,21 +370,21 @@ Sketch Works</h1>
 </div></main>
 
 <footer><div class="wrap">
-  <p><b id="footerAboutTitle" style="color:var(--ink)">关于我</b> — <span id="footerAboutText">在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。</span></p>
+  <p><b id="footerAboutTitle" style="color:var(--ink)">Chi sono</b> — <span id="footerAboutText">Scrivi qui una breve presentazione: chi sei, su cosa lavori e quali strumenti usi (ad esempio iPad + Procreate).</span></p>
   <p>Contatti: <a id="contactEmail" href="mailto:Fernandozhiyu.zhu@gmail.com">Fernandozhiyu.zhu@gmail.com</a> ・ Social: <a id="instagramLink" href="#">Instagram</a></p>
-  <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 FernanZ · 本站所有作品版权归原作者所有，请勿商用。</p>
+  <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.</p>
 </div></footer>
 
 <div id="lb" role="dialog" aria-modal="true">
-  <button class="close" aria-label="关闭">×</button>
+  <button class="close" aria-label="Chiudi">×</button>
   <div class="lb-stage">
     <img id="lbImg" src="" alt="">
     <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
   </div>
   <div class="bar">
-    <button id="prev" aria-label="上一张">‹</button>
+    <button id="prev" aria-label="Precedente">‹</button>
     <div><span id="lbTitle"></span><br><span id="count"></span><br><span id="lbDescription" class="description"></span></div>
-    <button id="next" aria-label="下一张">›</button>
+    <button id="next" aria-label="Successiva">›</button>
   </div>
 </div>
 
@@ -397,14 +397,14 @@ const defaultCategories=[
 ];
 const defaultSiteSettings={
   kicker:'Portfolio · 2026',
-  title:'速写与插画\nSketch Works',
-  subtitle:'一组以数字速写为主的练习与创作：人物、动物、静物与想象。持续更新中。',
-  showcaseHint:'Floating preview · New works every 30 seconds · Click an image to open',
-  aboutTitle:'关于我',
-  aboutText:'在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。',
+  title:'Schizzi e illustrazioni\nSketch Works',
+  subtitle:'Una raccolta di esercizi e creazioni basate su schizzi digitali: figure, animali, nature morte e immaginazione. In costante aggiornamento.',
+  showcaseHint:'Anteprima fluttuante · Nuove opere ogni 30 secondi · Clicca un’immagine per aprirla',
+  aboutTitle:'Chi sono',
+  aboutText:'Scrivi qui una breve presentazione: chi sei, su cosa lavori e quali strumenti usi (ad esempio iPad + Procreate).',
   contactEmail:'Fernandozhiyu.zhu@gmail.com',
   instagramUrl:'',
-  copyright:'© 2026 FernanZ · 本站所有作品版权归原作者所有，请勿商用。',
+  copyright:'© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.',
   blocks:[],
   canvas:[],
   columns:3,
@@ -427,7 +427,6 @@ const floatPositions = [
   {left:'53%',top:'20%',x:'-16px',y:'32px',rotation:'-7deg',endRotation:'5deg',duration:'7.2s',delay:'-2.1s'},
   {left:'66%',top:'40%',x:'20px',y:'-20px',rotation:'11deg',endRotation:'-1deg',duration:'6.2s',delay:'-4.4s'}
 ];
-let showcaseStart=0;
 window.setInterval(()=>{
   if(!works.length)return;
   floatCards.forEach((card,slot)=>{
@@ -444,7 +443,7 @@ window.setInterval(()=>{
       img.alt=w.title;
       card.dataset.workId=w.id;
       card.dataset.workIndex=works.indexOf(w);
-      card.setAttribute('aria-label',`Open ${w.title}`);
+      card.setAttribute('aria-label',`Apri ${w.title}`);
       card.classList.remove('changing');
     },250);
   });
@@ -475,7 +474,7 @@ function renderGallery(){
       card.dataset.category=category.id;
       card.dataset.workId=w.id;
       card.dataset.workIndex=works.indexOf(w);
-      card.setAttribute('aria-label',`Open ${w.title}`);
+      card.setAttribute('aria-label',`Apri ${w.title}`);
       card.style.cssText=`--left:${position.left};--top:${position.top};--drift-x:${position.x};--drift-y:${position.y};--rotation:${position.rotation};--end-rotation:${position.endRotation};--duration:${position.duration};--delay:${position.delay};z-index:${floatPositions.length-i}`;
       const img=document.createElement('img');
       img.src=w.src;
@@ -969,7 +968,7 @@ function numberedTag(categoryId,value,exceptId=null){
   return '#'+String(number).padStart(2,'0');
 }
 function tagForWork(categoryId,numberValue,exceptId=null){
-  if(categoryId==='study'&&!numberValue.trim())return 'Study';
+  if(categoryId==='study'&&!numberValue.trim())return 'Studio';
   return numberedTag(categoryId,numberValue,exceptId);
 }
 function categorySelect(category){
@@ -1147,7 +1146,7 @@ function renderEditor(){
         works[index]=data;
         renderGallery();
         numberInput.value=numberFromTag(data.tag)||'';
-        rowStatus.textContent=data.tag==='Study'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
+        rowStatus.textContent=data.tag==='Studio'?'Salvato · Senza numero':`Numero salvato: ${data.tag}`;
         setEditorStatus(`Numero aggiornato per “${data.title}”.`);
       }catch(error){
         rowStatus.textContent=`Numero non salvato: ${error.message}`;
@@ -1452,7 +1451,7 @@ document.getElementById('uploadForm').onsubmit=async event=>{
       let uploaded;
       try{
         uploaded=await uploadImage(file);
-        const tag=category==='study'&&!numberInput.value?'Study':numberedTag(category,String(firstNumber+index));
+        const tag=category==='study'&&!numberInput.value?'Studio':numberedTag(category,String(firstNumber+index));
         const fileTitle=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine';
         const work={
           id:crypto.randomUUID(),
@@ -1492,9 +1491,16 @@ const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),
       lbDescription=document.getElementById('lbDescription'),
       editOpenedWork=document.getElementById('editOpenedWork');
 let cur=0;
-function open(i){cur=i;show();lb.classList.add('open');document.body.style.overflow='hidden'}
-function show(){const w=works[cur],category=categories.find(item=>item.id===workCategoryId(w));
-  lbImg.src=w.src;lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
+function open(i){
+  if(!works.length||i<0||i>=works.length)return;
+  cur=i;show();lb.classList.add('open');document.body.style.overflow='hidden';
+}
+function show(){
+  const w=works[cur];
+  if(!w)return;
+  const category=categories.find(item=>item.id===workCategoryId(w));
+  lbImg.src=w.src;lbImg.alt=w.title;
+  lbTitle.textContent=w.title+'  '+(category&&!category.is_system?`${category.name} · `:'')+w.tag;
   count.textContent=(cur+1)+' / '+works.length;lbDescription.textContent=w.description||'';
   editOpenedWork.hidden=!['admin','editor'].includes(currentRole);
   editOpenedWork.dataset.workId=w.id;
@@ -1517,8 +1523,8 @@ editOpenedWork.onclick=()=>{
   window.setTimeout(()=>row.classList.remove('editing'),2500);
 };
 function close(){lb.classList.remove('open');document.body.style.overflow=''}
-document.getElementById('prev').onclick=e=>{e.stopPropagation();cur=(cur-1+works.length)%works.length;show()};
-document.getElementById('next').onclick=e=>{e.stopPropagation();cur=(cur+1)%works.length;show()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();if(!works.length)return;cur=(cur-1+works.length)%works.length;show()};
+document.getElementById('next').onclick=e=>{e.stopPropagation();if(!works.length)return;cur=(cur+1)%works.length;show()};
 document.querySelector('#lb .close').onclick=close;
 lb.onclick=e=>{if(e.target===lb)close()};
 document.addEventListener('keydown',e=>{
@@ -1791,7 +1797,7 @@ function meta(){
   let m=$('#metaLine');
   if(!m){m=mk('p','metaLine');m.className='meta';$('#siteSubtitle').after(m)}
   const n=typeof works!=='undefined'?works.length:0;
-  m.textContent=n?`${n} opere`:'';m.hidden=!n;
+  m.textContent=n?`${n} ${n===1?'opera':'opere'}`:'';m.hidden=!n;
 }
 /* sezione contatto */
 const cta=document.createElement('section');cta.className='cta';cta.id='cta';
@@ -1849,9 +1855,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const idxOf=w=>works.indexOf(w);
 /* ventaglio nell'intestazione */
 const fan=mk('div','fan');fan.hidden=true;$('#siteTitle').after(fan);
-const WORDS=['IMMAGINI','人物','STORIE','静物','SKETCH','MOSTRI'];
+const WORDS=['IMMAGINI','PERSONE','STORIE','OGGETTI','SCHIZZI','MOSTRI'];
 const wl=mk('div','wl');wl.setAttribute('aria-hidden','true');
-wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span><span>, ecc</span>';
+wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span><span>, ecc.</span>';
 fan.after(wl);
 let wi=0;const ws=wl.querySelector('.w');
 if(!reduce)setInterval(()=>{
@@ -1922,64 +1928,4 @@ const abT=$('#abT'),abP=$('#abP');let spans=[],last=[];
 function syncAbout(){
   const t=(siteSettings.aboutText||'').trim();abT.textContent=(siteSettings.aboutTitle||'Informazioni').trim();about.hidden=!t;
   if(abP.dataset.t!==t){
-    abP.dataset.t=t;abP.textContent='';const sp=/\s/.test(t);
-    (sp?t.split(/\s+/):Array.from(t)).forEach(p=>{const s=document.createElement('span');s.textContent=sp?p+' ':p;abP.append(s)});
-    spans=[...abP.children];last=[];
-  }
-  fill();
-}
-function fill(){
-  if(about.hidden||!spans.length)return;
-  const r=abP.getBoundingClientRect(),vh=innerHeight,p=clamp((vh*.85-r.top)/(r.height+vh*.25),0,1),n=spans.length;
-  spans.forEach((s,i)=>{const v=clamp(p*(n+8)-i,0,1).toFixed(2);if(last[i]!==v){last[i]=v;s.style.opacity=(.16+.84*v).toFixed(2)}});
-}
-/* contatto gigante */
-cta.innerHTML='<div class="wrap"><a class="cta-giant" id="ctaMail" href="#">Contatto</a><p class="cta-links"><a id="ctaEmailTxt" href="#"></a><a id="ctaIg" target="_blank" rel="noopener noreferrer">Instagram</a></p></div>';
-function syncCta2(){
-  const m=siteSettings.contactEmail||'',a=$('#ctaEmailTxt');a.textContent=m;a.href='mailto:'+m;
-  const ig=typeof safeExternalUrl==='function'?safeExternalUrl(siteSettings.instagramUrl):'';
-  $('#ctaIg').hidden=!ig;if(ig)$('#ctaIg').href=ig;
-}
-/* parallasse delle card (colonne a velocità diverse) + inclinazione al mouse */
-const SP=[.06,-.06,.03,-.03];
-function parallax(){
-  if(reduce||body.classList.contains('ve'))return;
-  const vh=innerHeight,groups=new Map();
-  document.querySelectorAll('.card.live:not(.hide)').forEach(c=>{const g=c.parentElement;(groups.get(g)||groups.set(g,[]).get(g)).push(c)});
-  const jobs=[];
-  groups.forEach((cards,g)=>{
-    const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').length);
-    cards.forEach((c,i)=>{
-      const r=c.getBoundingClientRect(),py0=c._py||0,dy=r.top+r.height/2-py0-vh/2;
-      if(Math.abs(dy)>vh*1.3)return;
-      jobs.push([c,clamp(-dy*SP[(i%cols)%4],-50,50)]);
-    });
-  });
-  jobs.forEach(([c,py])=>{c._py=py;c.style.setProperty('--py',py.toFixed(1)+'px')});
-}
-let pt=false;
-addEventListener('scroll',()=>{if(pt)return;pt=true;requestAnimationFrame(()=>{pt=false;parallax();fill()})},{passive:true});
-document.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse'||!e.target.closest)return;
-  const c=e.target.closest('.card');if(!c)return;
-  const r=c.getBoundingClientRect();
-  c.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*10).toFixed(1)+'deg');
-  c.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5)*10).toFixed(1)+'deg');
-},{passive:true});
-/* cursore "Apri" */
-if(mm('(hover:hover) and (pointer:fine)')){
-  const cur=mk('div');cur.id='cur';cur.textContent='Apri';body.append(cur);body.classList.add('has-cur');
-  addEventListener('pointermove',e=>{
-    cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
-    cur.classList.toggle('on',!body.classList.contains('ve')&&!!e.target.closest?.('.card,.fan-card,.fi,.float-card'));
-  },{passive:true});
-}
-/* aggiornamenti */
-let raf=0;
-new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{build();parallax()})}).observe($('main'),{childList:true,subtree:true});
-const _a3=applySiteSettings;applySiteSettings=function(){_a3();syncAbout();syncCta2()};
-build();syncAbout();syncCta2();parallax();
-})();
-</script>
-</body>
-</html>
+    ab
