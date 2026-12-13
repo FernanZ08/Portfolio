@@ -48,7 +48,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button.primary{background:var(--accent);border-color:var(--accent);color:#121110;font-weight:600}
 .editor-button.primary:hover{filter:brightness(1.06);color:#121110}
-.editor-button:disabled{opacity:.55;cursor:wait}
+.editor-button:disabled{opacity:.45;cursor:not-allowed}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
 #uploadStatus{grid-column:1/-1;margin:0}
 #editorTools[hidden],#loginForm[hidden],#logoutButton[hidden]{display:none}
@@ -93,6 +93,9 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .work-cat-items{display:grid;gap:10px;margin-top:10px}
 .work-cat-block.is-collapsed .work-cat-items{display:none}
 .work-cat-block.is-collapsed .work-cat-header{padding-bottom:0;border-bottom:0}
+.work-layer-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.layer-badge{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:3px 7px;border-radius:999px;letter-spacing:.04em}
+.quick-move-cat{background:#121110;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:11px;padding:6px 8px;max-width:155px}
 .block-manager{padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(18,17,16,.35)}
 .block-manager h3{font-size:16px;margin-bottom:10px}
 .block-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -121,8 +124,8 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .work-row label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
 .work-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .work-fields .description-field,.work-fields .replace-field,.work-fields .row-status{grid-column:1/-1}
-.work-actions{display:flex;gap:8px;flex-wrap:wrap}
-.work-actions .reorder-button{min-width:38px;padding-inline:9px}
+.work-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.work-actions .reorder-button{min-width:38px;padding-inline:8px}
 .row-status{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .card .cap{gap:12px}
 .card .cap .work-caption{min-width:0}
@@ -864,7 +867,7 @@ function previewActiveSiteForm(){
   const form=document.getElementById('siteSettingsForm');
   syncFormToSiteSettings(form);
   applySiteSettings();
-  setEditorStatus('Anteprima aggiornata dal vivo. Clicca “Salva tutto il sito” per renderla permanente.');
+  setEditorStatus('Anteprima aggiornata dal vivo. Clicca “Salva tutto il sito” (o Ctrl/Cmd+S) per renderla permanente.');
 }
 function exportSiteSettingsJson(){
   const form=document.getElementById('siteSettingsForm');
@@ -1203,6 +1206,18 @@ document.getElementById('siteSettingsForm').onsubmit=async event=>{
   applySiteSettings();
   setEditorStatus('Testi e aspetto aggiornati.');
 };
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    if(!['admin','editor'].includes(currentRole))return;
+    const siteTabActive=document.querySelector('[data-admin-tab="site"]')?.classList.contains('active');
+    const blocksTabActive=document.querySelector('[data-site-subtab="blocks"]')?.classList.contains('active');
+    if(!manager.hidden&&siteTabActive){
+      e.preventDefault();
+      if(blocksTabActive)persistBlocksOnly();
+      else document.getElementById('siteSettingsForm')?.requestSubmit();
+    }
+  }
+});
 async function loadUsers(){
   if(currentRole!=='admin')return;
   const list=document.getElementById('userList');
@@ -1442,6 +1457,28 @@ function syncUploadPreview(){
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
 const collapsedCatBlocks=new Set();
+async function quickMoveWorkCategory(workId,targetCatId){
+  const index=works.findIndex(w=>w.id===workId);
+  if(index<0)return;
+  const current=works[index];
+  const oldCat=workCategoryId(current);
+  if(oldCat===targetCatId)return;
+  const targetCat=categories.find(c=>c.id===targetCatId);
+  const tag=tagForWork(targetCatId,'',current.id);
+  if(!supabaseClient){
+    works[index]={...current,category:targetCatId,tag};
+    renderGallery();renderCategoryEditor();renderEditor();
+    setEditorStatus(`“${current.title}” spostata in “${targetCat?.name||targetCatId}” (anteprima).`);
+    return;
+  }
+  const {data,error}=await supabaseClient.from('works').update({category:targetCatId,tag}).eq('id',current.id).select('*').single();
+  if(error){setEditorStatus(`Spostamento categoria non riuscito: ${error.message}`);renderEditor();return}
+  works[index]={...current,...data,note_tag:data.note_tag??current.note_tag??''};
+  renderGallery();
+  renderCategoryEditor();
+  renderEditor();
+  setEditorStatus(`“${current.title}” spostata in “${targetCat?.name||targetCatId}”.`);
+}
 function buildWorkRow(work,index){
   const wCat=workCategoryId(work);
   const row=document.createElement('div');
@@ -1497,9 +1534,48 @@ function buildWorkRow(work,index){
   fileInput.type='file';
   fileInput.accept='image/jpeg,image/png,image/webp,image/gif';
   replaceLabel.appendChild(fileInput);
+  const layerBar=document.createElement('div');
+  layerBar.className='work-layer-controls';
+  const layerBadge=document.createElement('span');
+  layerBadge.className='layer-badge';
+  layerBadge.textContent=`Livello #${index+1} · pos ${work.position}`;
+  const layerUpBtn=document.createElement('button');
+  layerUpBtn.type='button';
+  layerUpBtn.className='editor-button reorder-button';
+  layerUpBtn.textContent='↑ Livello su';
+  layerUpBtn.title='Porta l’opera un livello più in alto (stile livelli Procreate)';
+  layerUpBtn.disabled=index===0;
+  layerUpBtn.onclick=()=>moveWork(index,-1);
+  const layerDownBtn=document.createElement('button');
+  layerDownBtn.type='button';
+  layerDownBtn.className='editor-button reorder-button';
+  layerDownBtn.textContent='↓ Livello giù';
+  layerDownBtn.title='Porta l’opera un livello più in basso (stile livelli Procreate)';
+  layerDownBtn.disabled=index===works.length-1;
+  layerDownBtn.onclick=()=>moveWork(index,1);
+  const quickCatSel=document.createElement('select');
+  quickCatSel.className='quick-move-cat';
+  quickCatSel.setAttribute('aria-label',`Sposta ${work.title} in categoria`);
+  const placeholderOpt=document.createElement('option');
+  placeholderOpt.value='';
+  placeholderOpt.textContent='Sposta in categoria…';
+  quickCatSel.appendChild(placeholderOpt);
+  categories.filter(c=>c.id!==wCat).forEach(c=>{
+    const opt=document.createElement('option');
+    opt.value=c.id;
+    opt.textContent=`→ ${c.name}`;
+    quickCatSel.appendChild(opt);
+  });
+  quickCatSel.onchange=()=>{
+    if(!quickCatSel.value)return;
+    const target=quickCatSel.value;
+    quickCatSel.value='';
+    quickMoveWorkCategory(work.id,target);
+  };
+  layerBar.append(layerBadge,layerUpBtn,layerDownBtn,quickCatSel);
   const fields=document.createElement('div');
   fields.className='work-fields';
-  fields.append(titleLabel,categoryLabel,numberLabel,noteLabel,descriptionLabel,replaceLabel);
+  fields.append(titleLabel,categoryLabel,numberLabel,noteLabel,descriptionLabel,replaceLabel,layerBar);
   const actions=document.createElement('div');
   actions.className='work-actions';
   const saveButton=document.createElement('button');
@@ -1578,20 +1654,6 @@ function buildWorkRow(work,index){
       }
     }
   };
-  const moveUpButton=document.createElement('button');
-  moveUpButton.type='button';
-  moveUpButton.className='editor-button reorder-button';
-  moveUpButton.textContent='Prima';
-  moveUpButton.title='Sposta l’immagine prima';
-  moveUpButton.disabled=index===0;
-  moveUpButton.onclick=()=>moveWork(index,-1);
-  const moveDownButton=document.createElement('button');
-  moveDownButton.type='button';
-  moveDownButton.className='editor-button reorder-button';
-  moveDownButton.textContent='Dopo';
-  moveDownButton.title='Sposta l’immagine dopo';
-  moveDownButton.disabled=index===works.length-1;
-  moveDownButton.onclick=()=>moveWork(index,1);
   const deleteButton=document.createElement('button');
   deleteButton.type='button';
   deleteButton.className='editor-button danger';
@@ -1615,7 +1677,7 @@ function buildWorkRow(work,index){
       setEditorStatus(`Eliminazione non riuscita: ${error.message}`);
     }
   };
-  actions.append(moveUpButton,moveDownButton,saveButton,deleteButton,rowStatus);
+  actions.append(saveButton,deleteButton,rowStatus);
   row.append(image,fields,actions);
   return row;
 }
@@ -1735,9 +1797,9 @@ async function moveWork(index,direction){
     works.sort((a,b)=>a.position-b.position);
     renderGallery();
     renderEditor();
-    setEditorStatus(`Ordine aggiornato: “${current.title}” è stato spostato ${direction<0?'prima':'dopo'}.`);
+    setEditorStatus(`Livello aggiornato: “${current.title}” spostato ${direction<0?'su':'giù'}.`);
   }catch(error){
-    setEditorStatus(`Ordine non modificato: ${error.message}`);
+    setEditorStatus(`Livello non modificato: ${error.message}`);
   }
 }
 async function uploadImage(file){
