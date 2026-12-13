@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="it">
+<html lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title> FernanZ's Portfolio</title>
-<meta name="description" content="个人插画与速写作品集">
+<title>FernanZ's Portfolio</title>
+<meta name="description" content="FernanZ 的个人插画与速写作品集">
+<meta name="theme-color" content="#121110">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FernanZ's Portfolio">
+<meta property="og:description" content="FernanZ 的个人插画与速写作品集">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23c8a24a' font-family='Georgia,serif'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 :root{--bg:#121110;--panel:#1c1a18;--ink:#e8e2d8;--muted:#9a917f;--accent:#c8a24a;--line:#2c2926;--site-max-width:1120px;--gallery-columns:3}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -240,8 +247,8 @@ Sketch Works</h1>
 
 <footer><div class="wrap">
   <p><b id="footerAboutTitle" style="color:var(--ink)">关于我</b> — <span id="footerAboutText">在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。</span></p>
-  <p>Contatti: <a id="contactEmail" href="mailto:you@example.com">you@example.com</a> ・ Social: <a id="instagramLink" href="#">Instagram</a></p>
-  <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。</p>
+  <p>Contatti: <a id="contactEmail" href="mailto:Fernandozhiyu.zhu@gmail.com">Fernandozhiyu.zhu@gmail.com</a> ・ Social: <a id="instagramLink" href="#">Instagram</a></p>
+  <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 FernanZ · 本站所有作品版权归原作者所有，请勿商用。</p>
 </div></footer>
 
 <div id="lb" role="dialog" aria-modal="true">
@@ -257,110 +264,9 @@ Sketch Works</h1>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script>
-const defaultWorks = [
-  {
-    "src": "images/01-apple.jpg",
-    "title": "Apple",
-    "tag": "#01"
-  },
-  {
-    "src": "images/02-scale.jpg",
-    "title": "秤 · Scale",
-    "tag": "#02"
-  },
-  {
-    "src": "images/03-miniature.jpg",
-    "title": "Miniature",
-    "tag": "#03"
-  },
-  {
-    "src": "images/04-study-fly.jpg",
-    "title": "无题速写 · Fly",
-    "tag": "Study"
-  },
-  {
-    "src": "images/05-smack.jpg",
-    "title": "Smack",
-    "tag": "#05"
-  },
-  {
-    "src": "images/06-study-mouth.jpg",
-    "title": "无题速写 · Mouth",
-    "tag": "Study"
-  },
-  {
-    "src": "images/07-flow.jpg",
-    "title": "Flow",
-    "tag": "#07"
-  },
-  {
-    "src": "images/08-ring.jpg",
-    "title": "Ring",
-    "tag": "#08"
-  },
-  {
-    "src": "images/09-study-eye.jpg",
-    "title": "无题速写 · Gaze",
-    "tag": "Study"
-  },
-  {
-    "src": "images/10-ram.jpg",
-    "title": "Ram",
-    "tag": "#10"
-  },
-  {
-    "src": "images/11-sour.jpg",
-    "title": "Sour",
-    "tag": "#11"
-  },
-  {
-    "src": "images/12-rescue.jpg",
-    "title": "Rescue",
-    "tag": "#12"
-  },
-  {
-    "src": "images/13-study-figure.jpg",
-    "title": "无题速写 · Figure",
-    "tag": "Study"
-  },
-  {
-    "src": "images/14-war-lie.jpg",
-    "title": "War / Lie",
-    "tag": "#14"
-  },
-  {
-    "src": "images/15-study-yellow.jpg",
-    "title": "无题速写 · Yellow",
-    "tag": "Study"
-  },
-  {
-    "src": "images/16-gangly.jpg",
-    "title": "Gangly",
-    "tag": "#16"
-  },
-  {
-    "src": "images/17-contraption.jpg",
-    "title": "Contraption",
-    "tag": "#17"
-  },
-  {
-    "src": "images/18-flightless.jpg",
-    "title": "Flightless",
-    "tag": "#18"
-  },
-  {
-    "src": "images/19-confused.jpg",
-    "title": "Confused",
-    "tag": "#19"
-  },
-  {
-    "src": "images/20-lounge.jpg",
-    "title": "Lounge",
-    "tag": "#20"
-  }
-];
+const defaultWorks = [];
 const defaultCategories=[
   {id:'num',name:'Serie numerata',position:0,is_system:true},
   {id:'study',name:'Studio',position:1,is_system:true}
@@ -372,9 +278,9 @@ const defaultSiteSettings={
   showcaseHint:'Floating preview · New works every 30 seconds · Click an image to open',
   aboutTitle:'关于我',
   aboutText:'在这里写一段自我介绍：你是谁、创作方向、使用的工具（如 iPad + Procreate）。',
-  contactEmail:'you@example.com',
+  contactEmail:'Fernandozhiyu.zhu@gmail.com',
   instagramUrl:'',
-  copyright:'© 2026 你的名字 · 本站所有作品版权归原作者所有，请勿商用。',
+  copyright:'© 2026 FernanZ · 本站所有作品版权归原作者所有，请勿商用。',
   blocks:[],
   columns:3,
   maxWidth:1120,
@@ -473,6 +379,7 @@ function renderGallery(){
       c.style.cssText=`--gallery-x:${drift.x};--gallery-y:${drift.y};--gallery-rotation:${drift.rotation};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
       const img=document.createElement('img');
       img.loading='lazy';
+      img.decoding='async';
       img.src=w.src;
       img.alt=w.title;
       const caption=document.createElement('figcaption');
@@ -1285,6 +1192,12 @@ async function loadWorks(seedIfEmpty=false){
         return;
       }
       initialWorks=legacy;
+    }
+    if(!initialWorks.length){
+      works=[];
+      renderGallery();
+      renderEditor();
+      return;
     }
     const seed=[];
     const uploadedPaths=[];
