@@ -48,6 +48,13 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #manager{position:fixed;top:64px;right:20px;z-index:41;width:min(650px,calc(100vw - 40px));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.65)}
 #manager[hidden]{display:none}
 #manager h2{font-size:20px;margin-bottom:8px}
+.panel-drag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:-4px -4px 12px;border:1px dashed rgba(200,162,74,.35);border-radius:8px;background:rgba(18,17,16,.55);color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.panel-drag-bar:hover,.panel-drag-bar.dragging{border-color:var(--accent);color:var(--accent)}
+.panel-drag-bar.dragging{cursor:grabbing}
+.panel-drag-grip{font-size:13px;line-height:1;color:var(--accent)}
+.ve-dock-grip{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:8px;border:1px dashed rgba(200,162,74,.4);color:var(--accent);font-size:13px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ve-dock-grip:hover,.ve-dock-grip.dragging{background:rgba(200,162,74,.14);border-color:var(--accent)}
+.ve-dock-grip.dragging{cursor:grabbing}
 .manager-note,.editor-status{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 14px}
 .upload-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .editor-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
@@ -315,6 +322,7 @@ body.ve #ve-guides{display:block}
 .ve-guide-y{position:fixed;left:0;right:0;top:50%;height:1px;background:rgba(200,162,74,.25);transform:translateY(-50%)}
 #ve-tg{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--accent);color:#121110;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #ve-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:96vw;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+#ve-dock.is-free-pos{transform:none}
 #ve-dock[hidden],#ve-ins[hidden],#ve-layers[hidden],#ve-tg[hidden]{display:none}
 .ve-b{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;cursor:pointer}
 .ve-b:hover{border-color:var(--accent);color:var(--accent)}
@@ -328,7 +336,9 @@ body.ve #ve-guides{display:block}
 #ve-ins input[type=color]{height:34px;padding:2px}
 #ve-ins .acts{display:flex;flex-wrap:wrap;gap:6px}
 #ve-layers{position:fixed;left:12px;top:12px;width:326px;max-height:calc(100dvh - 92px);overflow:auto;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
-.ve-layer-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ve-layer-head{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 4px;border-radius:6px}
+.ve-layer-head:hover,.ve-layer-head.dragging{background:rgba(200,162,74,.1)}
+.ve-layer-head.dragging{cursor:grabbing}
 .ve-layer-sub{font-size:11px;color:var(--muted);line-height:1.4}
 .ve-layer-list{display:flex;flex-direction:column;gap:5px;position:relative}
 .ve-layer-item{display:grid;grid-template-columns:auto 36px minmax(0,1fr) auto auto auto;gap:5px;align-items:center;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:#121110;font-size:12px;transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .15s,background .15s,box-shadow .18s,opacity .15s}
@@ -384,6 +394,10 @@ Sketch Works</h1>
   </section>
   <div class="block-preview-list" id="blockPreviewList"></div>
   <section id="manager" hidden aria-labelledby="managerTitle">
+    <div class="panel-drag-bar" id="managerDragBar" title="Trascina per spostare Modifica sito · Doppio clic per centrare/ripristinare">
+      <span><span class="panel-drag-grip">⋮⋮</span> Modifica sito</span>
+      <span>Trascina</span>
+    </div>
     <h2 id="managerTitle">Accedi</h2>
     <p class="manager-note" id="managerNote" hidden></p>
     <form class="upload-form" id="loginForm">
@@ -803,6 +817,7 @@ document.getElementById('manageToggle').onclick=e=>{
   const expanded=e.currentTarget.getAttribute('aria-expanded')==='true';
   e.currentTarget.setAttribute('aria-expanded',String(!expanded));
   manager.hidden=expanded;
+  if(!expanded&&typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
   e.currentTarget.textContent=expanded
     ?(currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi')
     :'Chiudi';
@@ -2248,6 +2263,7 @@ editOpenedWork.onclick=()=>{
   if(index<0||!['admin','editor'].includes(currentRole))return;
   close();
   manager.hidden=false;
+  if(typeof window.fzSyncPanelPos==='function')window.fzSyncPanelPos('manager');
   const toggle=document.getElementById('manageToggle');
   toggle.setAttribute('aria-expanded','true');
   toggle.textContent='Chiudi';
@@ -2288,7 +2304,7 @@ if(!isConfigured){
 }
 </script>
 <script>
-/* Editor visuale: livello libero + video + opere/anteprime/facciata + livelli con anteprima e trascinamento solo sui 6 puntini */
+/* Editor visuale: livello libero + video + opere/anteprime/facciata + livelli con anteprima e trascinamento */
 (function(){
 const W=1200,GRID=8;
 const uid=()=>'c'+crypto.randomUUID().slice(0,8);
@@ -2354,7 +2370,7 @@ const K=()=>document.documentElement.clientWidth/W;
 const layer=document.createElement('div');layer.id='cv';document.body.append(layer);
 const guides=document.createElement('div');guides.id='ve-guides';guides.innerHTML='<div class="ve-guide-x"></div><div class="ve-guide-y"></div>';
 const dock=document.createElement('div');dock.id='ve-dock';dock.hidden=true;
-dock.innerHTML='<button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
+dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip" title="Trascina barra · Doppio clic per centrare">⋮⋮</span><button class="ve-b" data-a="text">+ Testo</button><button class="ve-b" data-a="logo">+ Logo</button><button class="ve-b" data-a="img">+ Immagine</button><button class="ve-b" data-a="video">+ Video</button><button class="ve-b" data-a="rect">+ Forma</button><button class="ve-b" data-a="circle">+ Cerchio</button><button class="ve-b" data-a="btn">+ Pulsante</button><button class="ve-b" data-a="undo" title="Annulla (Ctrl+Z)">↶</button><span id="ve-msg"></span><button class="ve-b pri" data-a="save">Salva</button><button class="ve-b" data-a="exit">Esci</button>';
 const ins=document.createElement('div');ins.id='ve-ins';ins.hidden=true;
 const layersPanel=document.createElement('aside');layersPanel.id='ve-layers';layersPanel.hidden=true;layersPanel.setAttribute('aria-label','Elementi e sovrapposizione');
 const tg=document.createElement('button');tg.id='ve-tg';tg.type='button';tg.hidden=true;tg.textContent='✎ Editor visuale';
@@ -2364,6 +2380,116 @@ document.body.append(guides,dock,ins,layersPanel,tg,file,videoFile);
 const msg=t=>{dock.querySelector('#ve-msg').textContent=t};
 const markDirty=()=>{dirty=true;msg('Modifiche non salvate')};
 const snap=()=>{const s=JSON.stringify({c:items(),d:overrides()});if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>60)undo.shift()};
+
+/* --- TRASCINAMENTO SCHERMATE (#manager, #ve-layers, #ve-ins, #ve-dock) --- */
+const PANEL_POS_KEY='fz.panels.pos.v1';
+let savedPanelPos={};
+try{const raw=JSON.parse(localStorage.getItem(PANEL_POS_KEY)||'{}');if(raw&&typeof raw==='object')savedPanelPos=raw}catch(e){}
+const persistPanelPos=()=>{try{localStorage.setItem(PANEL_POS_KEY,JSON.stringify(savedPanelPos))}catch(e){}};
+
+function clampPanelCoords(panel,left,top){
+  const pad=8;
+  const rect=panel.getBoundingClientRect();
+  const w=rect.width||panel.offsetWidth||260;
+  const h=rect.height||panel.offsetHeight||120;
+  const maxL=Math.max(pad,window.innerWidth-w-pad);
+  const maxT=Math.max(pad,window.innerHeight-h-pad);
+  return {
+    left:Math.round(Math.min(maxL,Math.max(pad,left))),
+    top:Math.round(Math.min(maxT,Math.max(pad,top)))
+  };
+}
+
+function applySavedPanelPos(panelId){
+  const panel=document.getElementById(panelId);
+  if(!panel||panel.hidden)return;
+  const pos=savedPanelPos[panelId];
+  if(!pos||typeof pos.left!=='number'||typeof pos.top!=='number')return;
+  if(panelId==='ve-dock')panel.classList.add('is-free-pos');
+  panel.style.right='auto';
+  panel.style.bottom='auto';
+  panel.style.transform=panelId==='ve-dock'?'none':'';
+  const clamped=clampPanelCoords(panel,pos.left,pos.top);
+  panel.style.left=clamped.left+'px';
+  panel.style.top=clamped.top+'px';
+}
+
+function resetPanelPos(panelId){
+  const panel=document.getElementById(panelId);
+  delete savedPanelPos[panelId];
+  persistPanelPos();
+  if(!panel)return;
+  panel.style.left='';
+  panel.style.top='';
+  panel.style.right='';
+  panel.style.bottom='';
+  panel.style.transform='';
+  if(panelId==='ve-dock')panel.classList.remove('is-free-pos');
+  if(!panel.hidden)applySavedPanelPos(panelId);
+}
+
+window.fzSyncPanelPos=applySavedPanelPos;
+
+function makePanelDraggable(panel,handle,panelId,isInteractiveTarget){
+  if(!panel||!handle)return;
+  handle.addEventListener('dblclick',e=>{
+    if(isInteractiveTarget&&isInteractiveTarget(e.target))return;
+    e.stopPropagation();
+    resetPanelPos(panelId);
+  });
+  handle.addEventListener('pointerdown',e=>{
+    if(e.button!==0&&e.pointerType==='mouse')return;
+    if(isInteractiveTarget&&isInteractiveTarget(e.target))return;
+    e.stopPropagation();
+    const rect=panel.getBoundingClientRect();
+    const startX=e.clientX,startY=e.clientY;
+    const origLeft=rect.left,origTop=rect.top;
+    let moved=false;
+
+    const onMove=m=>{
+      const dx=m.clientX-startX,dy=m.clientY-startY;
+      if(!moved&&Math.hypot(dx,dy)<3){
+        moved=true;
+        if(panelId==='ve-dock')panel.classList.add('is-free-pos');
+        panel.style.right='auto';
+        panel.style.bottom='auto';
+        panel.style.transform=panelId==='ve-dock'?'none':'';
+        handle.classList.add('dragging');
+      }
+      if(!moved)return;
+      const clamped=clampPanelCoords(panel,origLeft+dx,origTop+dy);
+      panel.style.left=clamped.left+'px';
+      panel.style.top=clamped.top+'px';
+      savedPanelPos[panelId]=clamped;
+    };
+
+    const onUp=()=>{
+      window.removeEventListener('pointermove',onMove);
+      window.removeEventListener('pointerup',onUp);
+      window.removeEventListener('pointercancel',onUp);
+      handle.classList.remove('dragging');
+      if(moved)persistPanelPos();
+    };
+
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+    window.addEventListener('pointercancel',onUp);
+  });
+}
+
+const managerEl=document.getElementById('manager');
+const managerDragBar=document.getElementById('managerDragBar');
+makePanelDraggable(managerEl,managerDragBar,'manager',t=>Boolean(t.closest('button,input,select,textarea,a')));
+makePanelDraggable(dock,dock.querySelector('#veDockGrip'),'ve-dock');
+makePanelDraggable(layersPanel,layersPanel, 've-layers',t=>Boolean(t.closest('.ve-layer-list,.ve-layer-item,.ve-layer-grip,.ve-layer-btn,.ve-layer-thumb,.ve-layer-pick,button,input,select,textarea')));
+makePanelDraggable(ins,ins,'ve-ins',t=>Boolean(t.closest('label,input,textarea,select,button,.acts')));
+
+window.addEventListener('resize',()=>{
+  ['manager','ve-layers','ve-ins','ve-dock'].forEach(id=>{
+    const p=document.getElementById(id);
+    if(p&&!p.hidden&&savedPanelPos[id])applySavedPanelPos(id);
+  });
+});
 
 function scrollToTargetElement(el){
   if(!el||!el.isConnected)return;
@@ -2644,12 +2770,14 @@ function buildLayersPanel(){
   layersPanel.textContent='';
   if(!editing){layersPanel.hidden=true;return}
   layersPanel.hidden=false;
-  const head=document.createElement('div');head.className='ve-layer-head';
-  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='Livelli & sovrapposizione';
+  applySavedPanelPos('ve-layers');
+  const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Doppio clic per ripristinare';
+  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='⋮⋮ Livelli & sovrapposizione';
   const hint=document.createElement('span');hint.className='ve-layer-sub';hint.textContent='Trascina ⠿';
   head.append(tag,hint);
+  makePanelDraggable(layersPanel,head,'ve-layers');
   const sub=document.createElement('p');sub.className='ve-layer-sub';
-  sub.textContent='Trascina solo dai 6 puntini (⠿) o usa ↑/↓ per spostare i livelli.';
+  sub.textContent='Trascina ⠿ per riordinare o l’intestazione per spostare il pannello.';
   const list=document.createElement('div');list.className='ve-layer-list';
   const stack=getCombinedStack();
   stack.forEach((entry,i)=>{
@@ -2789,10 +2917,14 @@ function buildInsp(){
     const targetEl=document.querySelector(`[data-ve-item="${CSS.escape(domSel)}"]`);
     if(!targetEl){ins.hidden=true;return}
     ins.hidden=false;
+    applySavedPanelPos('ve-ins');
     const found=DOM_TARGETS.find(t=>t.key===domSel);
     const title=document.createElement('div');
     title.className='ve-tag';
-    title.textContent='Elemento: '+(found?found.label:domSel);
+    title.style.cursor='grab';
+    title.title='Trascina ispettore · Doppio clic per ripristinare';
+    title.textContent='⋮⋮ Elemento: '+(found?found.label:domSel);
+    makePanelDraggable(ins,title,'ve-ins');
     ins.append(title);
     const ov=overrides()[domSel]||(overrides()[domSel]={dx:0,dy:0,hidden:false});
     const row=(l,i)=>{const d=document.createElement('label');d.append(l,i);ins.append(d);return i};
@@ -2842,7 +2974,10 @@ function buildInsp(){
     return;
   }
   const o=get(sel);ins.hidden=!o;if(!o)return;
-  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='Elemento libero';ins.append(tag);
+  applySavedPanelPos('ve-ins');
+  const tag=document.createElement('div');tag.className='ve-tag';tag.style.cursor='grab';tag.title='Trascina ispettore · Doppio clic per ripristinare';tag.textContent='⋮⋮ Elemento libero';
+  makePanelDraggable(ins,tag,'ve-ins');
+  ins.append(tag);
   const row=(l,i)=>{const d=document.createElement('label');d.append(l,i);ins.append(d);return i};
   const inp=(type,val,fn,a={})=>{
     const i=document.createElement(type==='area'?'textarea':type==='shape'?'select':'input');
@@ -2937,7 +3072,7 @@ layer.addEventListener('dblclick',ev=>{
 
 document.addEventListener('pointerdown',e=>{
   if(!editing)return;
-  if(e.target.closest('#ve-dock,#ve-ins,#ve-layers,#cv'))return;
+  if(e.target.closest('#ve-dock,#ve-ins,#ve-layers,#cv,#manager'))return;
   const domTarget=e.target.closest('[data-ve-item]');
   if(domTarget){
     const key=domTarget.dataset.veItem;
@@ -2976,7 +3111,7 @@ document.addEventListener('pointerdown',e=>{
 
 document.addEventListener('click',e=>{
   if(!editing)return;
-  if(e.target.closest('#ve-dock,#ve-ins,#ve-layers,#cv'))return;
+  if(e.target.closest('#ve-dock,#ve-ins,#ve-layers,#cv,#manager'))return;
   const domTarget=e.target.closest('[data-ve-item]');
   if(domTarget){
     if(domTarget.tagName==='A')e.preventDefault();
@@ -3033,7 +3168,9 @@ function enter(){
   const toggle=document.getElementById('manageToggle');
   if(toggle?.getAttribute('aria-expanded')==='true')toggle.click();
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
-  msg('Trascina solo da ⠿ · Click = vai all’elemento · ↑/↓ livelli');
+  applySavedPanelPos('ve-dock');
+  applySavedPanelPos('ve-layers');
+  msg('Trascina pannelli · ⠿ livelli · ↑/↓');
 }
 async function exit(force){
   if(dirty&&!force&&!confirm('Uscire senza salvare le modifiche?'))return;
