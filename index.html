@@ -118,7 +118,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .nw-dropzone-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .nw-dropzone-label{font-size:12px;font-weight:600;color:var(--ink)}
 
-.nw-cat-add{display:grid;grid-template-columns:minmax(56px,72px) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+.nw-cat-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
 @media(max-width:440px){.nw-cat-add{grid-template-columns:minmax(0,1fr)}.nw-cat-add .editor-button{width:100%}}
 
 .nw-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,200px) auto auto;gap:8px;align-items:center;margin-bottom:10px}
@@ -197,8 +197,8 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .symbol-chip:hover,.symbol-chip.selected{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.14)}
 .cat-app-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.38);color:var(--accent);font-size:13px;line-height:1;flex-shrink:0}
 .category-list,.user-list,.block-preview-list,.block-list{display:grid;gap:8px;margin-top:10px}
-.category-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
-@media(max-width:480px){.category-row{grid-template-columns:44px minmax(0,1fr) auto auto}.category-count{grid-column:1/-1}}
+.category-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+@media(max-width:480px){.category-row{grid-template-columns:minmax(0,1fr) auto auto}.category-count{grid-column:1/-1}}
 .category-row input{min-width:0;background:#181614;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-size:12px;padding:6px 8px}
 .category-row input.sym-input{text-align:center;padding-inline:4px;font-size:13px}
 .category-count{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 2px}
@@ -457,6 +457,66 @@ body.ve #ve-guides{display:block}
 .ft-picker button{padding:0;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer;overflow:hidden}
 .ft-picker button:hover{border-color:var(--accent)}
 .ft-picker img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+/* ===== Nuova UI: modifica sito, gestione opere e pulsante + ===== */
+#manager{--m-line:rgba(232,226,216,.12);background:#161412;border:1px solid var(--m-line);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#manager.fab-mode{background:#161412;border-color:var(--m-line);padding:20px 22px}
+#manager h2{font-size:22px;font-weight:600;letter-spacing:0;margin-bottom:6px}
+.panel-drag-bar{border:0;border-bottom:1px solid var(--m-line,rgba(232,226,216,.12));border-radius:0;background:none;margin:-6px -4px 14px;padding:6px 4px 10px}
+.panel-drag-bar:hover,.panel-drag-bar.dragging{border-bottom-color:var(--accent)}
+.panel-preset-btn{border-color:transparent;color:var(--muted)}
+.panel-preset-btn:hover{border-color:var(--m-line,rgba(232,226,216,.12))}
+#manager button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#manager .editor-button{background:transparent;border-color:var(--m-line);border-radius:6px}
+#manager .editor-button:hover{border-color:var(--accent);color:var(--accent)}
+#manager .editor-button.primary{background:var(--accent);border-color:var(--accent);color:#161412}
+#manager .editor-button.primary:hover{color:#161412}
+#manager .editor-field input,#manager .editor-field select,#manager .editor-field textarea,#manager .nw-item input,#manager .nw-item select,#manager .nw-item textarea,#manager .nw-toolbar input,#manager .nw-toolbar select,#manager .nw-bulk select,#manager .category-row input,#manager .ft-f input,#manager .ft-f select{background:#1d1b19;border:1px solid transparent;border-radius:6px}
+#manager .editor-field input:focus,#manager .editor-field select:focus,#manager .editor-field textarea:focus,#manager .category-row input:focus,#manager .ft-f input:focus,#manager .ft-f select:focus{border-color:var(--accent)}
+#manager .editor-field{font-size:12px;gap:6px}
+
+/* Schede: sottolineate invece che a pulsanti */
+#manager .admin-tabs,#manager .site-subnav{display:flex;gap:24px;margin:10px 0 6px;padding:0;background:none;border:0;border-bottom:1px solid var(--m-line);border-radius:0}
+#manager .admin-tab,#manager .site-subtab{flex:0 0 auto;padding:10px 0;margin-bottom:-1px;border-radius:0;border-bottom:2px solid transparent;font-size:13px;color:var(--muted)}
+#manager .admin-tab:hover,#manager .site-subtab:hover{color:var(--ink)}
+#manager .admin-tab.active,#manager .site-subtab.active{background:none;color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+
+/* Modifica sito: titolo a sinistra, campi a destra */
+#manager .site-quickbar{padding:10px 0;margin-bottom:0;background:#161412;border:0;border-bottom:1px solid var(--m-line);border-radius:0;backdrop-filter:none}
+#manager .settings-group{display:grid;grid-template-columns:minmax(110px,160px) minmax(0,1fr);gap:10px 24px;margin:0;padding:20px 0;border:0;border-top:1px solid var(--m-line);border-radius:0;background:none}
+#manager .site-subpane>.settings-group:first-child{border-top:0}
+#manager .settings-group-title{margin:0;font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink)}
+#manager .settings-group>:not(.settings-group-title){grid-column:2;min-width:0}
+#manager .settings-save-bar{position:sticky;bottom:-22px;z-index:4;margin:0;padding:12px 0;background:#161412;border-top:1px solid var(--m-line)}
+#manager .block-manager{padding:0;border:0;background:none}
+#manager .block-card{background:#1a1816;border-color:transparent;border-radius:8px}
+@media(max-width:640px){#manager .settings-group{grid-template-columns:minmax(0,1fr)}#manager .settings-group>:not(.settings-group-title){grid-column:1}#manager .admin-tabs,#manager .site-subnav{gap:16px;overflow-x:auto}}
+
+/* Gestione opere (pulsante +): sezioni piatte separate da linee */
+.nw-shell{gap:22px}
+.nw-banner{padding:0 0 14px;background:none;border:0;border-bottom:1px solid var(--m-line);border-radius:0}
+.nw-banner-title{font-size:18px;font-weight:600}
+.nw-banner-sub{font-size:12px}
+.nw-chip{padding:0;background:none;border:0;font-size:12px;font-weight:400;color:var(--muted)}
+.nw-card{padding:16px 0 0;background:none;border:0;border-top:1px solid var(--m-line);border-radius:0}
+.nw-card-head{margin-bottom:12px;padding:0;border:0}
+.nw-card-title{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+.nw-dropzone{background:none;border:1.5px dashed var(--m-line);border-radius:8px}
+.nw-dropzone:hover,.nw-dropzone.is-over{background:rgba(200,162,74,.06);border-color:var(--accent)}
+.nw-group{background:none;border-color:var(--m-line);border-radius:10px}
+.nw-group-head{background:#1a1816}
+.nw-item{background:#1a1816;border-color:transparent;border-radius:8px}
+.nw-item.is-settings-open,.nw-item.editing{border-color:var(--accent)}
+.nw-bulk{background:none;border-color:var(--m-line);border-radius:8px}
+.ft-row{background:#1a1816;border-color:transparent;border-radius:8px}
+.ft-picker{border-color:var(--m-line)}
+
+/* Pulsante + */
+#fabAddWork{width:52px;height:52px;border-radius:16px;font-size:32px;font-weight:400;animation:none;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,box-shadow .2s}
+#fabAddWork:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+#fabAddWork.is-open{background:#161412;color:var(--accent);border:1.5px solid var(--accent);font-size:0}
+#fabAddWork.is-open::before{content:"×";font-size:30px;line-height:1}
+#fabAddWork.is-open::after{display:none}
+@media(prefers-reduced-motion:reduce){#fabAddWork,#fabAddWork.is-open{transition:none}}
 </style>
 </head>
 <body>
@@ -522,8 +582,8 @@ Sketch Works</h1>
         <div class="nw-shell">
           <div class="nw-banner">
             <div>
-              <div class="nw-banner-title">Gestione opere &amp; livelli</div>
-              <div class="nw-banner-sub">Elenco a colonna singola stile livelli Procreate: usa ⚙ su ogni opera per le modifiche dettagliate.</div>
+              <div class="nw-banner-title">Opere</div>
+              <div class="nw-banner-sub">Aggiungi nuove opere, ordinale e modifica i dettagli con ⚙ su ogni riga.</div>
             </div>
             <div class="nw-metrics">
               <span class="nw-chip" id="studioWorksCount">0 opere</span>
@@ -577,18 +637,9 @@ Sketch Works</h1>
             <div class="nw-cat-stack">
               <div class="nw-card">
                 <div class="nw-card-head">
-                  <span class="nw-card-title">Categorie &amp; simboli</span>
-                </div>
-                <div class="category-presets">
-                  <button class="editor-button" type="button" data-quick-cat="Illustrazioni" data-quick-sym="✦">✦ + Illustrazioni</button>
-                  <button class="editor-button" type="button" data-quick-cat="Schizzi" data-quick-sym="✎">✎ + Schizzi</button>
-                  <button class="editor-button" type="button" data-quick-cat="Personaggi" data-quick-sym="◈">◈ + Personaggi</button>
-                </div>
-                <div class="symbol-picker-bar" id="newCatSymbolBar" role="group" aria-label="Scegli simbolo categoria">
-                  <span class="field-hint">Simbolo:</span>
+                  <span class="nw-card-title">Categorie</span>
                 </div>
                 <form class="nw-cat-add" id="categoryForm">
-                  <label class="editor-field">Simbolo<input id="categorySymbol" type="text" maxlength="4" value="✦" style="text-align:center"></label>
                   <label class="editor-field">Nuova categoria<input id="categoryName" type="text" maxlength="40" required></label>
                   <button class="editor-button" type="submit">Crea</button>
                 </form>
@@ -615,7 +666,7 @@ Sketch Works</h1>
 
           <div class="nw-card">
             <div class="nw-card-head">
-              <span class="nw-card-title">Livelli opere (1 colonna)</span>
+              <span class="nw-card-title">Elenco opere</span>
             </div>
             <div class="nw-toolbar" aria-label="Filtra elenco opere">
               <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, numero o descrizione…">
@@ -1517,24 +1568,11 @@ function renderCategorySelect(){
   if(b)populateCategorySelect(b,b.value||categories[0]?.id||'');
 }
 
-function initSymbolPicker(){
-  const bar=document.getElementById('newCatSymbolBar'),symInput=document.getElementById('categorySymbol');
-  if(!bar||!symInput)return;
-  bar.querySelectorAll('.symbol-chip').forEach(el=>el.remove());
-  const sync=()=>bar.querySelectorAll('.symbol-chip').forEach(ch=>ch.classList.toggle('selected',ch.dataset.sym===symInput.value.trim()));
-  CATEGORY_SYMBOLS.forEach(sym=>{
-    const chip=document.createElement('button');chip.type='button';chip.className='symbol-chip';chip.dataset.sym=sym;chip.textContent=sym;chip.title=`Usa simbolo ${sym}`;
-    chip.onclick=()=>{symInput.value=sym;sync()};bar.appendChild(chip);
-  });
-  symInput.addEventListener('input',sync);sync();
-}
-initSymbolPicker();
-
-async function createCategoryByName(rawName,rawSymbol=''){
+async function createCategoryByName(rawName){
   const name=String(rawName||'').trim();
   if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return false}
   if(categories.some(c=>c.name.toLocaleLowerCase()===name.toLocaleLowerCase())){setEditorStatus('Esiste già una categoria con questo nome.');return false}
-  const sym=String(rawSymbol||'').trim()||CATEGORY_SYMBOLS[categories.length%CATEGORY_SYMBOLS.length];
+  const sym=CATEGORY_SYMBOLS[categories.length%CATEGORY_SYMBOLS.length];
   const cat={id:crypto.randomUUID(),name,symbol:sym,position:Math.max(-1,...categories.map(c=>c.position))+1,is_system:false};
   if(supabaseClient){
     let res=await supabaseClient.from('categories').insert(cat).select().single();
@@ -1544,32 +1582,28 @@ async function createCategoryByName(rawName,rawSymbol=''){
   }else{categories.push(cat)}
   categories.sort((a,b)=>a.position-b.position);
   renderCategoryEditor();renderEditor();renderGallery();
-  setEditorStatus(`Categoria ${sym} “${name}” aggiunta.`);return true;
+  setEditorStatus(`Categoria “${name}” aggiunta.`);return true;
 }
-
-document.querySelectorAll('[data-quick-cat]').forEach(b=>{b.onclick=()=>createCategoryByName(b.dataset.quickCat,b.dataset.quickSym||'')});
 
 function renderCategoryEditor(){
   renderCategorySelect();
   syncStudioCounters();
   const list=document.getElementById('categoryList');list.replaceChildren();
   categories.forEach(c=>{
-    const sym=categorySymbol(c),cnt=works.filter(w=>workCategoryId(w)===c.id).length;
+    const cnt=works.filter(w=>workCategoryId(w)===c.id).length;
     const row=document.createElement('div');row.className='category-row';
-    const symIn=document.createElement('input');symIn.type='text';symIn.maxLength=4;symIn.className='sym-input';symIn.value=sym;symIn.setAttribute('aria-label',`Simbolo categoria ${c.name}`);
     const nameIn=document.createElement('input');nameIn.type='text';nameIn.maxLength=40;nameIn.value=c.name;nameIn.setAttribute('aria-label',`Nome categoria ${c.name}`);
     const badge=document.createElement('span');badge.className='category-count';badge.textContent=`${cnt} ${cnt===1?'opera':'opere'}`;
     const save=document.createElement('button');save.type='button';save.className='editor-button';save.textContent='Salva';
     save.onclick=async()=>{
-      const name=nameIn.value.trim(),nextSym=symIn.value.trim()||sym;
+      const name=nameIn.value.trim();
       if(!name){setEditorStatus('Il nome della categoria non può essere vuoto.');return}
       if(categories.some(x=>x.id!==c.id&&x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){setEditorStatus('Esiste già una categoria con questo nome.');return}
       if(supabaseClient){
-        let res=await supabaseClient.from('categories').update({name,symbol:nextSym}).eq('id',c.id).select().single();
-        if(res.error&&/symbol/i.test(res.error.message||''))res=await supabaseClient.from('categories').update({name}).eq('id',c.id).select().single();
+        const res=await supabaseClient.from('categories').update({name}).eq('id',c.id).select().single();
         if(res.error){setEditorStatus(`Modifica categoria non riuscita: ${res.error.message}`);return}
       }
-      categories=categories.map(x=>x.id===c.id?{...x,name,symbol:nextSym}:x);
+      categories=categories.map(x=>x.id===c.id?{...x,name}:x);
       renderCategoryEditor();renderEditor();renderGallery();setEditorStatus('Categoria aggiornata.');
     };
     const del=document.createElement('button');del.type='button';del.className='editor-button danger';del.textContent='Elimina';
@@ -1582,18 +1616,13 @@ function renderCategoryEditor(){
       categories=categories.filter(x=>x.id!==c.id);
       renderCategoryEditor();renderEditor();renderGallery();setEditorStatus('Categoria eliminata.');
     };
-    row.append(symIn,nameIn,badge,save,del);list.appendChild(row);
+    row.append(nameIn,badge,save,del);list.appendChild(row);
   });
 }
 
 document.getElementById('categoryForm').onsubmit=async e=>{
   e.preventDefault();
-  const nameIn=document.getElementById('categoryName'),symIn=document.getElementById('categorySymbol');
-  if(await createCategoryByName(nameIn.value,symIn?.value||'')){
-    e.currentTarget.reset();
-    if(symIn)symIn.value=CATEGORY_SYMBOLS[categories.length%CATEGORY_SYMBOLS.length];
-    initSymbolPicker();
-  }
+  if(await createCategoryByName(document.getElementById('categoryName').value))e.currentTarget.reset();
 };
 
 document.getElementById('suggestNumberBtn')?.addEventListener('click',()=>{
@@ -2372,6 +2401,9 @@ window.cleanDomOverrides=map=>{
       dx:num(v.dx,0,-1200,1200),dy:num(v.dy,0,-1200,1200),
       zIndex:v.zIndex!==undefined&&v.zIndex!==''?num(v.zIndex,0,-50,200):undefined,
       order:v.order!==undefined&&v.order!==''?num(v.order,0,-50,200):undefined,
+      pre:typeof v.pre==='string'?v.pre.slice(0,60):undefined,
+      post:typeof v.post==='string'?v.post.slice(0,60):undefined,
+      words:typeof v.words==='string'?v.words.slice(0,600):undefined,
       hidden:Boolean(v.hidden)
     };
   });
@@ -2556,6 +2588,7 @@ function getDomRegistry(){
 function applySingleDomOverride(el,key,isLink){
   if(!el)return;
   el.dataset.veItem=key;
+  if(key==='heroWords')window.applyHeroWords?.();
   const ov=overrides()[key];
   el.classList.toggle('ve-dom-hidden',Boolean(ov?.hidden));
   el.style.display=ov?.hidden?'none':'';
@@ -2730,6 +2763,11 @@ function buildInsp(){
     const ov=overrides()[domSel]||(overrides()[domSel]={dx:0,dy:0,hidden:false});
     const bind=(i,fn)=>{i.oninput=()=>{fn(i.value);tagExistingDomElements();buildLayersPanel();markDirty()};return i};
     const isMedia=domSel.startsWith('workCard_')||domSel.startsWith('floatCard_')||domSel.startsWith('fanCard_')||domSel.startsWith('featItem_')||domSel==='heroFan'||domSel==='heroWords';
+    if(domSel==='heroWords'){
+      row('Testo iniziale',bind(inp('text',ov.pre!==undefined?ov.pre:'Disegno',()=>{},{maxLength:60}),v=>{ov.pre=v}));
+      row('Parole in movimento (una per riga)',bind(inp('area',ov.words!==undefined?ov.words:(window.fzHeroDefaults?.words||[]).join('\n'),()=>{},{rows:6}),v=>{ov.words=v}));
+      row('Testo finale',bind(inp('text',ov.post!==undefined?ov.post:', ecc',()=>{},{maxLength:60}),v=>{ov.post=v}));
+    }
     if(!isMedia)row('Testo',bind(inp('area',ov.text!==undefined?ov.text:targetEl.textContent,()=>{},{rows:3}),v=>{ov.text=v;syncSettingFromDom(domSel,v)}));
     if(targetEl.tagName==='A'||found?.isLink)row('Link / Email',bind(inp('text',ov.href!==undefined?ov.href:(targetEl.getAttribute('href')||''),()=>{},{placeholder:'https://... oppure mailto:...'}),v=>{ov.href=v;syncSettingFromDom(domSel,v)}));
     row('Dimensione testo (px)',bind(inp('number',ov.fs||Math.round(parseFloat(getComputedStyle(targetEl).fontSize)||16),()=>{},{min:8,max:240}),v=>{ov.fs=num(v,0,8,240)}));
@@ -2987,10 +3025,17 @@ function syncCta(){
 
 /* Ventaglio hero + parole rotanti */
 let fanSig='',featSig='';
-const fan=mk('div','fan','fan'),wl=mk('div','wl','wl'),WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
+const fan=mk('div','fan','fan'),wl=mk('div','wl','wl'),HERO={pre:'Disegno',post:', ecc',words:['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI']};
+let WORDS=[...HERO.words];window.fzHeroDefaults=HERO;
 fan.hidden=true;$('#siteTitle')?.after(fan);
-wl.setAttribute('aria-hidden','true');wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span><span>, ecc</span>';fan.after(wl);
+wl.setAttribute('aria-hidden','true');wl.innerHTML='<span class="wp"></span><span class="w"></span><span class="wq"></span>';fan.after(wl);
 const ws=wl.querySelector('.w');let wi=0;
+window.applyHeroWords=()=>{
+  const o=siteSettings.domOverrides?.heroWords||{},ws2=(o.words??'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12);
+  wl.querySelector('.wp').textContent=o.pre??HERO.pre;wl.querySelector('.wq').textContent=o.post??HERO.post;
+  WORDS=ws2.length?ws2:[...HERO.words];wi=0;ws.textContent=WORDS[0];
+};
+window.applyHeroWords();
 if(!reduce)setInterval(()=>{
   if(!ws.animate||document.hidden)return;wi=(wi+1)%WORDS.length;
   const o={duration:420,easing:'cubic-bezier(.7,0,.3,1)'};
