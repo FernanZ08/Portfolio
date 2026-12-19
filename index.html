@@ -70,8 +70,19 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 
 #fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s,background .2s,color .2s}
 #fabAddWork:hover{transform:scale(1.07);filter:brightness(1.06);box-shadow:0 14px 34px rgba(200,162,74,.4)}
-#fabAddWork.is-open{background:var(--panel);color:var(--accent);border:2px solid var(--accent);font-size:24px}
+#fabAddWork.is-open{background:var(--panel);color:var(--accent);border:2px solid var(--accent);font-size:24px;animation:none;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 #fabAddWork[hidden],body.ve #fabAddWork{display:none}
+#fabAddWork{animation:fabGlow 2.4s ease-in-out infinite}
+@keyframes fabGlow{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 0 rgba(200,162,74,.5)}50%{box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 14px rgba(200,162,74,0)}}
+#fabAddWork::after{content:"Aggiungi / gestisci opere";position:absolute;right:64px;top:50%;translate:0 -50%;background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;font-family:inherit;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,translate .18s}
+#fabAddWork:hover::after,#fabAddWork:focus-visible::after{opacity:1}
+@media(max-width:560px){#fabAddWork::after{display:none}}
+.nw-thumb-editable{cursor:pointer;transition:filter .18s}
+.nw-thumb-editable:hover{filter:brightness(1.12)}
+.nw-img-edit-btn{position:absolute;left:50%;top:50%;translate:-50% -50%;background:rgba(18,17,16,.85);color:var(--accent);border:1px solid var(--accent);border-radius:6px;font-size:10px;padding:3px 7px;opacity:0;pointer-events:none;transition:opacity .18s;white-space:nowrap}
+.nw-thumb-wrap:hover .nw-img-edit-btn{opacity:1}
+.nw-drawer-preview{width:100%;max-height:180px;object-fit:contain;background:#0d0c0b;border:1px solid var(--line);border-radius:7px}
+.nw-file-info{font-size:11px;color:var(--accent);margin-top:4px;min-height:14px}
 
 #ve-tg{position:fixed;top:16px;left:20px;z-index:45;background:var(--accent);color:#121110;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .18s,filter .18s}
 #ve-tg:hover{transform:translateY(-1px);filter:brightness(1.06)}
@@ -1686,7 +1697,10 @@ function buildWorkRow(work,index,itemsBox){
   selChk.setAttribute('aria-label',`Seleziona ${work.title}`);
   selChk.onchange=()=>{if(selChk.checked)selectedWorkIds.add(work.id);else selectedWorkIds.delete(work.id);updateBulkUi()};
 
-  const img=document.createElement('img');img.className='nw-layer-thumb';img.src=work.src;img.alt=work.title;
+  const imgWrap=document.createElement('span');imgWrap.className='nw-thumb-wrap';imgWrap.style.cssText='position:relative;flex:0 0 auto';
+  const img=document.createElement('img');img.className='nw-layer-thumb nw-thumb-editable';img.src=work.src;img.alt=work.title;img.title='Clicca per sostituire l’immagine';
+  const imgBadge=document.createElement('span');imgBadge.className='nw-img-edit-btn';imgBadge.textContent='Cambia immagine';imgBadge.setAttribute('aria-hidden','true');
+  imgWrap.append(img,imgBadge);
 
   const info=document.createElement('div');info.className='nw-layer-info';
   const titleEl=document.createElement('div');titleEl.className='nw-layer-title';titleEl.textContent=work.title;
@@ -1733,7 +1747,7 @@ function buildWorkRow(work,index,itemsBox){
   };
 
   actions.append(upBtn,dnBtn,gearBtn,delBtn);
-  layerRow.append(dragGrip,selChk,img,info,actions);
+  layerRow.append(dragGrip,selChk,imgWrap,info,actions);
 
   /* Cassetto impostazioni dettagliate (aperto tramite il pulsante ⚙) */
   const drawer=document.createElement('div');drawer.className='nw-item-drawer';
@@ -1746,6 +1760,12 @@ function buildWorkRow(work,index,itemsBox){
   const noteIn=document.createElement('input');noteIn.type='text';noteIn.maxLength=80;noteIn.value=work.note_tag||'';
   const descIn=document.createElement('textarea');descIn.maxLength=1000;descIn.rows=2;descIn.value=work.description||'';
   const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='image/jpeg,image/png,image/webp,image/gif';
+  img.onclick=()=>fileIn.click();
+  const previewImg=document.createElement('img');previewImg.className='nw-drawer-preview';previewImg.src=work.src;previewImg.alt=`Anteprima di ${work.title}`;previewImg.title='Clicca per sostituire l’immagine';
+  previewImg.onclick=()=>fileIn.click();
+  const fileInfo=document.createElement('p');fileInfo.className='nw-file-info';
+  fileIn.addEventListener('change',()=>{const f=fileIn.files[0];fileInfo.textContent=f?`Nuova immagine pronta: “${f.name}” — premi “Salva modifiche”.`:''});
+  const fileBox=document.createElement('div');fileBox.style.cssText='display:flex;flex-direction:column;gap:6px';fileBox.append(previewImg,fileIn,fileInfo);
 
   const saveBtn=document.createElement('button');saveBtn.type='button';saveBtn.className='editor-button primary';saveBtn.textContent='Salva modifiche';
   const closeDrawerBtn=document.createElement('button');closeDrawerBtn.type='button';closeDrawerBtn.className='editor-button';closeDrawerBtn.textContent='Chiudi';
@@ -1760,7 +1780,7 @@ function buildWorkRow(work,index,itemsBox){
     mkLbl('Numero',numBox),
     mkLbl('Strumenti / Tag',noteIn),
     mkLbl('Descrizione',descIn,true),
-    mkLbl('Sostituisci file immagine',fileIn,true),
+    mkLbl('Sostituisci immagine — clicca l’anteprima o scegli un file',fileBox,true),
     drawerBtns,
     rowStatus
   );
