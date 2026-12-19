@@ -72,24 +72,24 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .info-toggle:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 .info-toggle .info-icon{font-size:15px;line-height:1;color:var(--accent)}
 
-#infoPanel{position:fixed;inset:0;z-index:55;background:rgba(8,7,6,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s ease}
-#infoPanel.open{opacity:1;pointer-events:auto}
+#infoPanel{position:fixed;inset:0;z-index:55;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;padding:84px 28px 64px;display:flex;justify-content:center;align-items:flex-start;opacity:0;pointer-events:none;transform:translateY(22px);transition:opacity .32s cubic-bezier(.2,.8,.2,1),transform .38s cubic-bezier(.2,.8,.2,1)}
+#infoPanel.open{opacity:1;pointer-events:auto;transform:translateY(0)}
 #infoPanel[hidden]{display:none}
-.info-card{width:min(680px,100%);max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 30px;box-shadow:0 28px 80px rgba(0,0,0,.65);position:relative;text-align:left;transform:translateY(14px) scale(.98);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-#infoPanel.open .info-card{transform:translateY(0) scale(1)}
-.info-close{position:absolute;top:16px;right:18px;background:none;border:1px solid var(--line);color:var(--muted);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
-.info-close:hover{border-color:var(--accent);color:var(--accent)}
-.info-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-.info-title{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,6vw,52px);line-height:.98;color:var(--ink);margin-bottom:16px}
-.info-bio{color:var(--ink);font-size:15.5px;line-height:1.85;white-space:pre-line;margin-bottom:22px}
-.info-extra{color:var(--muted);font-size:14px;line-height:1.75;white-space:pre-line;padding:16px 18px;border-radius:12px;background:rgba(18,17,16,.38);border:1px solid var(--line);margin-bottom:22px}
-html[data-theme=light] .info-extra{background:rgba(246,241,231,.7)}
-.info-links{display:flex;flex-wrap:wrap;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
-.info-links a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-size:13px;transition:background .2s,color .2s}
-.info-links a:hover{background:var(--accent);color:var(--bg)}
+.info-card{width:min(920px,100%);min-height:calc(100dvh - 148px);display:flex;flex-direction:column;justify-content:space-between;gap:36px;position:relative;text-align:left;padding:12px 4px}
+.info-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.info-close{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s,color .2s,background .2s,transform .2s}
+.info-close:hover{border-color:var(--accent);color:#121110;background:var(--accent);transform:translateY(-1px)}
+.info-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent)}
+.info-title{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(46px,9vw,124px);line-height:.92;letter-spacing:.005em;color:var(--ink);margin:0}
+.info-bio{color:var(--ink);font-size:clamp(18px,2.4vw,26px);line-height:1.5;white-space:pre-line;max-width:34ch}
+.info-extra{color:var(--muted);font-size:15px;line-height:1.75;white-space:pre-line;padding:20px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);max-width:68ch}
+.info-links{display:flex;flex-wrap:wrap;gap:12px;padding-top:24px;border-top:1px solid var(--line)}
+.info-links a{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-size:13px;letter-spacing:.06em;transition:background .2s,color .2s,transform .18s}
+.info-links a:hover{background:var(--accent);color:#121110;transform:translateY(-1px)}
 @media(max-width:640px){
   .info-toggle{top:10px;right:104px;padding:8px 12px;font-size:12px}
-  .info-card{padding:26px 20px}
+  #infoPanel{padding:72px 18px 44px}
+  .info-card{gap:24px;min-height:auto}
 }
 
 #fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s,background .2s,color .2s}
@@ -876,9 +876,13 @@ Sketch Works</h1>
 
 <div id="infoPanel" hidden role="dialog" aria-modal="true" aria-labelledby="infoPanelTitle">
   <div class="info-card">
-    <button type="button" class="info-close" id="infoCloseBtn" aria-label="Chiudi informazioni">×</button>
-    <div class="info-kicker" id="infoPanelKicker">Portfolio · Informazioni</div>
-    <h2 class="info-title" id="infoPanelTitle">Chi sono</h2>
+    <div>
+      <div class="info-top">
+        <div class="info-kicker" id="infoPanelKicker">Portfolio · Informazioni</div>
+        <button type="button" class="info-close" id="infoCloseBtn" aria-label="Chiudi informazioni">Chiudi ×</button>
+      </div>
+      <h2 class="info-title" id="infoPanelTitle" style="margin-top:24px">Chi sono</h2>
+    </div>
     <p class="info-bio" id="infoPanelBio"></p>
     <div class="info-extra" id="infoPanelExtra" hidden></div>
     <div class="info-links" id="infoPanelLinks"></div>
@@ -2324,65 +2328,42 @@ document.getElementById('uploadForm').onsubmit=async e=>{
 
 /* --- Lightbox con Zoom 100%, Pinch-to-Zoom a 2 dita e Panning senza cambio opera --- */
 const infoToggle=document.getElementById('infoToggle');
-function escapeInfoHtml(v){
-  return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const infoPanel=document.getElementById('infoPanel');
+const infoCloseBtn=document.getElementById('infoCloseBtn');
+let infoCloseTimer=0;
+
+function openInfoScreen(){
+  if(!infoPanel)return;
+  clearTimeout(infoCloseTimer);
+  infoPanel.hidden=false;
+  infoPanel.scrollTop=0;
+  requestAnimationFrame(()=>infoPanel.classList.add('open'));
+  infoToggle?.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';
+  infoCloseBtn?.focus();
 }
-function openInfoWindow(){
-  const kicker=escapeInfoHtml(siteSettings.kicker||'Portfolio · Informazioni');
-  const title=escapeInfoHtml(siteSettings.aboutTitle||'Chi sono');
-  const bio=escapeInfoHtml(siteSettings.aboutText||'').replace(/\n/g,'<br>');
-  const extraRaw=(siteSettings.infoExtra||'').trim();
-  const extra=escapeInfoHtml(extraRaw).replace(/\n/g,'<br>');
-  const email=(siteSettings.contactEmail||'').trim();
-  const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const igUrl=safeExternalUrl(siteSettings.instagramUrl);
-  const bg=isHex(siteSettings.bg)?siteSettings.bg:'#121110';
-  const panel=isHex(siteSettings.panel)?siteSettings.panel:'#1c1a18';
-  const ink=isHex(siteSettings.ink)?siteSettings.ink:'#e8e2d8';
-  const muted=isHex(siteSettings.muted)?siteSettings.muted:'#9a917f';
-  const accent=isHex(siteSettings.accent)?siteSettings.accent:'#c8a24a';
-  const linksHtml=[
-    validEmail?`<a href="mailto:${escapeInfoHtml(email)}">${escapeInfoHtml(email)}</a>`:'',
-    igUrl?`<a href="${escapeInfoHtml(igUrl)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>`:''
-  ].filter(Boolean).join('');
-  const html=`<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} — Portfolio di FernanZ</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100dvh;padding:32px 24px;background:${bg};color:${ink};font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;line-height:1.8;display:flex;align-items:center;justify-content:center}
-  .win{width:min(640px,100%);background:${panel};border:1px solid rgba(200,162,74,.28);border-radius:16px;padding:32px 28px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
-  .kicker{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:${accent};margin-bottom:10px}
-  h1{font-size:clamp(28px,5vw,42px);font-weight:600;line-height:1.1;margin-bottom:16px}
-  .bio{font-size:15.5px;margin-bottom:20px}
-  .extra{font-size:14px;color:${muted};padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.16);margin-bottom:20px}
-  .links{display:flex;flex-wrap:wrap;gap:10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
-  .links a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid ${accent};color:${accent};text-decoration:none;font-size:13px}
-  .links a:hover{background:${accent};color:${bg}}
-  .foot{margin-top:20px;display:flex;justify-content:flex-end}
-  button{background:none;border:1px solid rgba(255,255,255,.18);color:${muted};padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px}
-  button:hover{border-color:${accent};color:${accent}}
-</style>
-</head>
-<body>
-  <main class="win">
-    <div class="kicker">${kicker}</div>
-    <h1>${title}</h1>
-    ${bio?`<p class="bio">${bio}</p>`:''}
-    ${extraRaw?`<div class="extra">${extra}</div>`:''}
-    ${linksHtml?`<div class="links">${linksHtml}</div>`:''}
-    <div class="foot"><button type="button" onclick="window.close()">Chiudi finestra</button></div>
-  </main>
-</body>
-</html>`;
-  const win=window.open('','fernanzInfoWindow','popup=yes,width=680,height=560,resizable=yes,scrollbars=yes');
-  if(!win){setEditorStatus?.('Il browser ha bloccato la nuova finestra: consenti i popup per questo sito.');return}
-  win.document.open();win.document.write(html);win.document.close();win.focus();
+
+function closeInfoScreen(){
+  if(!infoPanel||infoPanel.hidden)return;
+  infoPanel.classList.remove('open');
+  infoToggle?.setAttribute('aria-expanded','false');
+  clearTimeout(infoCloseTimer);
+  infoCloseTimer=setTimeout(()=>{
+    if(!infoPanel.classList.contains('open'))infoPanel.hidden=true;
+  },360);
+  if(!lb.classList.contains('open'))document.body.style.overflow='';
+  infoToggle?.focus();
 }
-infoToggle?.addEventListener('click',openInfoWindow);
+
+infoToggle?.addEventListener('click',()=>{
+  if(infoPanel?.hidden||!infoPanel?.classList.contains('open'))openInfoScreen();
+  else closeInfoScreen();
+});
+infoCloseBtn?.addEventListener('click',closeInfoScreen);
+infoPanel?.addEventListener('click',e=>{if(e.target===infoPanel)closeInfoScreen()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&infoPanel&&!infoPanel.hidden&&!lb.classList.contains('open'))closeInfoScreen();
+});
 
 const lb=document.getElementById('lb'),lbViewport=document.getElementById('lbViewport'),lbStage=document.getElementById('lbStage'),lbImg=document.getElementById('lbImg'),lbTitle=document.getElementById('lbTitle'),lbCategory=document.getElementById('lbCategory'),lbTagMeta=document.getElementById('lbTagMeta'),countEl=document.getElementById('count'),lbDescription=document.getElementById('lbDescription'),editOpenedWork=document.getElementById('editOpenedWork'),lbZoomBtn=document.getElementById('lbZoomBtn');
 let cur=0;
