@@ -382,8 +382,7 @@ function syncFabState(){
   if(open||!canEdit())fabMenuOpen=false;
   manager.classList.toggle('fab-mode',open);
   fabCluster.classList.toggle('is-open',open||fabMenuOpen);
-  fabMenu.hidden=!fabMenuOpen;
-  fabToggle.textContent=(open||fabMenuOpen)?'×':'+';
+  fabMenu.classList.toggle('is-open',fabMenuOpen);fabMenu.inert=!fabMenuOpen;
   fabToggle.classList.toggle('is-open',open||fabMenuOpen);
   fabToggle.setAttribute('aria-expanded',String(open||fabMenuOpen));
   fabToggle.title=open?'Chiudi schermata opere':fabMenuOpen?'Chiudi menu opere':'Aggiungi e gestisci opere';
@@ -833,7 +832,7 @@ document.getElementById('siteSettingsForm').onsubmit=async e=>{
   if(!updated.title){setEditorStatus('Il titolo del sito non può essere vuoto.');return}
   if(updated.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updated.contactEmail)){setEditorStatus('Inserisci un indirizzo email valido.');return}
   if(updated.instagramUrl&&!safeExternalUrl(updated.instagramUrl)){setEditorStatus('Il link Instagram deve iniziare con http:// o https://.');return}
-  if(![2,3,4].includes(updated.columns)||![960,1120,1320].includes(updated.maxWidth)){setEditorStatus('Scegli un valore valido per colonne e larghezza.');return}
+  if(![2,3,4].includes(updated.columns)||![960,1120,1320].includes(updated.maxWidth)){setEditorStatus('Scegli un valore valido.');return}
   const btns=[...form.querySelectorAll('button[type="submit"]')];
   btns.forEach(b=>b.disabled=true);
   await persistSitePayload(updated,'Testi e aspetto aggiornati.');
@@ -878,7 +877,7 @@ async function loadUsers(){
   });
 }
 
-/* --- Categorie & Opere (1 colonna stile livelli Procreate + pulsante ⚙ impostazioni per opera) --- */
+/* --- Categorie & Opere --- */
 const nextNumberedTag=(catId,exceptId=null)=>{
   const nums=works.filter(w=>w.id!==exceptId&&workCategoryId(w)===catId).map(w=>numberFromTag(w.tag)||0);
   return '#'+String(Math.max(0,...nums)+1).padStart(2,'0');

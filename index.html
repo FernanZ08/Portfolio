@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225i"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225i">
+<script src="js/boot.js?v=20261225j"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225j">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -31,7 +31,7 @@ Sketch Works</h1>
 </div></header>
 <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager" aria-label="Accedi" title="Accedi"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg><span class="manage-dot" aria-hidden="true"></span></button>
 
-<div id="fabCluster" hidden><div id="fabMenu" hidden><button id="fabAddWork" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi opera</span></button><button id="fabEditWorks" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/></svg><span>Modifica opere</span></button></div><button id="fabToggle" type="button" title="Aggiungi e gestisci opere" aria-label="Apri o chiudi menu opere" aria-expanded="false" aria-controls="fabMenu">+</button></div>
+<div id="fabCluster" hidden><div id="fabMenu" inert><button id="fabAddWork" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi opera</span></button><button id="fabEditWorks" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/></svg><span>Modifica opere</span></button></div><button id="fabToggle" type="button" title="Aggiungi e gestisci opere" aria-label="Apri o chiudi menu opere" aria-expanded="false" aria-controls="fabMenu"><span class="fab-icon" aria-hidden="true">+</span></button></div>
 
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
@@ -111,7 +111,7 @@ Sketch Works</h1>
         <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.9c1.6.8 2.5 2.4 2.5 5.1"/></svg><span>Gestisci utenti</span></button>
       </nav>
 
-      <!-- Schermata opere: 1 colonna stile livelli Procreate + pulsante impostazioni per opera -->
+      <!-- Schermata opere -->
       <section class="admin-pane" id="imagesPane" data-admin-pane="images" hidden>
         <div class="nw-shell">
           <div class="nw-banner">
@@ -170,7 +170,7 @@ Sketch Works</h1>
             <div class="nw-cat-stack">
               <div class="nw-card">
                 <div class="nw-card-head">
-                  <span class="nw-card-title">Categorie &amp; simboli</span>
+                  <span class="nw-card-title">Categorie</span>
                 </div>
                 <div class="category-presets">
                   <button class="editor-button" type="button" data-quick-cat="Illustrazioni">+ Illustrazioni</button>
@@ -202,7 +202,7 @@ Sketch Works</h1>
           </div>
           <div class="nw-card">
             <div class="nw-card-head">
-              <span class="nw-card-title">Livelli opere (1 colonna)</span>
+              <span class="nw-card-title">Opere</span>
             </div>
             <div class="nw-toolbar" aria-label="Filtra elenco opere">
               <input id="workSearchInput" type="search" placeholder="Cerca per titolo, tag, numero o descrizione…">
@@ -283,7 +283,7 @@ Sketch Works</h1>
               <div class="settings-group">
                 <div class="settings-group-title">Griglia e larghezza</div>
                 <div class="site-settings-form">
-                  <label class="editor-field">Colonne galleria<select name="columns"><option value="2">2 colonne</option><option value="3">3 colonne</option><option value="4">4 colonne</option></select></label>
+                  <label class="editor-field">Galleria<select name="columns" aria-label="Colonne galleria"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
                   <label class="editor-field">Larghezza contenuto<select name="maxWidth"><option value="960">Stretta</option><option value="1120">Standard</option><option value="1320">Ampia</option></select></label>
                 </div>
               </div>
@@ -375,10 +375,10 @@ Sketch Works</h1>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225i"></script>
+<script src="js/app.js?v=20261225j"></script>
 
-<script src="js/visual-editor.js?v=20261225i"></script>
+<script src="js/visual-editor.js?v=20261225j"></script>
 
-<script src="js/ui-effects.js?v=20261225i"></script>
+<script src="js/ui-effects.js?v=20261225j"></script>
 </body>
 </html>

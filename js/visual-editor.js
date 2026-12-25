@@ -46,7 +46,7 @@ const DOM_TARGETS=[
   {key:'contactEmail',sel:'#contactEmail',label:'Link Email',isLink:true},{key:'instagramLink',sel:'#instagramLink',label:'Link Instagram',isLink:true},
   {key:'copyrightText',sel:'#copyrightText',label:'Copyright'},{key:'ctaMail',sel:'#ctaMail',label:'CTA Contatto',isLink:true},
   {key:'ctaEmailTxt',sel:'#ctaEmailTxt',label:'Testo Email CTA',isLink:true},{key:'ctaIg',sel:'#ctaIg',label:'Link Instagram CTA',isLink:true},
-  {key:'featTitle',sel:'#feat .big',label:'Titolo opere in evidenza'},{key:'featSub',sel:'#feat .feat-sub',label:'Sottotitolo opere in evidenza'}
+  {key:'featTitle',sel:'#feat .big',label:'Titolo opere in evidenza'}
 ];
 
 let editing=false,dirty=false,sel=null,domSel=null,undo=[];

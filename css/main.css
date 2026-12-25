@@ -146,9 +146,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 #uploadStatus{margin:6px 0 0}
 #editorTools[hidden],#loginForm[hidden],#logoutButton[hidden],.admin-pane[hidden],.site-subpane[hidden],.category-gallery[hidden],.category-preview[hidden],.fan[hidden],.feat[hidden]{display:none}
 
-.category-presets,.preset-bar,.symbol-picker-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
-.symbol-chip{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:#181614;border:1px solid var(--line);color:var(--ink);font-size:13px;cursor:pointer;transition:.15s}
-.symbol-chip:hover,.symbol-chip.selected{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.14)}
+.category-presets,.preset-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
 .cat-app-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.38);color:var(--accent);font-size:13px;line-height:1;flex-shrink:0}
 .category-list,.user-list,.block-preview-list,.block-list{display:grid;gap:8px;margin-top:10px}
 .category-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
@@ -583,11 +581,23 @@ nav#filters{margin:16px 0 6px}
 .fan-card{width:clamp(60px,13vw,140px);margin:0 calc(-1*clamp(6px,1.8vw,18px));opacity:.85;box-shadow:0 12px 28px rgba(0,0,0,.38)}
 .fan-card:hover{transform:translateY(-8px) rotate(0) scale(1.03)}
 .wl{position:relative;z-index:2;margin-top:14px}
-/* --- Anteprime categoria: niente cornice bianca --- */
-.category-preview .float-card{background:transparent;border:0;padding:0;box-shadow:none}
-.category-preview .float-card img{background:transparent}
+/* --- Anteprime categoria: niente cornice bianca, angoli arrotondati come evidenza/galleria (16px) --- */
+.category-preview .float-card{background:transparent;border:0;padding:0;box-shadow:none;border-radius:16px;overflow:hidden}
+.category-preview .float-card img{background:transparent;border-radius:16px}
 
 /* --- Pulsante in basso a sinistra: solo con accesso modifica --- */
 #thm{display:none}
 body.can-edit:not(.ve) #thm{display:block}
 #ve-tg[hidden]{display:none!important}
+
+/* --- FAB: + ruota a x, menu morbido --- */
+.fab-icon{display:block;line-height:1;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#fabToggle.is-open{font-size:30px}
+#fabToggle.is-open .fab-icon{transform:rotate(45deg)}
+#fabMenu{opacity:0;visibility:hidden;transform:translateY(10px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
+#fabMenu.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+@media(max-width:640px){#fabToggle.is-open{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.fab-icon,#fabMenu{transition:none}}
+/* --- Evidenza: icona al posto del sottotitolo selezione --- */
+.feat-sub{display:flex;justify-content:center;color:var(--accent)}
+.feat-sub .fz-ic{width:20px;height:20px}
