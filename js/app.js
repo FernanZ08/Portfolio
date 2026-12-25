@@ -2652,29 +2652,17 @@ else {
     if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');setTimeout(()=>wrap.classList.remove('fz-stagger'),700)}
     setTimeout(()=>cur.remove(),620);
   };
-  /* 3) Fisica scroll: skew gelatina (limitato) + parallasse interna */
-  if(!reduce()){
-    let lastY=scrollY,vel=0,raf=0,visible=new Set();
-    const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target)),{rootMargin:'60px'}):null;
-    const watch=()=>{if(io)document.querySelectorAll('.card:not([data-fzphys])').forEach(c=>{c.dataset.fzphys='1';io.observe(c)})};
+  /* 3) Entrata dolce: le card salgono 14px e sfumano, una sola volta */
+  if(!reduce()&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach((e,i)=>{
+      if(!e.isIntersecting)return;io.unobserve(e.target);
+      e.target.style.transitionDelay=((i%4)*60)+'ms';
+      e.target.classList.add('fz-rise-in');
+      setTimeout(()=>{e.target.style.transitionDelay=''},900);
+    }),{rootMargin:'0px 0px -6% 0px',threshold:.08});
+    const watch=()=>document.querySelectorAll('.card:not([data-fzrise])').forEach(c=>{c.dataset.fzrise='1';c.classList.add('fz-rise');io.observe(c)});
     new MutationObserver(watch).observe(document.getElementById('grid')||document.body,{childList:true,subtree:true});
     watch();
-    const frame=()=>{
-      raf=0;vel*=.86;
-      const skew=Math.max(-2.4,Math.min(2.4,vel*.14));
-      document.documentElement.style.setProperty('--fz-skew',skew.toFixed(2)+'deg');
-      visible.forEach(c=>{
-        const r=c.getBoundingClientRect();
-        const p=(r.top+r.height/2-innerHeight/2)/innerHeight;
-        c.style.setProperty('--fz-py',(p*-14).toFixed(1)+'px');
-      });
-      if(Math.abs(vel)>.05)raf=requestAnimationFrame(frame);
-      else document.documentElement.style.setProperty('--fz-skew','0deg');
-    };
-    addEventListener('scroll',()=>{
-      const y=scrollY;vel=vel*.6+(y-lastY)*.4;lastY=y;
-      if(!document.body.classList.contains('ve')&&!raf)raf=requestAnimationFrame(frame);
-    },{passive:true});
   }
   /* 6) Annotazioni sulla lightbox + lente a pressione prolungata */
   const hotLayer=document.createElement('div');hotLayer.className='lb-hot-layer';lbStage.appendChild(hotLayer);
