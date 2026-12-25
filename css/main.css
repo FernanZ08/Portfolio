@@ -1096,7 +1096,8 @@ body::before{content:"";position:fixed;inset:-24px 0;z-index:-1;pointer-events:n
   transform:translate3d(0,var(--ht,0px),0);will-change:transform}
 html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(122,92,32,.09) 1px,transparent 1.35px),radial-gradient(circle,rgba(60,50,35,.05) .8px,transparent 1.15px)}
 /* --- Traccia d'inchiostro: canvas sopra la pagina, sotto lightbox/pannelli --- */
-#inkTrail{position:fixed;inset:0;z-index:40;pointer-events:none}
+#inkTrail{position:fixed;inset:0;width:100vw;height:100dvh;z-index:40;pointer-events:none}
+@media(hover:none),(pointer:coarse){#inkTrail{display:none}}
 @media(prefers-reduced-motion:reduce){body::before{transform:none}#inkTrail{display:none}}
 @media print{body::before,#inkTrail{display:none}}
 
