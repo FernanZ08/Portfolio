@@ -2730,3 +2730,34 @@ else {
   lbStage.addEventListener('pointerup',lensEnd);
   lbStage.addEventListener('pointercancel',lensEnd);
 })();
+
+/* Pesca una carta: opera a caso, dorso -> gira per rivelare */
+(function(){
+  const btn=document.createElement('button');btn.id='drawBtn';btn.type='button';
+  btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.6L16 11l-2.8.4L12 14l-1.2-2.6L8 11l2.8-.4Z"/></svg>';
+  const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
+  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><div class="draw-mono">F</div><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  document.body.append(btn,ov);
+  const card=ov.querySelector('#drawCard'),img=ov.querySelector('#drawImg'),title=ov.querySelector('#drawTitle');
+  let curWork=null,flipped=false;
+  function draw(){
+    const pool=works.filter(w=>w&&w.src&&!/\.mp4($|\?)/i.test(w.src));
+    if(!pool.length)return;
+    let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&curWork&&w.id===curWork.id);
+    curWork=w;flipped=false;card.classList.remove('flipped');
+    img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||'';
+  }
+  btn.onclick=()=>{draw();ov.classList.add('open');document.body.style.overflow='hidden'};
+  const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
+  ov.querySelector('#drawClose').onclick=close;
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
+  ov.querySelector('#drawAgain').onclick=draw;
+  card.onclick=()=>{
+    if(!flipped){flipped=true;card.classList.add('flipped');return}
+    const i=works.findIndex(w=>curWork&&w.id===curWork.id);
+    if(i>=0){close();openLb(i)}
+  };
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+})();

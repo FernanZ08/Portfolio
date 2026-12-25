@@ -871,3 +871,27 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 #lb.zoomed #lbThumbs{opacity:0;visibility:hidden;pointer-events:none}
 #lb.zoomed .lb-actions{justify-content:center}
 #lb.zoomed .lb-actions #lbShare{display:none}
+
+/* Pesca una carta: icona in alto a sinistra, sempre la piu' a sinistra;
+   Editor visuale si sposta a destra quando presente. */
+#drawBtn{position:fixed;top:16px;left:20px;z-index:45;width:46px;height:46px;border-radius:14px;border:1px solid rgba(200,162,74,.5);background:rgba(18,17,16,.88);color:var(--accent);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .18s,filter .18s}
+#drawBtn:hover{transform:translateY(-1px) rotate(-3deg);filter:brightness(1.1)}
+#drawBtn svg{width:23px;height:23px}
+body:has(#drawBtn) #ve-tg{left:78px}
+@media(max-width:640px){#drawBtn{top:10px;left:10px;width:42px;height:42px}body:has(#drawBtn) #ve-tg{left:62px}}
+#drawOv{position:fixed;inset:0;z-index:65;background:rgba(8,7,6,.9);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+#drawOv.open{display:flex}
+.draw-scene{perspective:1200px;width:min(300px,78vw);aspect-ratio:512/724;max-height:68dvh}
+.draw-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.draw-card.flipped{transform:rotateY(180deg)}
+.draw-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(200,162,74,.55);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.draw-back{background:radial-gradient(circle at 50% 38%,rgba(200,162,74,.28),transparent 55%),repeating-linear-gradient(45deg,#171410 0 14px,#1d1913 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--accent)}
+.draw-back .draw-mono{font-family:Anton,sans-serif;font-size:64px;line-height:1}
+.draw-back .draw-name{letter-spacing:.35em;font-size:13px;text-transform:uppercase}
+.draw-back .draw-hint{color:var(--muted);font-size:12px;letter-spacing:.08em}
+.draw-front{transform:rotateY(180deg);background:#121110}
+.draw-front img{width:100%;height:100%;object-fit:cover;display:block}
+.draw-front .draw-title{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:16px;text-align:center}
+#drawAgain{border:1px solid rgba(200,162,74,.55);background:rgba(18,17,16,.9);color:var(--accent);border-radius:999px;padding:10px 22px;font:inherit;cursor:pointer}
+#drawClose{position:fixed;top:16px;right:20px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer;z-index:66}
+@media(prefers-reduced-motion:reduce){.draw-card{transition:opacity .2s}.draw-card.flipped{transform:none}.draw-face{transition:opacity .2s}.draw-front{transform:none;opacity:0}.draw-card.flipped .draw-front{opacity:1}.draw-card.flipped .draw-back{opacity:0}}
