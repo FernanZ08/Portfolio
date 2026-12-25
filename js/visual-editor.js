@@ -658,6 +658,7 @@ async function save(){
 }
 
 function enter(){
+  if(!canEdit())return;
   closeManagerPanel();
   editing=true;undo=[];document.body.classList.add('ve');dock.hidden=false;tg.hidden=true;render();
   applySavedPanelPos('ve-dock');applySavedPanelPos('ve-layers');

@@ -882,6 +882,7 @@ function openManagerOnTab(tab='site',fromFab=false){
   syncFabState();
   window.fzSyncPanelPos?.('manager');
   if(canEdit()){if(tab==='home')showAdminHome();else switchAdminTab(tab)}
+  else{editorTools.hidden=true;document.getElementById('adminHome').hidden=true}
 }
 
 document.getElementById('manageToggle').onclick=e=>{
@@ -904,10 +905,19 @@ function setEditorAccess(user,role=null){
   loginForm.hidden=Boolean(user)||!isConfigured;
   logoutButton.hidden=!user;
   const editOk=canEdit();
+  const wasEdit=document.body.classList.contains('can-edit');
   document.body.classList.toggle('can-edit',editOk);
   editorTools.hidden=!editOk;
   fabCluster.hidden=!editOk;
-  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');editorTools.classList.remove('admin-in-pane');document.getElementById('editOpenedWork').hidden=true;selectedWorkIds.clear();openWorkSettingsIds.clear()}
+  if(!editOk){
+    fabPanelOpen=false;manager.classList.remove('fab-mode');editorTools.classList.remove('admin-in-pane');
+    document.getElementById('editOpenedWork').hidden=true;selectedWorkIds.clear();openWorkSettingsIds.clear();
+    document.body.classList.remove('ve');
+    ['ve-tg','ve-dock','ve-ins','ve-layers','ve-handles'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
+    document.getElementById('adminHome').hidden=true;
+    document.querySelectorAll('[data-admin-pane]').forEach(pn=>{pn.hidden=true});
+    if(wasEdit)closeManagerPanel();
+  }
   managerTitle.textContent=user?(editOk?(fabPanelOpen?'Opere e categorie':'Modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=true;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
@@ -2257,15 +2267,29 @@ async function loadWorks(seedIfEmpty=false){
 }
 
 loginForm.onsubmit=async e=>{e.preventDefault();if(!supabaseClient)return;const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});if(error)setEditorStatus(`Accesso non riuscito: ${error.message}`)};
-logoutButton.onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)setEditorStatus(`Uscita non riuscita: ${error.message}`)};
+let fzAuthGen=0;
+logoutButton.onclick=async()=>{
+  /* Uscita immediata in UI: non aspettare l'evento auth (puo' tardare o
+     non arrivare); invalida anche eventuali verifiche ruolo in corso. */
+  fzAuthGen++;
+  setEditorAccess(null);
+  closeManagerPanel();
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)setEditorStatus(`Uscita non riuscita: ${error.message}`);
+  setEditorAccess(null);closeManagerPanel();
+};
 
 async function loadUserSession(user){
+  const gen=++fzAuthGen;
   let role=null;
   if(user){
     const {data,error}=await supabaseClient.from('site_users').select('role').eq('id',user.id).maybeSingle();
+    if(gen!==fzAuthGen)return; /* logout/login piu' recente: non resuscitare l'admin */
     if(error){role='viewer';setEditorStatus(`Impossibile verificare il tuo ruolo; accesso limitato alla sola lettura: ${error.message}`)}
     else role=data?.role||'viewer';
   }
+  if(gen!==fzAuthGen)return;
   setEditorAccess(user,role);
   await Promise.all([
     loadSiteSettings().finally(()=>fzReady('fz-load-t')),
@@ -3118,7 +3142,7 @@ document.addEventListener('keydown',e=>{
 
 setEditorAccess(null);
 applySiteSettings();
-if(!renderFromWorksCache())renderGallery();
+if(renderFromWorksCache())fzReady('fz-load-g');else renderGallery();
 if(!isConfigured||!window.supabase){fzReady('fz-load-t');fzReady('fz-load-g')}
 if(!isConfigured)setEditorStatus('Configura Supabase (URL del progetto e chiave pubblicabile) per condividere le immagini tra tutti i visitatori.');
 else if(!window.supabase){setEditorStatus('Impossibile caricare il client Supabase. Controlla la connessione e ricarica la pagina.');handleLoadFailure()}
