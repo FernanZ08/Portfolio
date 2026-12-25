@@ -827,12 +827,13 @@ body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-vie
 .lb-cmp-lab{position:absolute;top:10px;max-width:44%;padding:3px 10px;border-radius:999px;background:rgba(10,9,8,.72);color:#e8e2d8;font-size:11px;letter-spacing:.05em;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-cmp-lab.l{left:10px}.lb-cmp-lab.r{right:10px}
 .lb-cmp-range{position:absolute;left:8px;right:8px;bottom:8px;width:calc(100% - 16px);accent-color:var(--accent);opacity:.9}
-.card.fz-rise{opacity:0;transform:translateY(14px)}
-.card.fz-rise img{transform:scale(1.04)}
-.card.fz-rise-in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-.card.fz-rise-in img{transform:scale(1);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.card.rv{clip-path:inset(12% 6% 12% 6% round 16px)}
-.card.rv.in{clip-path:inset(0 0 0 0 round 16px);transition:clip-path .65s cubic-bezier(.2,.8,.2,1),opacity .45s,transform .25s,box-shadow .25s,border-color .25s}
+/* Respiro: la card sale e si assesta, l'immagine si sgonfia da 1.10, alone oro breve */
+.card.fz-rise,.percorso-card.fz-rise{opacity:0;transform:translateY(12px) scale(.96)}
+.percorso-card.fz-rise{overflow:hidden;border-radius:14px}
+.card.fz-rise img,.percorso-card.fz-rise img{transform:scale(1.10)}
+.card.fz-rise-in,.percorso-card.fz-rise-in{opacity:1;transform:none;transition:opacity .5s ease var(--fz-delay,0ms),transform .7s cubic-bezier(.2,.8,.2,1) var(--fz-delay,0ms);animation:fzBreathGlow .95s ease-out var(--fz-delay,0ms) both}
+.card.fz-rise-in img,.percorso-card.fz-rise-in img{transform:scale(1);transition:transform .7s cubic-bezier(.2,.8,.2,1) var(--fz-delay,0ms)}
+@keyframes fzBreathGlow{0%{box-shadow:0 0 0 0 rgba(200,162,74,0),0 18px 44px rgba(0,0,0,.4)}35%{box-shadow:0 0 0 2px rgba(200,162,74,.65),0 0 34px rgba(200,162,74,.45),0 22px 50px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 0 rgba(200,162,74,0),0 18px 44px rgba(0,0,0,.4)}}
 .fz-curtain{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:linear-gradient(100deg,#0d0c0b 0%,#171410 55%,#0d0c0b 100%);border-right:2px solid var(--accent);animation:fzCurtain .6s cubic-bezier(.7,0,.3,1) forwards}
 @keyframes fzCurtain{0%{transform:translateX(-102%)}38%,62%{transform:translateX(0)}100%{transform:translateX(102%)}}
 .fz-curtain-name{font-family:Anton,Impact,sans-serif;font-size:clamp(38px,10vw,96px);letter-spacing:.04em;text-transform:uppercase;color:#f2ead8;text-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -855,5 +856,5 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 .hot-editor-note{flex:1;text-align:left;font-size:13px}
 @media(prefers-reduced-motion:reduce){
   .fz-curtain,.fz-curtain-name span,main .wrap.fz-stagger .card,.lb-hot-dot{animation:none}
-  .card.rv{clip-path:none}.card.fz-rise{opacity:1;transform:none}.card.fz-rise img{transform:none}
+  .card.fz-rise,.percorso-card.fz-rise{opacity:1;transform:none}.card.fz-rise img,.percorso-card.fz-rise img{transform:none}.card.fz-rise-in,.percorso-card.fz-rise-in{animation:none}
 }

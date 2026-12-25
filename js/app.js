@@ -2668,16 +2668,21 @@ else {
     if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');setTimeout(()=>wrap.classList.remove('fz-stagger'),700)}
     setTimeout(()=>cur.remove(),620);
   };
-  /* 3) Entrata dolce: le card salgono 14px e sfumano, una sola volta */
+  /* 3) Respiro allo scroll: immagine 1.10->1, card .96->1 con alone oro, una sola volta */
   if(!reduce()&&'IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>es.forEach((e,i)=>{
-      if(!e.isIntersecting)return;io.unobserve(e.target);
-      e.target.style.transitionDelay=((i%4)*60)+'ms';
-      e.target.classList.add('fz-rise-in');
-      setTimeout(()=>{e.target.style.transitionDelay=''},900);
-    }),{rootMargin:'0px 0px -6% 0px',threshold:.08});
-    const watch=()=>document.querySelectorAll('.card:not([data-fzrise])').forEach(c=>{c.dataset.fzrise='1';c.classList.add('fz-rise');io.observe(c)});
-    new MutationObserver(watch).observe(document.getElementById('grid')||document.body,{childList:true,subtree:true});
+    const io=new IntersectionObserver(es=>{
+      const hits=es.filter(e=>e.isIntersecting);
+      hits.forEach(e=>{
+        io.unobserve(e.target);
+        const r=e.target.getBoundingClientRect(),host=e.target.parentElement?.getBoundingClientRect();
+        const col=host&&r.width?Math.max(0,Math.min(3,Math.round((r.left-host.left)/(r.width+12)))):0;
+        e.target.style.setProperty('--fz-delay',(col*70)+'ms');
+        e.target.classList.add('fz-rise-in');
+        setTimeout(()=>{e.target.classList.remove('fz-rise','fz-rise-in');e.target.style.removeProperty('--fz-delay')},1250+col*70);
+      });
+    },{rootMargin:'0px 0px -6% 0px',threshold:.08});
+    const watch=()=>document.querySelectorAll('.card:not([data-fzrise]),.percorso-card:not([data-fzrise])').forEach(c=>{c.dataset.fzrise='1';c.classList.add('fz-rise');io.observe(c)});
+    new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
     watch();
   }
   /* 6) Annotazioni sulla lightbox + lente a pressione prolungata */
