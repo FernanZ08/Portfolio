@@ -138,9 +138,9 @@ Sketch Works</h1>
               <form class="nw-form-grid" id="uploadForm">
                 <div class="nw-dropzone nw-full" id="nwDropzone">
                   <div class="nw-dropzone-top">
-                    <span class="nw-dropzone-label">Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)</span>
+                    <button class="nw-dropzone-pick" type="button" data-pick-file="newImage" title="Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)" aria-label="Seleziona o trascina immagini (JPG, PNG, WebP, GIF, max 50 MB)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button>
                   </div>
-                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" style="width:100%">
+                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" hidden>
                   <div class="upload-preview" id="uploadPreview" aria-label="Anteprima file selezionati"></div>
                 </div>
 
@@ -201,7 +201,7 @@ Sketch Works</h1>
               <button class="editor-button" type="button" id="featuredAddBtn">Aggiungi</button>
             </div>
             <div class="nw-toolbar">
-              <input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza">
+              <button class="nw-dropzone-pick" type="button" data-pick-file="featuredUploadInput" title="Seleziona immagini per evidenza" aria-label="Seleziona immagini per evidenza"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button><input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza" hidden>
               <button class="editor-button primary" type="button" id="featuredUploadBtn">Carica in evidenza</button>
             </div>
             <p class="editor-status" id="featuredStatus" role="status" aria-live="polite"></p>

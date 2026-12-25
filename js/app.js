@@ -982,6 +982,7 @@ function syncUploadPreview(){
 document.getElementById('newImage')?.addEventListener('change',syncUploadPreview);
 document.getElementById('newTitle')?.addEventListener('input',syncUploadPreview);
 
+document.querySelectorAll('[data-pick-file]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.pickFile)?.click()));
 const dropzone=document.getElementById('nwDropzone');
 dropzone?.addEventListener('dragover',e=>{e.preventDefault();dropzone.classList.add('is-over')});
 dropzone?.addEventListener('dragleave',()=>dropzone.classList.remove('is-over'));
