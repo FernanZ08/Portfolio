@@ -132,8 +132,12 @@ function featFx(){
   if(!track||!label)return;const r=track.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
   track.querySelectorAll('.fi').forEach(it=>{
     const b=it.getBoundingClientRect(),d=(b.left+b.width/2-cx)/b.width,ad=Math.abs(d);
-    it.firstChild.style.transform=`translateY(${Math.min(ad,2)*14}px) rotate(${clamp(d,-2,2)*6}deg) scale(${1-Math.min(.2,ad*.09)})`;
-    it.style.opacity=Math.max(.45,1-ad*.22);if(ad<bd){bd=ad;best=it}
+    const ve=body.classList.contains('ve');
+    it.firstChild.style.transform=ve?'':`translateY(${Math.min(ad,2)*10}px) rotateY(${clamp(d,-2,2)*-34}deg) translateZ(${-Math.min(ad,3)*90}px) scale(${1-Math.min(.16,ad*.07)})`;
+    it.style.opacity=ve?'':Math.max(.32,1-ad*.26);
+    it.style.visibility=(!ve&&ad>3.4)?'hidden':'';
+    it.style.zIndex=String(20-Math.min(19,Math.round(ad*4)));
+    if(ad<bd){bd=ad;best=it}
   });
   if(best&&best!==active){active=best;const w=works[+best.dataset.i],txt=w?w.title:'';
     if(label.textContent&&label.textContent!==txt&&!reduce){label.classList.add('fz-swap');clearTimeout(labelTimer);labelTimer=setTimeout(()=>{label.textContent=txt;label.classList.remove('fz-swap')},120)}
@@ -143,10 +147,13 @@ function featFx(){
 let fr=0;track?.addEventListener('scroll',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(featFx)},{passive:true});
 addEventListener('resize',featFx);
 label?.addEventListener('click',()=>{if(active)openLb(+active.dataset.i)});
-let sx=0,sl=0,down=false;
-track?.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;sx=e.clientX;sl=track.scrollLeft;moved=0});
-addEventListener('pointermove',e=>{if(!down||!track)return;const dx=e.clientX-sx;if(Math.abs(dx)>4){moved=Math.abs(dx);track.classList.add('drag')}if(track.classList.contains('drag'))track.scrollLeft=sl-dx});
-addEventListener('pointerup',()=>{if(!down)return;down=false;track?.classList.remove('drag');setTimeout(()=>{moved=0},60)});
+let sx=0,sl=0,down=false,velX=0,lastMx=0,lastMt=0;
+track?.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;sx=e.clientX;sl=track.scrollLeft;moved=0;velX=0;lastMx=e.clientX;lastMt=performance.now()});
+addEventListener('pointermove',e=>{if(!down||!track)return;const now=performance.now();if(now>lastMt)velX=(e.clientX-lastMx)/(now-lastMt);lastMx=e.clientX;lastMt=now;const dx=e.clientX-sx;if(Math.abs(dx)>4){moved=Math.abs(dx);track.classList.add('drag')}if(track.classList.contains('drag'))track.scrollLeft=sl-dx});
+addEventListener('pointerup',()=>{if(!down)return;down=false;
+  if(track&&Math.abs(velX)>.25&&!reduce){const target=track.scrollLeft-velX*260;track.classList.remove('drag');track.scrollTo({left:target,behavior:'smooth'})}
+  else track?.classList.remove('drag');
+  setTimeout(()=>{moved=0},60)});
 
 function buildFeat(list){
   if(!track)return;track.textContent='';feat.hidden=!list.length;active=null;
