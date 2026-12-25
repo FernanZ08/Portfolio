@@ -440,7 +440,7 @@ body.ve #ve-guides{display:block}
 #catViewTitle{font-family:var(--display);font-size:clamp(26px,5vw,44px);text-transform:uppercase}
 body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #feat,body.cat-view:not(.ve) .block-preview-list,body.cat-view:not(.ve) .category-preview{display:none!important}
 body.cat-view:not(.ve) header{padding:14px 0 10px}
-body.cat-view:not(.ve) #siteKicker,body.cat-view:not(.ve) #siteTitle,body.cat-view:not(.ve) #siteSubtitle{display:none!important}
+body.cat-view:not(.ve) #siteTitle,body.cat-view:not(.ve) #siteSubtitle,body.cat-view:not(.ve) .fan,body.cat-view:not(.ve) .wl,body.cat-view:not(.ve) .hero-contact{display:none!important}
 #catViewBar{scroll-margin-top:12px}
 body.ve .category-gallery[hidden]{display:block}
 
@@ -724,3 +724,13 @@ body.ve .feat-dots{display:none}
 .hero-contact button:hover{color:var(--ink)}
 .lb-actions .lb-mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:42px}
 .lb-actions #lbShare{display:inline-flex;align-items:center;gap:7px}
+
+/* --- Perf + chips drag + categoria pulita --- */
+.fz-load-g #filters,.fz-load-g .fan,.fz-load-g .feat{opacity:1;pointer-events:auto}
+img.fz-img{transition:opacity .12s ease,transform .6s cubic-bezier(.2,.7,.2,1);background:var(--panel)}
+#stk{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab}
+#stk::-webkit-scrollbar{display:none}
+#stk button{flex:0 0 auto}
+nav#filters,#pageNav{touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#stk.fz-dragging,nav#filters.fz-dragging,#pageNav.fz-dragging{cursor:grabbing;scroll-behavior:auto}
+body.cat-view:not(.ve) header{padding:12px 0 4px}
