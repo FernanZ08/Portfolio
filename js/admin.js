@@ -286,7 +286,7 @@ function renderBlockEditor(){
       makeField('Etichetta pulsante','text','buttonLabel',b.buttonLabel),
       makeField('Link pulsante','url','buttonUrl',b.buttonUrl),
       makeUpload('Oppure carica un’immagine','image/jpeg,image/png,image/webp,image/gif',async f=>{const u=await uploadImage(f);b.imageUrl=u.src;setEditorStatus('Immagine della finestra caricata. Ricordati di salvare il sito.')}),
-      makeUpload('Oppure carica un file video (MP4, WebM, MOV · max 50 MB)','video/*,.mov,.m4v,.mp4,.webm',async f=>{const u=await uploadMediaFile(f);b.type='video';b.videoUrl=u.src;setEditorStatus('File video caricato. Ricordati di salvare il sito.')}),
+      makeUpload('Oppure carica un file video (MP4, WebM, MOV)','video/*,.mov,.m4v,.mp4,.webm',async f=>{const u=await uploadMediaFile(f);b.type='video';b.videoUrl=u.src;setEditorStatus('File video caricato. Ricordati di salvare il sito.')}),
       layLbl
     );
 
@@ -646,7 +646,7 @@ function buildWorkRow(work,index,itemsBox){
       row.append(im,cap,mkB('↑','Sposta prima',()=>move(-1)),mkB('↓','Sposta dopo',()=>move(1)),
         mkB('✕','Elimina foto processo',async()=>{if(!confirm('Eliminare questa foto del processo?'))return;
           const m=metaFor(work);const [gone]=m.process.splice(si,1);await saveWorkMeta(work.id,m,'Foto processo eliminata.');
-          const p=storagePath(gone.src);if(p&&supabaseClient)supabaseClient.storage.from('gallery').remove([p]).catch(()=>{});
+          window.fzStoragePathsForSrc(gone.src).then(ps=>{if(ps.length&&supabaseClient)supabaseClient.storage.from('gallery').remove(ps).catch(()=>{})});
           renderEditor()}));
       procList.appendChild(row);
     });
@@ -758,7 +758,7 @@ function buildWorkRow(work,index,itemsBox){
     try{
       const tag=tagForWork(catSel.value,numIn.value,prev.id);
       let src=prev.src;
-      if(fileIn.files[0]){const up=await uploadImage(fileIn.files[0]);src=up.src;repPath=up.path}
+      if(fileIn.files[0]){const up=await uploadImage(fileIn.files[0]);src=up.src;repPath=up.paths||[up.path]}
       const noteTag=noteIn.value.trim();
       const updated={src,title:newTitle,tag,category:catSel.value,description:descIn.value.trim()};
       if(supabaseClient){
@@ -779,12 +779,12 @@ function buildWorkRow(work,index,itemsBox){
       if(statusEl)statusEl.textContent='Modifiche salvate.';
       setEditorStatus('Modifiche salvate.');
     }catch(err){
-      if(repPath&&supabaseClient)await supabaseClient.storage.from('gallery').remove([repPath]);
+      if(repPath&&supabaseClient)await supabaseClient.storage.from('gallery').remove(Array.isArray(repPath)?repPath:[repPath]);
       rowStatus.textContent=`Non salvato: ${err.message}`;setEditorStatus(`Salvataggio non riuscito: ${err.message}`);return;
     }
     if(repPath&&supabaseClient){
-      const oldPath=storagePath(prev.src);
-      if(oldPath){const {error}=await supabaseClient.storage.from('gallery').remove([oldPath]);if(error)setEditorStatus(`Modifica salvata; non è stato possibile rimuovere il vecchio file: ${error.message}`)}
+      const oldPaths=await window.fzStoragePathsForSrc(prev.src);
+      if(oldPaths.length){const {error}=await supabaseClient.storage.from('gallery').remove(oldPaths);if(error)setEditorStatus(`Modifica salvata; non è stato possibile rimuovere il vecchio file: ${error.message}`)}
     }
   };
 
@@ -903,7 +903,7 @@ function renderTrash(){
         if(supabaseClient){
           const {error}=await supabaseClient.from('works').delete().eq('id',w.id);
           if(error)throw error;
-          const paths=[storagePath(w.src),storagePath((siteSettings.thumbs||{})[w.src]||'')].filter(Boolean);
+          const paths=[...(await window.fzStoragePathsForSrc(w.src)),storagePath((siteSettings.thumbs||{})[w.src]||'')].filter(Boolean);
           if(paths.length)await supabaseClient.storage.from('gallery').remove(paths);
           if(siteSettings.thumbs)delete siteSettings.thumbs[w.src];
         }
@@ -1057,20 +1057,12 @@ async function moveWork(index,dir){
   }catch(err){setEditorStatus(`Livello non modificato: ${err.message}`)}
 }
 
-async function uploadMediaFile(file,presetPath){
-  const mimes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/ogg':'ogg','video/quicktime':'mov','video/x-m4v':'m4v'};
-  const nameExt=(file?.name||'').split('.').pop().toLowerCase();
-  const ext=mimes[file?.type]||(['mp4','webm','mov','m4v','ogg','3gp'].includes(nameExt)?nameExt:((file?.type||'').startsWith('video/')?'mp4':null));
-  if(!file||!ext)throw new Error('Usa un file immagine (JPG, PNG, WebP, GIF) o video (MP4, WebM, MOV).');
-  if(file.size>50*1024*1024)throw new Error('Ogni file può pesare al massimo 50 MB.');
-  if(!supabaseClient)throw new Error('Supabase non configurato.');
-  const path=presetPath||`${crypto.randomUUID()}.${ext}`;
-  const ctype=({mov:'video/quicktime',m4v:'video/x-m4v',mp4:'video/mp4',webm:'video/webm',ogg:'video/ogg','3gp':'video/3gpp'})[ext]||file.type||'application/octet-stream';
+async function fzUploadOne(blob,path,ctype){
   await new Promise(async(resolve,reject)=>{
     let token=null;
     try{let{data}=await supabaseClient.auth.getSession();if(!data?.session){const r=await supabaseClient.auth.refreshSession();data=r.data}token=data?.session?.access_token||null}catch{}
     if(!token)return reject(new Error('Sessione scaduta: esci e accedi di nuovo, poi riprova il caricamento.'));
-    const xhr=new XMLHttpRequest();let sent=0;fzUp.start(file.size);
+    const xhr=new XMLHttpRequest();let sent=0;fzUp.start(blob.size);
     xhr.open('POST',`${SUPABASE_URL}/storage/v1/object/gallery/${encodeURIComponent(path)}`);
     xhr.setRequestHeader('apikey',SUPABASE_PUBLISHABLE_KEY);
     xhr.setRequestHeader('Authorization','Bearer '+token);
@@ -1078,15 +1070,48 @@ async function uploadMediaFile(file,presetPath){
     xhr.setRequestHeader('x-upsert','false');
     xhr.setRequestHeader('cache-control','max-age=31536000');
     xhr.upload.onprogress=e=>{if(e.lengthComputable){fzUp.add(e.loaded-sent);sent=e.loaded}};
-    xhr.onload=()=>{fzUp.end(file.size-sent);
+    xhr.onload=()=>{fzUp.end(blob.size-sent);
       if(xhr.status>=200&&xhr.status<300)return resolve();
-      let msg='',needRender=false;try{msg=JSON.parse(xhr.responseText)?.message||''}catch{}
-      reject(new Error(/mime|content.?type|not allowed/i.test(msg)?`Formato non accettato dal server (${ctype}). Prova MP4 o MOV.`:/size|too large|exceeded/i.test(msg)?'File troppo grande: massimo 50 MB.':`Caricamento non riuscito: ${msg||('HTTP '+xhr.status)}`))};
-    xhr.onerror=()=>{fzUp.end(file.size-sent);reject(new Error('Caricamento non riuscito: connessione interrotta. Riprova.'))};
-    xhr.send(file);
+      let msg='';try{msg=JSON.parse(xhr.responseText)?.message||''}catch{}
+      reject(new Error(/mime|content.?type|not allowed/i.test(msg)?`Formato non accettato dal server (${ctype}). Prova MP4 o MOV.`:/size|too large|exceeded/i.test(msg)?'File troppo grande per il server: riprova.':`Caricamento non riuscito: ${msg||('HTTP '+xhr.status)}`))};
+    xhr.onerror=()=>{fzUp.end(blob.size-sent);reject(new Error('Caricamento non riuscito: connessione interrotta. Riprova.'))};
+    xhr.send(blob);
   });
-  const {data}=supabaseClient.storage.from('gallery').getPublicUrl(path);
-  return {path,src:data.publicUrl};
+  return supabaseClient.storage.from('gallery').getPublicUrl(path).data.publicUrl;
+}
+async function uploadMediaFile(file,presetPath){
+  const mimes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/ogg':'ogg','video/quicktime':'mov','video/x-m4v':'m4v'};
+  const nameExt=(file?.name||'').split('.').pop().toLowerCase();
+  const ext=mimes[file?.type]||(['mp4','webm','mov','m4v','ogg','3gp'].includes(nameExt)?nameExt:((file?.type||'').startsWith('video/')?'mp4':null));
+  if(!file||!ext)throw new Error('Usa un file immagine (JPG, PNG, WebP, GIF) o video (MP4, WebM, MOV).');
+  const isVid=isVideoFile(file)||['mp4','webm','mov','m4v','ogg','3gp'].includes(ext);
+  if(file.size>50*1024*1024&&!isVid)throw new Error('Ogni immagine può pesare al massimo 50 MB.');
+  if(!supabaseClient)throw new Error('Supabase non configurato.');
+  const ctype=({mov:'video/quicktime',m4v:'video/x-m4v',mp4:'video/mp4',webm:'video/webm',ogg:'video/ogg','3gp':'video/3gpp'})[ext]||file.type||'application/octet-stream';
+  /* Video >50MB: diviso automaticamente in blocchi da 40MB, senza
+     chiedere nulla e senza ricomprimere. Il manifest .fzchunks.mp4
+     elenca i blocchi; in riproduzione vengono ricomposti identici. */
+  if(isVid&&file.size>50*1024*1024){
+    const base=(presetPath||crypto.randomUUID()+'.'+ext).replace(/\.[^.]+$/,'');
+    const CH=40*1024*1024,n=Math.ceil(file.size/CH),paths=[],urls=new Array(n);
+    try{
+      let i=0;
+      await Promise.all(Array.from({length:Math.min(3,n)},async()=>{
+        while(i<n){const k=i++,path=`${base}.part${String(k+1).padStart(3,'0')}.mp4`;paths.push(path);
+          urls[k]=await fzUploadOne(file.slice(k*CH,Math.min(file.size,(k+1)*CH)),path,'video/mp4')}
+      }));
+      const manifestPath=base+'.fzchunks.mp4';paths.push(manifestPath);
+      const manifest=JSON.stringify({fzChunks:1,type:ctype,ext,size:file.size,chunks:urls});
+      const src=await fzUploadOne(new Blob([manifest],{type:'video/mp4'}),manifestPath,'video/mp4');
+      return {path:manifestPath,paths,src,chunked:true};
+    }catch(err){
+      if(paths.length)await supabaseClient.storage.from('gallery').remove(paths).catch(()=>{});
+      throw err;
+    }
+  }
+  const path=presetPath||`${crypto.randomUUID()}.${ext}`;
+  const src=await fzUploadOne(file,path,ctype);
+  return {path,paths:[path],src};
 }
 
 /* Upload veloce senza perdere qualità: ridimensiona solo oltre 2400px
@@ -1182,9 +1207,9 @@ function presShow(){
   const img=document.getElementById('presImg'),vid=document.getElementById('presVideo');
   if(isVideoSrc(w.src)){
     img.hidden=true;
-    if(vid){vid.hidden=false;vid.poster=posterFor(w)||'';if(vid.getAttribute('src')!==w.src)vid.src=w.src;vid.muted=true;vid.play?.().catch(()=>{})}
+    if(vid){vid.hidden=false;vid.poster=posterFor(w)||'';vid.muted=true;window.fzSetVideoSrc(vid,w.src).then(ok=>{if(ok)vid.play?.().catch(()=>{})})}
   }else{
-    if(vid){vid.pause?.();vid.hidden=true;vid.removeAttribute('src');vid.load?.()}
+    if(vid){vid.hidden=true;window.fzClearVideoSrc(vid)}
     img.hidden=false;img.src=largeFor(w);img.alt=w.title||'';
   }
   document.getElementById('presCount').textContent=`${presIdx+1} / ${presList.length}`;
@@ -1352,7 +1377,7 @@ document.getElementById('uploadForm').onsubmit=async e=>{
   if(!files.length){st.textContent='Scegli almeno un’immagine o un video da caricare.';fzToast(st.textContent,true);imgIn.focus();return}
   for(const f of files){
     if(!isMediaFile(f)){st.textContent=`“${f.name}” (${f.type||'formato sconosciuto'}) non è un’immagine JPG, PNG, WebP, GIF, HEIC o un video MP4, WebM, MOV.`;fzToast(st.textContent,true);return}
-    if(f.size>50*1024*1024){st.textContent=`“${f.name}” pesa ${(f.size/1048576).toFixed(1)} MB: supera il limite di 50 MB.`;fzToast(st.textContent,true);return}
+    if(f.size>50*1024*1024&&!isVideoFile(f)){st.textContent=`“${f.name}” pesa ${(f.size/1048576).toFixed(1)} MB: supera il limite di 50 MB.`;fzToast(st.textContent,true);return}
   }
   const cat=document.getElementById('newCategory').value;if(!categories.some(c=>c.id===cat)){st.textContent='Categoria non valida: ricarica la pagina e riprova.';fzToast(st.textContent,true);return}const customTitle=titleIn.value.trim(),noteTag=noteIn.value.trim(),description=descIn.value.trim();
   const used=new Set(works.filter(w=>workCategoryId(w)===cat).map(w=>numberFromTag(w.tag)).filter(Boolean));
@@ -1374,7 +1399,7 @@ document.getElementById('uploadForm').onsubmit=async e=>{
       if(r.error)throw new Error(`File caricato ma opera non salvata: ${r.error.message}`);
       return{...r.data,note_tag:r.data.note_tag??noteTag};
     }catch(err){
-      if(up)await supabaseClient.storage.from('gallery').remove([up.path]).catch(()=>{});
+      if(up)await supabaseClient.storage.from('gallery').remove(up.paths||[up.path]).catch(()=>{});
       throw err;
     }
   },(d,t,f)=>{st.textContent=`Caricamento ${d} di ${t}: ${f.name}…`});
@@ -1386,5 +1411,5 @@ document.getElementById('uploadForm').onsubmit=async e=>{
   setEditorStatus(st.textContent);
 };
 
-window.__fzAdmin={renderSiteSettingsForm,renderBlockEditor,loadUsers,numberedTag,renderCategoryEditor,syncUploadPreview,renderFeaturedEditor,renderTrash,scheduleAutoThumbs,renderEditor,fzPool,uploadImage};
+window.__fzAdmin={uploadMediaFile,renderSiteSettingsForm,renderBlockEditor,loadUsers,numberedTag,renderCategoryEditor,syncUploadPreview,renderFeaturedEditor,renderTrash,scheduleAutoThumbs,renderEditor,fzPool,uploadImage};
 })();

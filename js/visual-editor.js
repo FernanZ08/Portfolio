@@ -374,7 +374,7 @@ function mk(o,i){
   if(linked){e.href=safe(o.url);e.target='_blank';e.rel='noopener noreferrer'}
   if(o.t==='text'||o.t==='btn'){const tx=document.createElement('span');tx.className='tx';tx.textContent=o.text;e.append(tx)}
   if(o.t==='img'&&safe(o.src)){const im=new Image();im.src=o.src;im.alt=o.text||'';im.draggable=false;im.decoding='async';im.loading='lazy';e.append(im)}
-  if(o.t==='video'&&safe(o.src)){const v=document.createElement('video');v.src=o.src;v.controls=!editing;v.playsInline=true;v.preload='metadata';if(o.text)v.setAttribute('aria-label',o.text);e.append(v)}
+  if(o.t==='video'&&safe(o.src)){const v=document.createElement('video');window.fzSetVideoSrc(v,o.src);v.controls=!editing;v.playsInline=true;v.preload='metadata';if(o.text)v.setAttribute('aria-label',o.text);e.append(v)}
   place(e,o,i);return e;
 }
 
