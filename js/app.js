@@ -2873,13 +2873,22 @@ else {
     flipCancelFn=()=>{if(finished)return;finished=true;c.remove();
       document.body.classList.remove('fz-flipping');lb.classList.remove('fz-flip-chrome');
       onCancel&&onCancel()};
-    /* Chrome in dissolvenza gia' nell'ultimo ~30% del volo: niente
-       comparsa a scatto dopo l'atterraggio. */
-    if(nearEnd)setTimeout(()=>{if(!finished&&gen===flipGen)nearEnd()},Math.max(0,dur-150));
+    /* Chrome in parallelo dal ~35% del volo (pattern iOS Photos/Material
+       container transform: il contenuto secondario sfuma DURANTE, non dopo):
+       a atterraggio e' gia' quasi tutto visibile. */
+    if(nearEnd)setTimeout(()=>{if(!finished&&gen===flipGen)nearEnd()},Math.round(dur*.35));
+    /* Primo frame: clone fermo ESATTAMENTE sopra la card (paint sincrono),
+       il moto parte al frame dopo: niente pop di offset/scala all'apertura.
+       Curva tipo spring iOS cubic-bezier(.32,.72,0,1) + settle 0.3% finale. */
+    void c.offsetWidth;
+    const dx=U1.left-U0.left,dy=U1.top-U0.top;
     const anim=c.animate([
-      {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR)},
-      {transform:`translate3d(${U1.left-U0.left}px,${U1.top-U0.top}px,0) scale(${k})`,clipPath:clip(i1,toR/k)}
-    ],{duration:dur,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+      {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR),offset:0,easing:'cubic-bezier(.32,.72,0,1)'},
+      {transform:`translate3d(${dx*1.003}px,${dy*1.003}px,0) scale(${k*1.003})`,clipPath:clip(i1,toR/k),offset:.86,easing:'cubic-bezier(.05,.7,.1,1)'},
+      {transform:`translate3d(${dx}px,${dy}px,0) scale(${k})`,clipPath:clip(i1,toR/k),offset:1}
+    ],{duration:dur,fill:'forwards'});
+    anim.pause();anim.currentTime=0;
+    requestAnimationFrame(()=>{if(!finished&&gen===flipGen)anim.play()});
     anim.onfinish=fin;
     setTimeout(fin,dur+320);
   }
@@ -2903,7 +2912,7 @@ else {
     target.style.transition='none';target.style.opacity='0';
     if(el&&el.isConnected)el.style.opacity='0';
     lb.classList.add('fz-flip-chrome');
-    flipClone(flipSrc.src,from,to,ratio,16,6,460,()=>{
+    flipClone(flipSrc.src,from,to,ratio,16,6,440,()=>{
       target.style.opacity='1'; /* sotto il clone, poi il clone sparisce */
       setTimeout(()=>{target.style.transition='';target.style.opacity='';if(el)el.style.opacity=''},60);
     },()=>lb.classList.remove('fz-flip-chrome'),()=>{
@@ -2937,7 +2946,7 @@ else {
     target.style.transition='none';target.style.opacity='0';
     lb.classList.add('fz-flip-chrome');
     el.style.opacity='0';
-    flipClone(src,from,to,ratio,6,16,460,()=>{
+    flipClone(src,from,to,ratio,6,16,400,()=>{
       el.style.transition='none';el.style.opacity='1'; /* sotto il clone */
       lb.classList.remove('fz-flip-chrome');
       setTimeout(()=>{el.style.transition='';el.style.opacity='';target.style.transition='';target.style.opacity=''},60);
