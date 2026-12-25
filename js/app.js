@@ -365,9 +365,9 @@ const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
-const fabCluster=document.getElementById('fabCluster');const fabAddWork=document.getElementById('fabAddWork');const fabEditWorks=document.getElementById('fabEditWorks');
+const fabCluster=document.getElementById('fabCluster');const fabToggle=document.getElementById('fabToggle');const fabMenu=document.getElementById('fabMenu');const fabAddWork=document.getElementById('fabAddWork');const fabEditWorks=document.getElementById('fabEditWorks');
 const setEditorStatus=m=>{editorStatus.textContent=m};
-let fabPanelOpen=false;
+let fabPanelOpen=false;let fabMenuOpen=false;
 
 function syncStudioCounters(){
   const wc=document.getElementById('studioWorksCount');
@@ -379,13 +379,19 @@ function syncStudioCounters(){
 function syncFabState(){
   const open=fabPanelOpen&&!manager.hidden&&canEdit();
   fabPanelOpen=open;
+  if(open||!canEdit())fabMenuOpen=false;
   manager.classList.toggle('fab-mode',open);
-  fabCluster.classList.toggle('is-open',open);
+  fabCluster.classList.toggle('is-open',open||fabMenuOpen);
+  fabMenu.hidden=!fabMenuOpen;
+  fabToggle.textContent=(open||fabMenuOpen)?'×':'+';
+  fabToggle.classList.toggle('is-open',open||fabMenuOpen);
+  fabToggle.setAttribute('aria-expanded',String(open||fabMenuOpen));
+  fabToggle.title=open?'Chiudi schermata opere':fabMenuOpen?'Chiudi menu opere':'Aggiungi e gestisci opere';
 }
 
 function closeManagerPanel(){
   const toggle=document.getElementById('manageToggle');
-  fabPanelOpen=false;
+  fabPanelOpen=false;fabMenuOpen=false;
   manager.hidden=true;
   manager.classList.remove('fab-mode');
   toggle.setAttribute('aria-expanded','false');
@@ -421,7 +427,7 @@ function switchAdminTab(tab){
 
 function openManagerOnTab(tab='site',fromFab=false){
   const toggle=document.getElementById('manageToggle');
-  fabPanelOpen=fromFab&&canEdit();
+  fabPanelOpen=fromFab&&canEdit();fabMenuOpen=false;
   manager.hidden=false;
   toggle.setAttribute('aria-expanded','true');
   toggle.textContent='Chiudi';
@@ -436,6 +442,17 @@ document.getElementById('manageToggle').onclick=e=>{
   openManagerOnTab('home',false);
 };
 
+fabToggle.onclick=()=>{
+  if(!canEdit())return;
+  if(fabPanelOpen&&!manager.hidden){closeManagerPanel();return}
+  fabMenuOpen=!fabMenuOpen;syncFabState();
+};
+document.addEventListener('click',e=>{
+  if(fabMenuOpen&&!fabCluster.contains(e.target)){fabMenuOpen=false;syncFabState()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&fabMenuOpen){fabMenuOpen=false;syncFabState()}
+});
 fabAddWork.onclick=()=>{
   if(!canEdit())return;
   openManagerOnTab('images',true);
@@ -455,7 +472,7 @@ function setEditorAccess(user,role=null){
   const editOk=canEdit();
   editorTools.hidden=!editOk;
   fabCluster.hidden=!editOk;
-  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
+  if(!editOk){fabPanelOpen=false;fabMenuOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
   managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione opere e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=true;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
