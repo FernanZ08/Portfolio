@@ -1225,9 +1225,10 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 /* Pesca perf: niente paint costosi durante flip */
 
 #anniBigYear{font-family:Anton,sans-serif;font-size:clamp(72px,16vw,150px);line-height:1;letter-spacing:.03em;color:var(--accent);text-align:center;margin:10px 0 0;min-height:1em}
-#anniBigYear.pop{animation:anniYearPop .32s cubic-bezier(.22,.9,.28,1)}
+#anniBigYear .anni-digit{display:inline-block}
+#anniBigYear .anni-digit.pop{animation:anniYearPop .32s cubic-bezier(.22,.9,.28,1)}
 @keyframes anniYearPop{from{opacity:.25;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#anniBigYear.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){#anniBigYear .anni-digit.pop{animation:none}}
 
 /* Mescola senza scatto ne' lampo: dorso sempre visibile e opaco,
    niente opacity:0 nel redeal, paint costosi spenti durante shuffle,
@@ -2159,3 +2160,14 @@ html[data-theme=light] #pres{background:#e3f0ea}
 html[data-theme=light] #presCaption b{color:#0a7a5c}
 html[data-theme=light] .fz-curtain{background:linear-gradient(100deg,#cdeadd 0%,#e8f4ec 48%,#cfe9f2 100%);border-right-color:#0a7a5c}
 html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
+/* z44 lightbox: titolo PIU' GRANDE, zona numero/categoria
+   compatta e piu' in basso (niente righe vuote dei <br>) */
+#lbTitle{font-size:19px;font-weight:700;min-height:30px;line-height:1.2;padding:2px 12px}
+#lb .bar>div br{display:none}
+#lb .lb-badges{display:inline-flex;gap:6px;margin:2px 6px 0 0;vertical-align:middle}
+#lb #count{display:inline-block;font-size:11px;min-height:0;line-height:1.2;opacity:.75;vertical-align:middle}
+#lb .description{display:block;font-size:12px;min-height:0;margin-top:1px}
+#lb .description:empty{display:none}
+#lb .bar{margin-top:8px}
+#lb .bar #prev,#lb .bar #next{top:15px}
+@media(max-width:640px){#lbTitle{font-size:17px;min-height:27px}#lb .bar #prev,#lb .bar #next{top:13.5px}}

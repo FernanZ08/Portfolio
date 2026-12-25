@@ -557,7 +557,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z43';
+    sc.src='js/visual-editor.js?v=20261225z44';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1196,7 +1196,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z43';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z44';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1709,7 +1709,11 @@ async function fzAnniUpload(year,files,statusEl,section='scuola'){
 function anniSelectYear(year,updateWorks=true){
   const changed=anniSelYear!==year;anniSelYear=year;if(changed&&!fzReduceMotion()){try{navigator.vibrate?.(8)}catch(e){}}
   const big=document.getElementById('anniBigYear');
-  if(big&&big.textContent!==String(year)){big.textContent=year;if(changed&&!fzReduceMotion()){big.classList.remove('pop');void big.offsetWidth;big.classList.add('pop')}}
+  if(big&&big.dataset.year!==String(year)){
+    const prev=big.dataset.year||'',next=String(year);big.dataset.year=next;big.setAttribute('aria-label',next);big.replaceChildren();
+    [...next].forEach((ch,i)=>{const d=document.createElement('span');d.className='anni-digit';d.setAttribute('aria-hidden','true');d.textContent=ch;
+      if(prev&&changed&&!fzReduceMotion()&&prev[i]!==ch)d.classList.add('pop');big.appendChild(d)});
+  }
   const view=document.getElementById('anniView');if(!view)return;
   const years=anniYearsAsc(anniData()),i=Math.max(0,years.indexOf(year));
   const frac=years.length>1?i/(years.length-1):0;
