@@ -17,6 +17,7 @@ const defaultSiteSettings={
   copyright:'© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.',
   heroPrefix:'Disegno',heroWords:'IMMAGINI, Personaggi, STORIE, Nature morte, SKETCH, MOSTRI',
   blocks:[],canvas:[],domOverrides:{},featuredIds:null,thumbs:{},catIntros:{},trash:[],workMeta:{},anni:{},student:{scuola:'',indirizzo:'',classe:'',pcto:''},
+  carte:{size:100,glow:100,particles:true,particleCount:8,flipMs:600,pileMs:360,rarity:true,tilt:100,legendMax:0,rareMax:0},
   pageBg:{mode:'none',color:'#121110',color2:'#2a2118',angle:160,imageUrl:'',overlay:.35,size:'cover',fixed:false},
   columns:3,maxWidth:1120,bg:'#121110',panel:'#1c1a18',ink:'#e8e2d8',muted:'#9a917f',accent:'#c8a24a'
 };
@@ -65,6 +66,19 @@ const cleanAnni=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return{};const 
       out[y]={scuola:sc,fuori:cleanAnniIds(val.fuori).filter(id=>!sc.includes(id))}}});
   return out};
 window.cleanAnni=cleanAnni;
+/* Carte (pesca): dettagli regolabili da Modifica sito > Carte.
+   Valori clampati; soglie rarita' 0 = automatica (comportamento attuale). */
+const cleanCarte=v=>{const d=defaultSiteSettings.carte;if(!v||typeof v!=='object'||Array.isArray(v))return {...d};
+  const num=(x,fb,a,b)=>{x=Number(x);return Number.isFinite(x)?Math.min(b,Math.max(a,Math.round(x))):fb};
+  const out={size:num(v.size,d.size,70,130),glow:num(v.glow,d.glow,0,200),
+    particles:v.particles!==false,particleCount:num(v.particleCount,d.particleCount,0,30),
+    flipMs:num(v.flipMs,d.flipMs,300,1400),pileMs:num(v.pileMs,d.pileMs,0,900),
+    rarity:v.rarity!==false,tilt:num(v.tilt,d.tilt,0,200),
+    legendMax:num(v.legendMax,d.legendMax,0,50),rareMax:num(v.rareMax,d.rareMax,0,50)};
+  if(out.legendMax>0&&out.rareMax>0&&out.rareMax<out.legendMax)out.rareMax=out.legendMax;
+  return out};
+window.cleanCarte=cleanCarte;
+const carteCfg=()=>cleanCarte(siteSettings.carte);
 function applyPageBg(){
   const b=cleanPageBg(siteSettings.pageBg);siteSettings.pageBg=b;
   const body=document.body;if(!body)return;
@@ -111,7 +125,7 @@ function fzDomNormalize(r,g,b){
   const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
   return rgb.map(v=>Math.round((v+m)*255));
 }
-function fzDomColor(w,cb){
+function fzDomColor(w,cb,prio){
   if(!w||!w.src){cb(null);return}
   const hit=fzDomCache[w.src];
   if(hit){cb(hit);return}
@@ -124,7 +138,7 @@ function fzDomColor(w,cb){
     if(col){fzDomCache[w.src]=col;fzDomSave()}
     cbs.forEach(f=>{try{f(col)}catch(e){}});
   };
-  const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.fetchPriority='low';
+  const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.fetchPriority=prio||'low';
   im.onload=()=>{
     try{
       const N=40,cv=document.createElement('canvas');cv.width=N;cv.height=N;
@@ -166,6 +180,26 @@ function fzDomWatch(el,w){
   else fzDomApply(el,w);
 }
 window.fzDomWatch=fzDomWatch;window.fzDomColor=fzDomColor;
+/* Colore gia' noto (cache localStorage/memoria): sincrono, per alone
+   lightbox presente dal primo fotogramma. */
+const fzDomCached=w=>(w&&fzDomCache[w.src])||null;
+window.fzDomCached=fzDomCached;
+/* Precalcola i colori mancanti in idle, uno alla volta (miniature di
+   solito gia' in cache browser): aprire un'opera non deve aspettare
+   download+canvas. Data-saver: niente precalcolo. */
+let fzDomPreBusy=false;
+function fzDomPrecompute(list){
+  if(fzDomPreBusy||!Array.isArray(list))return;
+  if(navigator.connection&&navigator.connection.saveData)return;
+  const queue=list.filter(w=>w&&w.src&&!fzDomCache[w.src]&&!fzDomPending.has(w.src));
+  if(!queue.length)return;fzDomPreBusy=true;
+  const idle=fn=>{if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:900});else setTimeout(fn,80)};
+  const step=()=>{const w=queue.shift();if(!w){fzDomPreBusy=false;return}
+    if(fzDomCache[w.src]){idle(step);return}
+    fzDomColor(w,()=>idle(step));};
+  idle(step);
+}
+window.fzDomPrecompute=fzDomPrecompute;
 /* Orizzontali: marca la card appena note le dimensioni reali */
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.naturalWidth/t.naturalHeight).toFixed(3))}}},true);
 document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.videoWidth/t.videoHeight).toFixed(3))}}},true);
@@ -548,7 +582,7 @@ function goHome(){history.pushState(null,'',location.pathname+location.search);s
 })();
 /* Capsule: goccia "liquid glass" trascinabile (stk/filtri) o semplice scroll (altre righe) */
 const fzReduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fzLiquid(el){
+function fzLiquid(el,onClass){
   if(el._fzDrop)return el._fzDrop;
   const drop=document.createElement('span');drop.className='fz-drop';drop.setAttribute('aria-hidden','true');
   el.classList.add('fz-liquid');el.prepend(drop);
@@ -556,12 +590,13 @@ function fzLiquid(el){
   el._fzDrop=st;
   const target=()=>{
     if(st.drag&&st.tx!=null)return[st.tx,st.tw];
-    const on=el.querySelector('button.on');
+    const on=el.querySelector('button.'+(onClass||'on'));
     if(on)return[on.offsetLeft,on.offsetWidth];
     const first=el.querySelector('button');
     return first?[first.offsetLeft,first.offsetWidth]:[0,0];
   };
   const frame=()=>{
+    if(!el.isConnected){st.off=(st.off||0)+1;if(st.off>180){st.raf=0;return}}else st.off=0;
     st.raf=requestAnimationFrame(frame);
     if(!el.contains(drop))el.prepend(drop);
     const[tx,tw]=target();if(!tw){drop.style.opacity='0';return}
@@ -583,12 +618,13 @@ window.fzLiquid=fzLiquid;
 function makeChipsDraggable(el,opts){
   if(!el||el.dataset.fzDrag)return;el.dataset.fzDrag='1';
   const select=Boolean(opts&&opts.select);
-  const st=select?fzLiquid(el):null;
+  const onClass=(opts&&opts.onClass)||'on';
+  const st=select?fzLiquid(el,onClass):null;
   let down=false,locked=false,sx=0,sy=0,sl=0,moved=false,pid=null,committed=null,preview=null,edgeDir=0,edgeRaf=0,suppressClick=false,downT=0;
   const chips=()=>[...el.querySelectorAll('button')];
   const nearest=x=>{let best=null,bd=1e9;chips().forEach(c=>{const cx=c.offsetLeft+c.offsetWidth/2,d=Math.abs(cx-x);if(d<bd){bd=d;best=c}});return best};
-  const setPreview=c=>{if(c===preview)return;preview=c;chips().forEach(x=>x.classList.toggle('on',x===c))};
-  const restore=()=>{if(committed)chips().forEach(x=>x.classList.toggle('on',x===committed));preview=null};
+  const setPreview=c=>{if(c===preview)return;preview=c;chips().forEach(x=>{x.classList.toggle(onClass,x===c);if(x.hasAttribute('aria-selected'))x.setAttribute('aria-selected',String(x===c))})};
+  const restore=()=>{if(committed)chips().forEach(x=>{x.classList.toggle(onClass,x===committed);if(x.hasAttribute('aria-selected'))x.setAttribute('aria-selected',String(x===committed))});preview=null};
   const edgeLoop=()=>{edgeRaf=0;if(!locked||!edgeDir)return;el.scrollLeft+=edgeDir*7;moveDrop();edgeRaf=requestAnimationFrame(edgeLoop)};
   function moveDrop(){
     if(!st)return;
@@ -601,7 +637,7 @@ function makeChipsDraggable(el,opts){
   el.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
     down=true;locked=false;moved=false;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=el.scrollLeft;downT=performance.now();
-    committed=el.querySelector('button.on');preview=null;
+    committed=el.querySelector('button.'+onClass);preview=null;
     if(st){st.px=e.clientX;const c=e.target.closest('button');if(c)st.tw=c.offsetWidth}
   });
   el.addEventListener('pointermove',e=>{
@@ -1034,6 +1070,7 @@ function applySiteSettings(){
   document.documentElement.style.setProperty('--gallery-columns',siteSettings.columns);
   COLOR_KEYS.forEach(k=>{document.documentElement.style.setProperty(`--${k}`,siteSettings[k])});
   applyPageBg();
+  siteSettings.carte=cleanCarte(siteSettings.carte);window.fzApplyCarte?.();
   window.fzSyncHeroWords?.();
   renderBlockPreview();
   window.applyDomOverrides?.();
@@ -1093,13 +1130,79 @@ function renderSiteSettingsForm(){
   const form=document.getElementById('siteSettingsForm');
   Object.entries(siteSettings).forEach(([k,v])=>{
     const f=form.elements.namedItem(k);
-    if(f&&!['blocks','canvas','domOverrides','pageBg','featuredIds','anni','thumbs','catIntros','trash','workMeta','student'].includes(k))f.value=String(v);
+    if(f&&!['blocks','canvas','domOverrides','pageBg','featuredIds','anni','thumbs','catIntros','trash','workMeta','student','carte'].includes(k))f.value=String(v);
   });
   const st=cleanStudent(siteSettings.student);
   [['studentScuola',st.scuola],['studentIndirizzo',st.indirizzo],['studentClasse',st.classe],['studentPcto',st.pcto]]
     .forEach(([n,val])=>{const f=form.elements.namedItem(n);if(f)f.value=val});
+  renderCarteSettings();
   renderBlockEditor();
 }
+
+/* --- Carte: pannello Modifica sito > Carte. Anteprima dal vivo,
+   salvataggio automatico con debounce, merge-safe via persistSitePayload
+   (solo la chiave carte cambia rispetto alla base). Solo canEdit. --- */
+let carteSaveTimer=0,carteLastSaved=null;
+const carteFmt={size:v=>v+'%',glow:v=>v+'%',tilt:v=>v+'%',
+  flipMs:v=>(v/1000).toFixed(2).replace('.',',')+' s',pileMs:v=>v+' ms',
+  particleCount:v=>String(v),
+  legendMax:v=>v>0?'≤ '+v+' opere':'Automatica',rareMax:v=>v>0?'≤ '+v+' opere':'Automatica'};
+function renderCartePreview(cfg){
+  const card=document.getElementById('cartePreviewCard');if(!card)return;
+  card.style.transform=`scale(${cfg.size/100}) rotate(-4deg)`;
+  const g=cfg.glow/100;
+  card.style.boxShadow=`0 18px 44px rgba(0,0,0,.55),0 0 ${Math.round(38*g)}px rgba(216,178,90,${(.55*g).toFixed(2)})`;
+  const badge=document.getElementById('cartePreviewRarity');
+  if(badge)badge.style.display=cfg.rarity?'':'none';
+  const dust=document.getElementById('cartePreviewDust');
+  if(dust){const n=cfg.particles?cfg.particleCount:0;
+    if(dust.childElementCount!==n){dust.replaceChildren();
+      for(let i=0;i<n;i++){const p=document.createElement('i');
+        p.style.left=(6+Math.random()*88)+'%';p.style.top=(8+Math.random()*84)+'%';
+        const s=3+Math.random()*4;p.style.width=s+'px';p.style.height=s+'px';dust.appendChild(p)}}}
+}
+function renderCarteSettings(){
+  const cfg=carteCfg();siteSettings.carte=cfg;
+  document.querySelectorAll('[data-carte]').forEach(inp=>{
+    const k=inp.dataset.carte;
+    if(inp.type==='checkbox')inp.checked=Boolean(cfg[k]);else inp.value=cfg[k];
+  });
+  document.querySelectorAll('[data-carte-out]').forEach(o=>{
+    const k=o.dataset.carteOut;o.textContent=carteFmt[k]?carteFmt[k](cfg[k]):String(cfg[k]);
+  });
+  renderCartePreview(cfg);
+}
+function scheduleCarteSave(){
+  clearTimeout(carteSaveTimer);
+  const st=document.getElementById('carteStatus');if(st)st.textContent='Salvataggio…';
+  carteSaveTimer=setTimeout(async()=>{
+    const cfg=cleanCarte(siteSettings.carte);
+    const ok=await persistSitePayload({...siteSettings,carte:cfg},'Impostazioni carte salvate.');
+    if(ok){carteLastSaved=cfg;if(st)st.textContent='Salvato.'}
+    else if(carteLastSaved){siteSettings.carte=carteLastSaved;window.fzApplyCarte?.();renderCarteSettings();
+      if(st)st.textContent='Salvataggio non riuscito: valori precedenti ripristinati.'}
+  },700);
+}
+document.querySelectorAll('[data-carte]').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+    if(!canEdit())return;
+    if(!carteLastSaved)carteLastSaved=carteCfg();
+    const cfg=carteCfg(),k=inp.dataset.carte;
+    cfg[k]=inp.type==='checkbox'?inp.checked:Number(inp.value);
+    siteSettings.carte=cleanCarte(cfg);
+    window.fzApplyCarte?.();renderCarteSettings();scheduleCarteSave();
+  });
+});
+document.getElementById('carteReset')?.addEventListener('click',()=>{
+  if(!canEdit())return;
+  if(!carteLastSaved)carteLastSaved=carteCfg();
+  siteSettings.carte={...defaultSiteSettings.carte};
+  window.fzApplyCarte?.();renderCarteSettings();scheduleCarteSave();
+});
+document.getElementById('carteTry')?.addEventListener('click',()=>{
+  if(!canEdit())return;
+  closeManagerPanel();document.getElementById('drawBtn')?.click();
+});
 
 function syncFormToSiteSettings(form){
   const v=Object.fromEntries(new FormData(form));
@@ -1284,6 +1387,7 @@ async function persistSitePayload(updated,successMsg){
   merged.workMeta=cleanWorkMeta(merged.workMeta);
   merged.student=cleanStudent(merged.student);
   merged.anni=cleanAnni(merged.anni);
+  merged.carte=cleanCarte(merged.carte);
   const {error}=await supabaseClient.from('site_settings').upsert({id:'site',settings:merged}).select().single();
   if(error){setEditorStatus(`Salvataggio non riuscito: ${error.message}`);return false}
   fzSettingsBase=fzClone(merged);
@@ -1328,6 +1432,7 @@ function hydrateSiteSettings(stored,fromDb=false){
   next.workMeta=cleanWorkMeta(stored.workMeta);
   next.student=cleanStudent(stored.student);
   next.anni=cleanAnni(stored.anni);
+  next.carte=cleanCarte(stored.carte);
   siteSettings=next;
   if(fromDb)fzSettingsBase=fzClone(stored);
   const trashIds=new Set((next.trash||[]).map(e=>e.work.id));
@@ -1364,7 +1469,7 @@ document.getElementById('siteSettingsForm').onsubmit=async e=>{
     blocks:(siteSettings.blocks||[]).map(b=>({...b})),
     pageBg:cleanPageBg(siteSettings.pageBg),featuredIds:cleanFeaturedIds(siteSettings.featuredIds),thumbs:siteSettings.thumbs||{},catIntros:siteSettings.catIntros||{},
     heroPrefix:siteSettings.heroPrefix||defaultSiteSettings.heroPrefix,heroWords:siteSettings.heroWords||defaultSiteSettings.heroWords,trash:cleanTrash(siteSettings.trash),
-    workMeta:cleanWorkMeta(siteSettings.workMeta),anni:cleanAnni(siteSettings.anni),
+    workMeta:cleanWorkMeta(siteSettings.workMeta),anni:cleanAnni(siteSettings.anni),carte:cleanCarte(siteSettings.carte),
     student:cleanStudent({scuola:v.studentScuola,indirizzo:v.studentIndirizzo,classe:v.studentClasse,pcto:v.studentPcto}),
     columns:+v.columns,
     maxWidth:+v.maxWidth
@@ -2274,7 +2379,7 @@ function renderFromWorksCache(){
     const trashIds=new Set(cleanTrash(siteSettings.trash).map(e=>e.work.id));
     works=c.w.filter(w=>w&&typeof w.id==='string'&&typeof w.src==='string'&&!trashIds.has(w.id));
     if(!works.length)return false;
-    renderGallery();renderEditor();
+    renderGallery();renderEditor();fzDomPrecompute(works);
     return true;
   }catch{return false}
 }
@@ -2311,7 +2416,7 @@ async function loadWorksInner(seedIfEmpty=false){
     const same=sig(fresh)===sig(works);
     works=fresh;
     if(!same){renderGallery();renderEditor()}else fzCacheWorks();
-    syncOperaFromHash();return;
+    fzDomPrecompute(works);syncOperaFromHash();return;
   }
   if(seedIfEmpty&&'indexedDB' in window){
     const legacy=await new Promise(res=>{
@@ -2337,7 +2442,7 @@ async function loadWorksInner(seedIfEmpty=false){
     }
   }
   if(!works.length)works=[];
-  renderGallery();renderEditor();syncOperaFromHash();
+  renderGallery();renderEditor();fzDomPrecompute(works);syncOperaFromHash();
 }
 
 loginForm.onsubmit=async e=>{e.preventDefault();if(!supabaseClient)return;const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});if(error)setEditorStatus(`Accesso non riuscito: ${error.message}`)};
@@ -2666,6 +2771,7 @@ function renderAnniWorks(year){
   });
   if(!any&&anniSelSection==='tutte'&&!admin){const p=document.createElement('p');p.className='anni-note';p.textContent='Nessuna opera in questo anno.';sec.appendChild(p)}
   pane.appendChild(sec);
+  makeChipsDraggable(seg,{select:true,onClass:'is-sel'}); /* goccia trascinabile come capsule categoria, commit al rilascio */
 }
 function buildAnniTimeline(view,data){
   const years=anniYearsAsc(data);
@@ -3095,7 +3201,9 @@ function lbPreloadNeighbors(){
   const conn=navigator.connection,save=Boolean(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')));
   [lbNeighbor(-1),lbNeighbor(1)].forEach(i=>{
     const n=works[i];
-    if(!n||n===works[cur]||isVideoSrc(n.src))return;
+    if(!n||n===works[cur])return;
+    fzDomColor(n,()=>{}); /* alone pronto prima del paging */
+    if(isVideoSrc(n.src))return;
     lbPreloadSrc(thumbSrc(n.src));
     if(save)return;
     const large=lbPreloadSrc(largeFor(n));
@@ -3269,7 +3377,15 @@ function showLb(dir=0,opts={}){
     const run=()=>{if(gen===lbGen)lbPreloadNeighbors()};
     if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else run();
   },250);
-  const domRun=()=>fzDomColor(w,col=>{if(gen!==lbGen||works[cur]!==w)return;const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))});if(opts.fromPage)setTimeout(domRun,420);else domRun();
+  /* Alone colore dominante: sincrono da cache (precalcolato in idle)
+     gia' al primo fotogramma, senza transizione in apertura; al
+     paging transizione breve .38s (CSS), niente ritardo 420ms.
+     Se manca, calcolo immediato ad alta priorita'. */
+  const applyDom=col=>{const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))};
+  if(window.__fzOpening){lb.classList.add('dom-instant');requestAnimationFrame(()=>requestAnimationFrame(()=>lb.classList.remove('dom-instant')))}
+  const domHit=fzDomCached(w);
+  if(domHit)applyDom(domHit);
+  else fzDomColor(w,col=>{if(gen===lbGen&&works[cur]===w)applyDom(col)},'high');
   lbTitle.textContent=w.title||'';
   lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
   const metaParts=[metaFor(w).anno,w.tag,w.note_tag||''].filter(Boolean);
@@ -3293,7 +3409,7 @@ document.addEventListener('pointerdown',e=>{
   if(!host||document.body.classList.contains('ve'))return;
   const id=host.dataset.workId||(host.dataset.i!=null&&works[+host.dataset.i]?.id);
   const w=works.find(x=>x.id===id);
-  if(w&&!isVideoSrc(w.src)){const p=new Image();p.decoding='async';p.fetchPriority='high';p.src=w.src}
+  if(w){fzDomColor(w,()=>{},'high');if(!isVideoSrc(w.src)){const p=new Image();p.decoding='async';p.fetchPriority='high';p.src=w.src}}
 },true);
 function openLb(i,opts={}){
   if(!works.length)return;
@@ -3975,19 +4091,35 @@ else {
     [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-rarity"></div><div class="draw-title"></div><div class="draw-shine"></div></div></div>').join('')+
     '</div><button id="drawAgain" type="button">Mescola e pesca</button>';
   const dust=ov.querySelector('.draw-particles');
-  for(let i=0;i<8;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
+  let dustCount=-1;
+  function buildDust(n){
+    if(n===dustCount)return;dustCount=n;dust.replaceChildren();
+    for(let i=0;i<n;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
+  }
+  /* Applica le impostazioni Carte (CSS var + particelle + badge) */
+  window.fzApplyCarte=()=>{
+    const cfg=carteCfg(),r=document.documentElement.style;
+    r.setProperty('--fz-card-scale',cfg.size/100);
+    r.setProperty('--fz-card-glow',cfg.glow/100);
+    r.setProperty('--fz-card-flip',(cfg.flipMs/1000)+'s');
+    ov.classList.toggle('no-rarity',!cfg.rarity);
+    dust.style.display=cfg.particles?'':'none';
+    buildDust(cfg.particles?cfg.particleCount:0);
+  };
   document.body.append(btn,ov);
   const scene=ov.querySelector('#drawScene'),hint=ov.querySelector('#drawHint');
   const cards=[...ov.querySelectorAll('.draw-card')];
   let picks=[],chosen=-1,busy=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function rarity(w){
-    const counts={};works.forEach(x=>{const c=workCategoryId(x);counts[c]=(counts[c]||0)+1});
-    const mine=counts[workCategoryId(w)]||99,vals=Object.values(counts);
-    const cat=(categories.find(c=>c.id===workCategoryId(w))||{}).name||'';
-    if(mine===Math.min(...vals)&&vals.length>1)return{cls:'legend',label:'★★★ Leggendaria · '+cat};
-    if(mine===Math.max(...vals))return{cls:'common',label:'★ Comune · '+cat};
-    return{cls:'rare',label:'★★ Rara · '+cat};
+  /* Rarita' dalla dimensione categoria; soglie regolabili in Carte
+     (0 = automatica: piu' piccola = Leggendaria, piu' grande = Comune) */
+  function rarityOf(mine,vals,cat){
+    const cfg=carteCfg();
+    const legendTh=cfg.legendMax>0?cfg.legendMax:(vals.length>1?Math.min(...vals):-1);
+    if(mine<=legendTh)return{cls:'legend',label:'★★★ Leggendaria · '+cat};
+    const rareTh=cfg.rareMax>0?cfg.rareMax:(vals.length>1?Math.max(...vals)-1:-1);
+    if(mine<=rareTh)return{cls:'rare',label:'★★ Rara · '+cat};
+    return{cls:'common',label:'★ Comune · '+cat};
   }
   let nextPicks=null,prepQueued=false;
   function pickThree(){
@@ -4025,6 +4157,7 @@ else {
     cards.forEach((card,i)=>{
       const c=cand[i],w=c&&c.w;
       card.classList.remove('flipped','picked','gone','landscape');
+      card.style.visibility='';card.removeAttribute('aria-hidden');card.tabIndex=0;
       card.style.removeProperty('--tx');card.style.removeProperty('--ty');
       card.style.display=w?'':'none';if(!w)return;
       const img=card.querySelector('img');img.decoding='async';
@@ -4036,8 +4169,7 @@ else {
       card.querySelector('.draw-title').textContent=w.title||'';
       const mine=counts[workCategoryId(w)]||99,vals=Object.values(counts);
       const cat=(categories.find(x=>x.id===workCategoryId(w))||{}).name||'';
-      const r=(mine===Math.min(...vals)&&vals.length>1)?{cls:'legend',label:'★★★ Leggendaria · '+cat}
-        :(mine===Math.max(...vals)?{cls:'common',label:'★ Comune · '+cat}:{cls:'rare',label:'★★ Rara · '+cat});
+      const r=rarityOf(mine,vals,cat);
       card.querySelector('.draw-rarity').textContent=r.label;card.dataset.rarity=r.cls;
       card.setAttribute('aria-label','Carta '+(i+1));
     });
@@ -4045,8 +4177,9 @@ else {
   function deal(){
     if(!works.length)return;
     applyDeal(takeNext());
-    scene.classList.remove('dealing');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.add('dealing')));
+    scene.classList.remove('dealing','piled');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{scene.classList.add('dealing');
+      setTimeout(()=>scene.classList.remove('dealing'),950)}));
     prepareNext();
   }
   function shuffleThenDeal(){
@@ -4056,19 +4189,22 @@ else {
     const wasLandscape=cards.some(c=>c.classList.contains('landscape'));
     /* 1) raccogli al centro a dorso in su: opacity sempre 1, niente
        gap trasparente, fronte mai visibile durante lo swap */
-    scene.classList.remove('dealing');scene.classList.add('shuffling');
+    scene.classList.remove('dealing','piled');scene.classList.add('shuffling');
+    cards.forEach(c=>{c.style.visibility=''});
     hint.textContent='Mescolo…';
     setTimeout(()=>{
-      /* 2) a carte raccolte e coperte: swap contenuti invisibile */
-      applyDeal(cand);
-      const redeal=()=>{
+      /* 2) a carte raccolte e coperte: swap contenuti invisibile,
+         poi un breve momento a mazzo impilato al centro (bordi
+         leggermente sfalsati, dorso sempre opaco: niente lampo).
+         La sosta copre anche il restringimento della carta
+         orizzontale: niente salto di larghezza. */
+      applyDeal(cand);hint.textContent='Mescolo…';
+      scene.classList.add('piled');
+      setTimeout(()=>{
         /* 3) ridistribuisci a ventaglio con la transition transform */
-        scene.classList.remove('shuffling');
+        scene.classList.remove('shuffling','piled');
         setTimeout(()=>{busy=false;prepareNext()},480);
-      };
-      /* se era orizzontale, lascia restringere la carta raccolta
-         prima di ridistribuire: niente salto di larghezza */
-      if(wasLandscape)setTimeout(redeal,360);else redeal();
+      },carteCfg().pileMs+(wasLandscape?100:0));
     },430);
   }
   btn.addEventListener('pointerenter',prepareNext,{passive:true});btn.addEventListener('pointerdown',prepareNext,{passive:true});
@@ -4083,10 +4219,13 @@ else {
       if(busy)return;
       if(chosen<0){
         chosen=i;busy=true;hint.textContent='';
-        cards.forEach((c,j)=>{if(j!==i)c.classList.add('gone')});
+        scene.classList.remove('dealing','piled');
+        cards.forEach((c,j)=>{if(j!==i){c.classList.add('gone');c.setAttribute('aria-hidden','true');c.tabIndex=-1;if(document.activeElement===c)c.blur();
+          /* a volo finito: via del tutto, niente contorno fantasma */
+          setTimeout(()=>{if(c.classList.contains('gone'))c.style.visibility='hidden'},650)}});
         const wasLand=card.dataset.land==='1';card.classList.remove('landscape');
         card.classList.add('picked');scene.classList.add('revealed');
-        setTimeout(()=>{if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false},reduced?60:480);
+        setTimeout(()=>{if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false},reduced?60:Math.round(carteCfg().flipMs*.8));
         card.setAttribute('aria-label','Apri opera');
         return;
       }
@@ -4105,13 +4244,15 @@ else {
     if(Math.abs(px)>.7||Math.abs(py)>.7)return;
     cancelAnimationFrame(tiltRaf);
     tiltRaf=requestAnimationFrame(()=>{
-      card.style.setProperty('--tx',(px*-10)+'deg');
-      card.style.setProperty('--ty',(px*12)+'deg');
-      card.style.setProperty('--sx',(px*r.width*.7)+'px');
-      card.style.setProperty('--sy',(py*r.height*.7)+'px');
+      const t=carteCfg().tilt/100;
+      card.style.setProperty('--tx',(px*-10*t)+'deg');
+      card.style.setProperty('--ty',(px*12*t)+'deg');
+      card.style.setProperty('--sx',(px*r.width*.7*t)+'px');
+      card.style.setProperty('--sy',(py*r.height*.7*t)+'px');
     });
   },{passive:true});
   const resetTilt=()=>{tiltRect=null;if(chosen>=0){cards[chosen].style.removeProperty('--tx');cards[chosen].style.removeProperty('--ty')}};
   scene.addEventListener('pointerleave',resetTilt);
   scene.addEventListener('pointerup',()=>setTimeout(resetTilt,350));
+  window.fzApplyCarte();
 })();
