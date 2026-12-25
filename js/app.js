@@ -2190,60 +2190,36 @@ function renderLbMeta(w){
     box.appendChild(d);
   }
   if(steps.length){
-    const h=document.createElement('p');h.className='lb-processo-title';h.textContent='Processo';box.appendChild(h);
     const cap=document.createElement('p');cap.className='lb-processo-cap';cap.hidden=true;
-    const strip=document.createElement('div');strip.className='lb-processo-strip';
+    const rail=document.getElementById('lbProcessRail');
     const all=[...steps.map((s,i)=>({src:s.src,label:s.caption||('Fase '+(i+1))})),{src:w.src,label:'Opera finita'}];
-    all.forEach((s,i)=>{
-      const b=document.createElement('button');b.type='button';b.className='lb-processo-thumb'+(i===all.length-1?' on':'');
-      b.setAttribute('aria-label',s.label);
-      const im=new Image();im.src=thumbSrc(s.src);im.alt='';im.loading='lazy';im.decoding='async';im.draggable=false;
-      const sp=document.createElement('span');sp.textContent=s.label;
-      b.append(im,sp);
-      b.onclick=e=>{e.stopPropagation();
-        strip.querySelectorAll('.lb-processo-thumb').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-        lbProcessIdx=i===all.length-1?-1:i;
-        resetLbImageScale();lbImg.src=s.src;
-        cap.hidden=!s.label;cap.textContent=s.label;
-      };
-      strip.appendChild(b);
-    });
-    makeChipsDraggable(strip);
-    /* Confronto a scorrimento: trascina la linea bozza -> opera finita */
-    const cmp=document.createElement('div');cmp.className='lb-cmp';
-    const cmpAfter=document.createElement('img');cmpAfter.className='lb-cmp-img';cmpAfter.alt='Opera finita';cmpAfter.draggable=false;
-    const cmpBefore=document.createElement('img');cmpBefore.className='lb-cmp-img lb-cmp-top';cmpBefore.alt='Fase del processo';cmpBefore.draggable=false;
-    const cmpLine=document.createElement('span');cmpLine.className='lb-cmp-line';cmpLine.setAttribute('aria-hidden','true');
-    const cmpLabL=document.createElement('span');cmpLabL.className='lb-cmp-lab l';
-    const cmpLabR=document.createElement('span');cmpLabR.className='lb-cmp-lab r';cmpLabR.textContent='Opera finita';
-    const cmpRange=document.createElement('input');cmpRange.type='range';cmpRange.className='lb-cmp-range';
-    cmpRange.min=0;cmpRange.max=all.length-1;cmpRange.step=.01;cmpRange.value=all.length-1;
-    cmpRange.setAttribute('aria-label','Confronta le fasi del processo con l’opera finita');
-    cmp.append(cmpAfter,cmpBefore,cmpLine,cmpLabL,cmpLabR,cmpRange);
-    const cmpPaint=v=>{
-      const seg=Math.min(all.length-2,Math.max(0,Math.floor(v))),frac=Math.min(1,Math.max(0,v-seg));
-      cmpBefore.src=all[seg].src;cmpAfter.src=all[seg+1].src;
-      cmpBefore.style.clipPath=`inset(0 ${(frac*100).toFixed(1)}% 0 0)`;
-      cmpLine.style.left=((1-frac)*100)+'%';
-      cmpLabL.textContent=all[seg].label;
-      cmpLabR.textContent=all[seg+1].label;
-      const onIdx=frac>.5?seg+1:seg;
-      strip.querySelectorAll('.lb-processo-thumb').forEach((x,xi)=>x.classList.toggle('on',xi===onIdx));
-      lbProcessIdx=onIdx===all.length-1?-1:onIdx;
-    };
-    cmpRange.addEventListener('input',()=>cmpPaint(+cmpRange.value));
-    let cmpPid=null;
-    const cmpFromEvent=e=>{const r=cmp.getBoundingClientRect();if(!r.width)return;
-      const seg=Math.min(all.length-2,Math.max(0,Math.floor(+cmpRange.value)));
-      const frac=1-Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
-      cmpRange.value=seg+frac;cmpPaint(seg+frac)};
-    cmp.addEventListener('pointerdown',e=>{if(e.target===cmpRange)return;cmpPid=e.pointerId;cmp.setPointerCapture?.(cmpPid);cmpFromEvent(e);e.preventDefault()});
-    cmp.addEventListener('pointermove',e=>{if(e.pointerId===cmpPid)cmpFromEvent(e)});
-    const cmpEnd=e=>{if(e.pointerId===cmpPid)cmpPid=null};
-    cmp.addEventListener('pointerup',cmpEnd);cmp.addEventListener('pointercancel',cmpEnd);
-    strip.querySelectorAll('.lb-processo-thumb').forEach((b,bi)=>b.addEventListener('click',()=>{cmpRange.value=bi;cmpPaint(bi)}));
-    cmpPaint(all.length-1);
-    box.append(cmp,strip,cap);
+    if(rail){
+      rail.replaceChildren();rail.hidden=false;
+      const h=document.createElement('p');h.className='lb-processo-title';h.textContent='Processo';rail.appendChild(h);
+      all.forEach((s,i)=>{
+        const b=document.createElement('button');b.type='button';b.className='lb-processo-thumb'+(i===all.length-1?' on':'');
+        b.setAttribute('aria-label',s.label);
+        const im=new Image();im.src=thumbSrc(s.src);im.alt='';im.loading='lazy';im.decoding='async';im.draggable=false;
+        const sp=document.createElement('span');sp.textContent=s.label;
+        b.append(im,sp);
+        b.onclick=e=>{e.stopPropagation();
+          rail.querySelectorAll('.lb-processo-thumb').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+          lbProcessIdx=i===all.length-1?-1:i;
+          resetLbImageScale();lbImg.src=s.src;
+          cap.hidden=!s.label;cap.textContent=s.label;
+          b.scrollIntoView({block:'nearest',behavior:'smooth'});
+        };
+        rail.appendChild(b);
+      });
+      /* Scorrimento verticale della colonna: mai swipe/chiusura lightbox */
+      if(!rail.dataset.fzGuard){rail.dataset.fzGuard='1';
+        ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','wheel','dblclick'].forEach(ev=>
+          rail.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));}
+    }
+    box.appendChild(cap);
+  }else{
+    const rail=document.getElementById('lbProcessRail');
+    if(rail){rail.replaceChildren();rail.hidden=true}
   }
 }
 /* Presentazione (esame orale) */
