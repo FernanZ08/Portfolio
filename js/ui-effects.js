@@ -174,7 +174,7 @@ function watchMotion(){if(!motionIO)return;document.querySelectorAll('.fan,.show
 function markScrollable(){[track,$('#filters'),$('#pageNav'),stk].forEach(el=>{if(el)el.classList.toggle('fz-scrollable',el.scrollWidth>el.clientWidth+8)})}
 addEventListener('resize',markScrollable);
 function sync(){
-  meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk);
+  meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
   if(body.classList.contains('cat-view')&&!body.classList.contains('ve')){fanSig='';featSig='';return}
   const sig=works.map(w=>w.id+w.src).join('|');
   if(sig!==fanSig){fanSig=sig;buildFan(pickFan())}
