@@ -475,6 +475,7 @@ function setEditorAccess(user,role=null){
   loginForm.hidden=Boolean(user)||!isConfigured;
   logoutButton.hidden=!user;
   const editOk=canEdit();
+  document.body.classList.toggle('can-edit',editOk);
   editorTools.hidden=!editOk;
   fabCluster.hidden=!editOk;
   if(!editOk){fabPanelOpen=false;fabMenuOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
