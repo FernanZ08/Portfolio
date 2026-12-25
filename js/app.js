@@ -354,7 +354,7 @@ function syncCatViewFromHash(){
   const now=currentCatView||currentPageView;
   if(now&&!prev)homeScrollY=window.scrollY;
   renderBlockPreview();applyCatView();
-  if(now&&currentCatView&&prev!==now&&!document.body.classList.contains('ve')&&!fzReduceMotion())window.fzCurtain?.(categories.find(c=>c.id===currentCatView)?.name||'');
+  if(now&&currentCatView&&prev!==now&&!document.body.classList.contains('ve')&&!fzReduceMotion())window.fzCurtain?.(categories.find(c=>c.id===currentCatView)?.name||'',currentCatView);
   if(prev!==now&&!document.body.classList.contains('ve')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const pi=categories.findIndex(c=>c.id===prev),ni=categories.findIndex(c=>c.id===now);
     const dir=!now?-1:!prev?1:(ni>=0&&pi>=0?(ni>pi?1:-1):1);
@@ -2554,6 +2554,27 @@ document.getElementById('lbShare')?.addEventListener('click',async e=>{
     if(lbl){const old=lbl.textContent;lbl.textContent=url;setTimeout(()=>lbl.textContent=old,2600)}
   }
 });
+/* Scarica originale: opera finita, fase processo corrente o video */
+document.getElementById('lbDownload')?.addEventListener('click',async e=>{
+  e.stopPropagation();
+  const w=works[cur];if(!w)return;
+  const steps=metaFor(w).process;
+  const step=lbProcessIdx>=0?steps[lbProcessIdx]:null;
+  const url=(step&&step.src)||w.src;if(!url)return;
+  const base=((w.title||'opera')+(step?(' - '+(step.caption||('Fase '+(lbProcessIdx+1)))):''))
+    .replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'opera';
+  const btn=e.currentTarget,lbl=btn.querySelector('span'),old=lbl?lbl.textContent:'';
+  btn.disabled=true;if(lbl)lbl.textContent='Scaricamento…';
+  try{
+    const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+    const blob=await r.blob();
+    let ext='';try{ext=(new URL(url,location.href).pathname.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||''}catch(_){}
+    if(!ext)ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/ogg':'ogg'})[blob.type]||'bin';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=base+'.'+ext.toLowerCase();
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(_){window.open(url,'_blank','noopener')}
+  finally{btn.disabled=false;if(lbl)lbl.textContent=old}
+});
 document.getElementById('prev').onclick=e=>{e.stopPropagation();lbStep(-1)};
 document.getElementById('next').onclick=e=>{e.stopPropagation();lbStep(1)};
 document.querySelector('#lb .close').onclick=closeLb;
@@ -2638,16 +2659,19 @@ else {
     });
   };
   /* 4) Sipario categoria: pannello scuro con bordo oro + nome a lettere */
-  window.fzCurtain=name=>{
+  window.fzCurtain=(name,catId)=>{
+    /* Precarica/decodifica le prime immagini della categoria durante il sipario */
+    if(catId&&typeof works!=='undefined')works.filter(w=>workCategoryId(w)===catId&&!/\.(mp4|webm|mov)(\?|$)/i.test(w.src)).slice(0,8).forEach(w=>{const im=new Image();im.decoding='async';im.src=thumbFor(w);im.decode?.().catch(()=>{})});
     if(reduce()||!name)return;
+    clearTimeout(window._fzCurtainT);
     document.querySelector('.fz-curtain')?.remove();
     const cur=document.createElement('div');cur.className='fz-curtain';cur.setAttribute('aria-hidden','true');
     const h=document.createElement('div');h.className='fz-curtain-name';
-    [...name].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.animationDelay=(i*28)+'ms';h.appendChild(sp)});
+    [...name].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.animationDelay=(180+i*45)+'ms';h.appendChild(sp)});
     cur.appendChild(h);document.body.appendChild(cur);
     const wrap=document.querySelector('main .wrap');
-    if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');setTimeout(()=>wrap.classList.remove('fz-stagger'),700)}
-    setTimeout(()=>cur.remove(),620);
+    if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');setTimeout(()=>wrap.classList.remove('fz-stagger'),1100)}
+    window._fzCurtainT=setTimeout(()=>cur.remove(),1180);
   };
   /* 3) Respiro allo scroll: immagine 1.10->1, card .96->1 con alone oro, una sola volta */
   if(!reduce()&&'IntersectionObserver' in window){

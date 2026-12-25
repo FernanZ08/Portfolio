@@ -723,7 +723,7 @@ body.ve .feat-dots{display:none}
 .hero-contact button{background:none;border:0;border-bottom:1px solid var(--accent);color:var(--accent);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px;min-height:40px;cursor:pointer}
 .hero-contact button:hover{color:var(--ink)}
 .lb-actions .lb-mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:42px}
-.lb-actions #lbShare{display:inline-flex;align-items:center;gap:7px}
+.lb-actions #lbShare,.lb-actions #lbDownload{display:inline-flex;align-items:center;gap:7px}
 
 /* --- Perf + chips drag + categoria pulita --- */
 .fz-load-g #filters,.fz-load-g .fan,.fz-load-g .feat{opacity:1;pointer-events:auto}
@@ -827,10 +827,10 @@ body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-vie
 .card.fz-rise-in,.percorso-card.fz-rise-in{opacity:1;transform:none;transition:opacity .5s ease var(--fz-delay,0ms),transform .7s cubic-bezier(.2,.8,.2,1) var(--fz-delay,0ms);animation:fzBreathGlow .95s ease-out var(--fz-delay,0ms) both}
 .card.fz-rise-in img,.percorso-card.fz-rise-in img{transform:scale(1);transition:transform .7s cubic-bezier(.2,.8,.2,1) var(--fz-delay,0ms)}
 @keyframes fzBreathGlow{0%{box-shadow:0 0 0 0 rgba(200,162,74,0),0 18px 44px rgba(0,0,0,.4)}35%{box-shadow:0 0 0 2px rgba(200,162,74,.65),0 0 34px rgba(200,162,74,.45),0 22px 50px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 0 rgba(200,162,74,0),0 18px 44px rgba(0,0,0,.4)}}
-.fz-curtain{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:linear-gradient(100deg,#0d0c0b 0%,#171410 55%,#0d0c0b 100%);border-right:2px solid var(--accent);animation:fzCurtain .6s cubic-bezier(.7,0,.3,1) forwards}
-@keyframes fzCurtain{0%{transform:translateX(-102%)}38%,62%{transform:translateX(0)}100%{transform:translateX(102%)}}
+.fz-curtain{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:linear-gradient(100deg,#0d0c0b 0%,#171410 55%,#0d0c0b 100%);border-right:2px solid var(--accent);animation:fzCurtain 1.15s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes fzCurtain{0%{transform:translateX(-102%)}28%,70%{transform:translateX(0)}100%{transform:translateX(102%)}}
 .fz-curtain-name{font-family:Anton,Impact,sans-serif;font-size:clamp(38px,10vw,96px);letter-spacing:.04em;text-transform:uppercase;color:#f2ead8;text-shadow:0 10px 40px rgba(0,0,0,.6)}
-.fz-curtain-name span{display:inline-block;opacity:0;animation:fzLetter .34s cubic-bezier(.2,.9,.3,1.2) forwards}
+.fz-curtain-name span{display:inline-block;opacity:0;animation:fzLetter .5s cubic-bezier(.2,.9,.3,1.2) forwards}
 @keyframes fzLetter{from{opacity:0;transform:translateY(46px) rotate(4deg)}to{opacity:1;transform:none}}
 main .wrap.fz-stagger .card{animation:fzStagger .5s cubic-bezier(.2,.8,.2,1) both}
 main .wrap.fz-stagger .card:nth-child(2){animation-delay:40ms}main .wrap.fz-stagger .card:nth-child(3){animation-delay:80ms}
@@ -867,10 +867,10 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 /* Lightbox zoom: a ingrandimento attivo nascondi miniature e Condividi
    (restano zoom -/%/+ e Ripristina); tornano a zoom 100%.
    Lo spazio resta riservato: niente salto di layout dell'immagine. */
-#lbThumbs,.lb-actions #lbShare{transition:opacity .25s ease,visibility .25s}
+#lbThumbs,.lb-actions #lbShare,.lb-actions #lbDownload{transition:opacity .25s ease,visibility .25s}
 #lb.zoomed #lbThumbs{opacity:0;visibility:hidden;pointer-events:none}
 #lb.zoomed .lb-actions{justify-content:center}
-#lb.zoomed .lb-actions #lbShare{display:none}
+#lb.zoomed .lb-actions #lbShare,#lb.zoomed .lb-actions #lbDownload{display:none}
 
 /* Pesca una carta: icona in alto a sinistra, sempre la piu' a sinistra;
    Editor visuale si sposta a destra quando presente. */
@@ -895,3 +895,97 @@ body:has(#drawBtn) #ve-tg{left:78px}
 #drawAgain{border:1px solid rgba(200,162,74,.55);background:rgba(18,17,16,.9);color:var(--accent);border-radius:999px;padding:10px 22px;font:inherit;cursor:pointer}
 #drawClose{position:fixed;top:16px;right:20px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer;z-index:66}
 @media(prefers-reduced-motion:reduce){.draw-card{transition:opacity .2s}.draw-card.flipped{transform:none}.draw-face{transition:opacity .2s}.draw-front{transform:none;opacity:0}.draw-card.flipped .draw-front{opacity:1}.draw-card.flipped .draw-back{opacity:0}}
+
+/* --- Mobile re-optimized (<=640px): niente affollamento, titoli leggibili ---
+   Anteprima categoria impilata: titolo a tutta larghezza SOPRA le immagini
+   (prima occupava il 32% ed era schiacciato/illeggibile), immagini in riga
+   scorrevole orizzontalmente. Desktop invariato. */
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  /* Header: spazio per le icone fisse in alto, titolo proporzionato */
+  header{padding:64px 0 14px}
+  body.cat-view:not(.ve) header{padding:60px 0 10px}
+  .kicker{font-size:10px;letter-spacing:.22em;padding:5px 11px;gap:7px}
+  h1{font-size:clamp(44px,14.5vw,64px);margin:10px 0 2px}
+  .sub{font-size:11px;line-height:1.55;letter-spacing:.04em;color:var(--muted);opacity:.78;padding:2px 8px;margin-top:4px;background:none;backdrop-filter:none}
+  .hero-contact button{font-size:11px;letter-spacing:.1em;min-height:32px;opacity:.85}
+  .meta{font-size:11px;letter-spacing:.14em;margin-top:10px}
+  .hero-contact{margin-top:8px}
+  /* Icone fisse: carta a sinistra, Editor visuale a destra della carta,
+     persona/Modifica a destra: nessuna sovrapposizione a 360px */
+  #drawBtn{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:42px;height:42px}
+  body:has(#drawBtn) #ve-tg{left:60px}
+  #ve-tg{top:calc(10px + env(safe-area-inset-top,0px));height:42px;padding:0 13px;font-size:12px;max-width:calc(100vw - 176px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .manage-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:42px;height:42px}
+  #stk{top:calc(60px + env(safe-area-inset-top,0px));max-width:calc(100vw - 20px)}
+  /* Fan hero: carte piu' piccole, niente trabocco laterale */
+  .fan{margin:8px 0 0;padding:6px 0 20px;min-height:0}
+  .fan-card{width:clamp(62px,21vw,86px);margin:0 -9px;border-radius:11px}
+  .wl{font-size:clamp(25px,7.6vw,34px);margin-top:8px}
+  .showcase{margin-top:8px}
+  .showcase-hint{font-size:11px}
+  /* Chips categoria/pagine: una riga scorrevole, non tre righe affollate */
+  nav#filters,#pageNav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:14px -16px 4px;padding:4px 16px 8px;gap:8px;scrollbar-width:none}
+  nav#filters::-webkit-scrollbar,#pageNav::-webkit-scrollbar{display:none}
+  nav#filters button,#pageNav button{flex:0 0 auto;font-size:12.5px;padding:8px 14px}
+  #pageNav{margin-top:2px}
+  /* Toolbar ricerca: campo elastico, controlli compatti */
+  .gallery-toolbar{gap:7px;margin-bottom:14px}
+  .gallery-toolbar input{flex:1 1 140px;min-width:0}
+  .gallery-toolbar select{flex:0 1 auto;min-width:0;max-width:38vw}
+  .gallery-toolbar input,.gallery-toolbar select,.gallery-toolbar button{font-size:12px;padding:8px 11px}
+  /* Anteprima categoria: titolo pieno sopra, immagini sotto scorrevoli */
+  .category-preview{flex-direction:column;align-items:stretch;gap:10px;margin:8px 0 2px;padding:18px 0 16px}
+  .category-preview h2{flex:none;width:100%;font-size:clamp(25px,7vw,32px);line-height:1.08;text-align:left;opacity:1}
+  .category-preview .float-stage{width:100%;min-height:0;justify-content:flex-start;gap:10px;padding:10px 2px 12px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .category-preview .float-stage::-webkit-scrollbar{display:none}
+  .category-preview .float-card{flex:0 0 auto}
+  .category-preview .float-card img{height:132px;border-radius:14px}
+  /* Evidenza: carte a misura di telefono, una centrata + bordi visibili */
+  .feat{padding:26px 0 14px}
+  .feat .big{font-size:30px}
+  .feat-track{gap:12px;padding:22px calc(50vw - 92px) 28px}
+  .fi{flex-basis:184px}
+  .fi-in{min-height:0;border-radius:14px}
+  .feat-dots{margin-top:10px}
+  /* Galleria: 2 colonne con respiro, didascalie compatte */
+  .category-gallery{margin-bottom:34px}
+  .category-gallery h2{font-size:30px;margin:38px 0 16px}
+  .cat-intro{font-size:13px;margin-bottom:14px}
+  .category-grid{gap:12px}
+  .card{border-radius:14px}
+  .card .cap{padding:30px 10px 10px;font-size:12px;gap:8px}
+  .card .cap .description{font-size:11px}
+  .big{font-size:34px}
+  /* Percorso + sezioni finali meno ingombranti */
+  .percorso-title{font-size:25px;margin-top:26px}
+  .percorso-card{max-width:122px}
+  .percorso-card img{width:122px;height:122px}
+  .about{padding:56px 0 44px}
+  .cta{padding:44px 0 34px}
+  footer{padding:32px 0 88px;font-size:13px}
+  /* Lightbox: controlli compatti, rail processo non copre l'immagine */
+  #lb{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  #lb:has(.lb-processo-rail:not([hidden])) .lb-stage{padding-left:56px}
+  .lb-processo-rail{left:4px;width:52px;padding:8px 3px;max-height:62dvh;border-radius:13px}
+  .lb-processo-rail .lb-processo-thumb img{width:38px;height:38px}
+  .lb-processo-rail .lb-processo-thumb span{max-width:44px}
+  #lb .bar{gap:14px;margin-top:8px;font-size:13px;max-width:100%}
+  #lb .bar button{width:38px;height:38px}
+  #lb .description{font-size:12.5px}
+  .lb-actions{gap:6px;margin-top:8px;max-width:100%}
+  .lb-actions button{min-height:40px}
+  #lbThumbs{max-width:100vw;padding-top:8px}
+  .lb-riflessione{font-size:12.5px}
+  /* Pannelli admin a tutto schermo utile */
+  #manager{top:60px;right:10px;width:calc(100vw - 20px);padding:14px}
+}
+@media(max-width:380px){
+  h1{font-size:clamp(40px,13.5vw,50px)}
+  .fan-card{width:clamp(56px,20vw,72px);margin:0 -8px}
+  .category-preview .float-card img{height:118px}
+  .feat-track{padding-inline:calc(50vw - 84px)}
+  .fi{flex-basis:168px}
+  .category-grid{gap:10px}
+  #ve-tg{max-width:calc(100vw - 168px);padding:0 11px}
+}
