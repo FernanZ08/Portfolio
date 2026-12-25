@@ -1023,3 +1023,26 @@ body:has(#drawBtn) #ve-tg{left:78px}
   .category-grid{gap:10px}
   #ve-tg{max-width:calc(100vw - 168px);padding:0 11px}
 }
+
+/* --- Video + FLIP senza discontinuita' --- */
+.card video,.float-card video,.fan-card video,.fi video,.percorso-card video,.lb-thumb video,.lb-processo-thumb video{width:100%;height:100%;object-fit:cover;display:block;background:#121110}
+.card,.float-card,.fan-card,.fi,#percorso button,.lb-thumb{position:relative}
+.fz-vbadge{position:absolute;left:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:999px;background:rgba(8,7,6,.72);border:1px solid rgba(200,162,74,.45);color:#e8e2d8;font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none;backdrop-filter:blur(4px)}
+.fz-vbadge svg{width:13px;height:13px;color:var(--accent,#c8a24a)}
+.fz-vbadge .fz-vdur:empty{display:none}
+.lb-thumb .fz-vbadge,.lb-processo-thumb .fz-vbadge{left:4px;bottom:4px;padding:2px 6px 2px 3px;font-size:9px}
+#lb #lbVideo{display:block;max-width:96%;max-height:100%;border-radius:6px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb #lbVideo[hidden],#lb #lbImg[hidden]{display:none}
+#lb.lb-video .lb-stage{cursor:default}
+#presVideo{max-width:96vw;max-height:72dvh;border-radius:8px;background:#000}
+#presVideo[hidden],#presImg[hidden]{display:none}
+.lb-swap-ov{position:fixed;z-index:51;object-fit:cover;border-radius:6px;opacity:0;transition:opacity .18s ease;pointer-events:none}
+/* Durante il volo: solo backdrop + clone. Controlli/titolo/miniature
+   entrano in dissolvenza scaglionata a volo finito, mai pop-in. */
+#lb .bar,#lb .lb-actions,#lbThumbs,#lb .close,#lbProcessRail{transition:opacity .28s ease}
+#lb.fz-flip-chrome .bar,#lb.fz-flip-chrome .lb-actions,#lb.fz-flip-chrome #lbThumbs,#lb.fz-flip-chrome .close,#lb.fz-flip-chrome #lbProcessRail{opacity:0;pointer-events:none;transition:none}
+#lb .bar{transition-delay:.04s}#lb .lb-actions{transition-delay:.1s}#lbThumbs{transition-delay:.16s}
+/* Lo stage non scala piu' sotto il clone (spostava il rettangolo finale) */
+#lb.fz-flip-chrome .lb-stage{transition:none;transform:none;opacity:1}
+.fz-flip{object-fit:fill}
+@media(prefers-reduced-motion:reduce){#lb .bar,#lb .lb-actions,#lbThumbs,#lb .close{transition:none}}
