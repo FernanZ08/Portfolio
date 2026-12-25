@@ -507,7 +507,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z33';
+    sc.src='js/visual-editor.js?v=20261225z34';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1145,7 +1145,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z33';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z34';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -2941,7 +2941,17 @@ else {
   lbStage.addEventListener('pointercancel',lensEnd);
 })();
 
-/* Pesca una carta: ventaglio di 3, scegli -> gira e rivela */
+/* Pesca una carta z34: macchina a stati minima, UNA animazione
+   WAAPI transform-only per fase (apertura / Mescola), niente
+   catene di await ne' pause tra fasi (erano lo "scatto, poi si
+   apre"), niente decorazioni animate (raggi/particelle/alone/
+   ornamento statici: il paint pesante a ogni apertura era lo
+   scatto iniziale), contenuti scambiati a dorso in su PRIMA del
+   movimento con miniature gia' pre-decodificate in idle.
+   Stati: chiuso -> ventaglio -> (Mescola) -> ventaglio ->
+   scelta (centro+gira) -> rivelata (tilt) -> Pesca un'altra.
+   Ogni transizione ha un token gen: chiudi/riapri/riclicca non
+   lascia timer o fill WAAPI orfani. */
 (function(){
   const btn=document.createElement('button');btn.id='drawBtn';btn.type='button';
   btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
@@ -2949,302 +2959,235 @@ else {
   const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
   const back='<div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div></div>';
   ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-pick-hint" id="drawHint">Scegli una carta</div><div class="draw-scene" id="drawScene">'+
-    [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" data-slot="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-title"></div></div><div class="draw-shine" aria-hidden="true"></div><div class="draw-rarity"></div></div>').join('')+
+    [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" data-slot="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt="" decoding="async"><div class="draw-title"></div></div><div class="draw-shine" aria-hidden="true"></div><div class="draw-rarity"></div></div>').join('')+
     '</div><button id="drawAgain" type="button">Mescola</button>';
-  const dust=ov.querySelector('.draw-particles');
+  document.body.append(btn,ov);
+  const scene=ov.querySelector('#drawScene'),hint=ov.querySelector('#drawHint'),
+        again=ov.querySelector('#drawAgain'),dust=ov.querySelector('.draw-particles'),
+        cards=[...ov.querySelectorAll('.draw-card')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E='cubic-bezier(.22,.9,.28,1)';
+  const FAN=['translate(-118%,-50%) rotate(-11deg) scale(1)','translate(-50%,-54%) rotate(0deg) scale(1)','translate(18%,-50%) rotate(11deg) scale(1)'];
+  const PILE=['translate(-56%,-51%) rotate(-5deg) scale(.94)','translate(-50%,-53%) rotate(1deg) scale(.94)','translate(-44%,-51%) rotate(5deg) scale(.94)'];
+  let picks=[],chosen=-1,busy=false,gen=0,nextPicks=null,prepQueued=false;
+  let timers=[];
+  const later=(ms,fn)=>{const g=gen;timers.push(setTimeout(()=>{if(g===gen)fn()},ms))};
+  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+  /* Particelle statiche (niente animazione continua) */
   let dustCount=-1;
-  function buildDust(n){
-    if(n===dustCount)return;dustCount=n;dust.replaceChildren();
-    for(let i=0;i<n;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
-  }
-  /* Applica le impostazioni Carte (CSS var + particelle + badge) */
   window.fzApplyCarte=()=>{
     const cfg=carteCfg(),r=document.documentElement.style;
     r.setProperty('--fz-card-scale',cfg.size/100);
     r.setProperty('--fz-card-glow',cfg.glow/100);
     r.setProperty('--fz-card-flip',(cfg.flipMs/1000)+'s');
     ov.classList.toggle('no-rarity',!cfg.rarity);
-    dust.style.display=cfg.particles?'':'none';
-    buildDust(cfg.particles?cfg.particleCount:0);
+    const n=cfg.particles?cfg.particleCount:0;
+    dust.style.display=n?'':'none';
+    if(n!==dustCount){dustCount=n;dust.replaceChildren();
+      for(let i=0;i<n;i++){const p=document.createElement('i'),s=3+Math.random()*5;
+        p.style.cssText='left:'+(8+Math.random()*84)+'%;top:'+(10+Math.random()*80)+'%;width:'+s+'px;height:'+s+'px;opacity:'+(.25+Math.random()*.5);
+        dust.appendChild(p)}}
   };
-  document.body.append(btn,ov);
-  const scene=ov.querySelector('#drawScene'),hint=ov.querySelector('#drawHint');
-  const cards=[...ov.querySelectorAll('.draw-card')];
-  let picks=[],chosen=-1,busy=false,topCard=1;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Rarita' dalla dimensione categoria; soglie regolabili in Carte
-     (0 = automatica: piu' piccola = Leggendaria, piu' grande = Comune) */
-  function rarityOf(mine,vals,cat,w){
-    const cfg=carteCfg();
-    const manual=w&&cfg.rarityByWork[w.id];
-    if(manual==='legend')return{cls:'legend',label:'★★★ Leggendaria'};
-    if(manual==='rare')return{cls:'rare',label:'★★ Rara'};
-    if(manual==='common')return{cls:'common',label:'★ Comune'};
-    const legendTh=cfg.legendMax>0?cfg.legendMax:(vals.length>1?Math.min(...vals):-1);
-    if(mine<=legendTh)return{cls:'legend',label:'★★★ Leggendaria'};
-    const rareTh=cfg.rareMax>0?cfg.rareMax:(vals.length>1?Math.max(...vals)-1:-1);
-    if(mine<=rareTh)return{cls:'rare',label:'★★ Rara'};
+  function rarityOf(mine,vals,w){
+    const cfg=carteCfg(),manual=w&&cfg.rarityByWork[w.id];
+    if(manual==='legend'||(!manual&&mine<=(cfg.legendMax>0?cfg.legendMax:(vals.length>1?Math.min(...vals):-1))))return{cls:'legend',label:'★★★ Leggendaria'};
+    if(manual==='rare'||(!manual&&mine<=(cfg.rareMax>0?cfg.rareMax:(vals.length>1?Math.max(...vals)-1:-1))))return{cls:'rare',label:'★★ Rara'};
     return{cls:'common',label:'★ Comune'};
   }
-  let nextPicks=null,prepQueued=false,shuffleGen=0,pendingSlots=null,shuffleWatchdog=0;
-  const animSet=new Set();
-  const FAN_T=['translate(-118%,-50%) rotate(-11deg) scale(1)','translate(-50%,-54%) rotate(0deg) scale(1)','translate(18%,-50%) rotate(11deg) scale(1)'];
-  const PILE_T=['translate(-55%,-51%) rotate(-5deg) scale(.92)','translate(-50%,-53%) rotate(1deg) scale(.92)','translate(-45%,-51%) rotate(5deg) scale(.92)'];
-  /* Registro di TUTTE le animazioni WAAPI create. Bug z32: le
-     animazioni "raccogli a mazzo" (fill:forwards) perdevano il
-     riferimento quando l'array veniva sovrascritto dal riffle;
-     a fine Mescola si cancellava solo il riffle e il fill del
-     mazzo riemergeva SOPRA lo stile inline = carte ferme a mazzo
-     per sempre. Ora ogni animazione e' tracciata e cancellata. */
-  function trackAnim(a){animSet.add(a);
-    if(a.finished)a.finished.then(()=>animSet.delete(a),()=>animSet.delete(a));
-    return a}
-  function cancelAllAnims(includeCss){
-    animSet.forEach(a=>{try{a.cancel()}catch(e){}});animSet.clear();
-    if(includeCss)cards.forEach(c=>{try{(c.getAnimations?c.getAnimations():[]).forEach(a=>a.cancel())}catch(e){}});
-  }
-  /* Attesa con timeout: su Safari a.finished puo' non risolversi
-     mai (animazione interrotta/composite) e il Mescola restava
-     appeso a meta' con busy=true. */
-  const waitAnims=(anims,ms)=>Promise.race([
-    Promise.allSettled(anims.map(a=>a.finished||Promise.resolve())),
-    new Promise(r=>setTimeout(r,ms))]);
-  /* Ventaglio GARANTITO: cancella tutto (fill compresi), slot e
-     stile puliti, hint/busy ripristinati. Usato a fine Mescola,
-     in caso di errore e dal watchdog. */
-  function forceFan(slots){
-    clearTimeout(shuffleWatchdog);pendingSlots=null;
-    cancelAllAnims(true);
-    scene.classList.remove('shuffling','piled','dealing','revealed');ov.classList.remove('shuffling');
-    cards.forEach((c,i)=>{
-      const slot=slots?slots[i]:(Number.isFinite(+c.dataset.slot)?+c.dataset.slot:i);
-      c.dataset.slot=slot;
-      c.classList.remove('gone','picked','flipped','landscape','tilt-ready','shine-on');
-      c.style.transform='';c.style.opacity='';c.style.visibility='';c.style.transition='';
-      c.style.zIndex=slot===1?3:(slot===2?2:1);
-      if(c.style.display!=='none'){c.removeAttribute('aria-hidden');c.tabIndex=0}
-      c.style.removeProperty('--tx');c.style.removeProperty('--ty');
-      c.style.removeProperty('--sx');c.style.removeProperty('--sy');
-    });
-    const center=cards.findIndex(c=>+c.dataset.slot===1);if(center>=0)topCard=center;
-    chosen=-1;hint.textContent='Scegli una carta';
-    ov.querySelector('#drawAgain').textContent='Mescola';
-    busy=false;prepareNext();
-  }
-  cards.forEach(card=>{card._img=card.querySelector('img');card._title=card.querySelector('.draw-title');card._rarity=card.querySelector('.draw-rarity');
-    card._img.onload=()=>{if(card._img.naturalWidth)card.dataset.land=card._img.naturalWidth>card._img.naturalHeight?'1':''}});
+  cards.forEach(c=>{c._img=c.querySelector('img');c._title=c.querySelector('.draw-title');c._rarity=c.querySelector('.draw-rarity')});
   function pickThree(){
     const pool=works.filter(w=>w&&w.src&&!isVideoSrc(w.src));
-    return [...pool].sort(()=>Math.random()-.5).slice(0,Math.min(3,pool.length)).map(w=>({w,land:null,thumb:thumbFor(w),im:null}));
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    return pool.slice(0,3).map(w=>({w,land:null,thumb:thumbFor(w),im:null}));
   }
-  /* Prepara e pre-decodifica le prossime 3 miniature in idle, tenendo
-     vivi gli Image decodificati: al Mescola non si decodifica niente
-     durante il movimento. */
+  /* Pre-decodifica in idle le prossime 3: apertura/Mescola non
+     decodificano mai durante il movimento. */
   function prepareNext(){
-    if(nextPicks||prepQueued)return;prepQueued=true;
+    if(nextPicks||prepQueued||!works.length)return;prepQueued=true;
     const run=()=>{prepQueued=false;if(nextPicks||!works.length)return;
       const cand=pickThree();
       Promise.all(cand.map(c=>new Promise(res=>{
         const im=new Image();im.decoding='async';c.im=im;
-        im.onload=()=>{c.land=im.naturalWidth>im.naturalHeight;res()};
-        im.onerror=()=>res();
-        im.src=c.thumb;
-        if(im.decode)im.decode().then(()=>{if(im.naturalWidth)c.land=im.naturalWidth>im.naturalHeight;res()}).catch(()=>res());
+        const done=()=>{if(im.naturalWidth)c.land=im.naturalWidth>im.naturalHeight;res()};
+        im.onload=done;im.onerror=()=>res();im.src=c.thumb;
+        if(im.decode)im.decode().then(done).catch(()=>res());
       }))).then(()=>{if(!nextPicks)nextPicks=cand});
     };
-    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1200});else setTimeout(run,350);
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1500});else setTimeout(run,400);
   }
   function takeNext(){
     const cand=nextPicks;nextPicks=null;
-    if(cand&&cand.every(c=>works.some(w=>w.id===c.w.id&&w.src===c.w.src)))return cand;
+    if(cand&&cand.length&&cand.every(c=>works.some(w=>w.id===c.w.id&&w.src===c.w.src)))return cand;
     return pickThree();
   }
-  /* Applica le carte riusando gli stessi nodi DOM. Chiamata solo a
-     mazzo fermo e coperto: swap src mai durante il movimento. */
+  /* Azzera carta a dorso in su, senza residui inline/WAAPI */
+  function resetCard(c,slot){
+    c.getAnimations?.().forEach(a=>a.cancel());
+    c.className='draw-card';c.dataset.slot=slot;
+    c.removeAttribute('style');c.removeAttribute('aria-hidden');c.tabIndex=0;
+    c.style.zIndex=slot===1?3:(slot===2?2:1);
+  }
   function applyDeal(cand){
     picks=cand.map(c=>c.w);chosen=-1;
-    scene.classList.remove('revealed');hint.textContent='Scegli una carta';ov.querySelector('#drawAgain').textContent='Mescola';
-    const counts={};works.forEach(x=>{const c=workCategoryId(x);counts[c]=(counts[c]||0)+1});
+    scene.className='draw-scene';hint.textContent='Scegli una carta';again.textContent='Mescola';
+    const counts={};works.forEach(x=>{const k=workCategoryId(x);counts[k]=(counts[k]||0)+1});
     const vals=Object.values(counts);
     cards.forEach((card,i)=>{
-      const c=cand[i],w=c&&c.w;
-      card.classList.remove('flipped','picked','gone','landscape','tilt-ready');
-      card.style.visibility='';card.style.transform='';card.style.zIndex='';card.style.transition='';card.style.opacity='';
-      card.removeAttribute('aria-hidden');card.tabIndex=0;
-      card.style.removeProperty('--tx');card.style.removeProperty('--ty');card.style.removeProperty('--sx');card.style.removeProperty('--sy');card.classList.remove('shine-on');
-      
-      card.style.display=w?'':'none';if(!w)return;
+      const c=cand[i],w=c&&c.w,slot=+card.dataset.slot||0;
+      resetCard(card,slot);
+      if(!w){card.style.display='none';return}
       card.dataset.land=c.land?'1':'';
       if(card._img.getAttribute('src')!==c.thumb)card._img.src=c.thumb;
-      card._img.alt=w.title||'';
-      card._title.textContent=w.title||'';
-      const mine=counts[workCategoryId(w)]||99;
-      const cat=(categories.find(x=>x.id===workCategoryId(w))||{}).name||'';
-      const r=rarityOf(mine,vals,cat,w);
+      card._img.alt=w.title||'';card._title.textContent=w.title||'';
+      const r=rarityOf(counts[workCategoryId(w)]||99,vals,w);
       card._rarity.textContent=r.label;card.dataset.rarity=r.cls;
       card.setAttribute('aria-label','Carta '+(i+1));
     });
   }
+  /* Una sola animazione per carta, fill none: a fine corsa lo
+     stile CSS del ventaglio e' gia' quello giusto, niente fill
+     che riemerge, niente attesa a meta'. */
+  function animateCards(framesFor,dur,delayStep){
+    const visible=cards.filter(c=>c.style.display!=='none');
+    if(reduced||!visible.length)return Promise.resolve();
+    const anims=visible.map((c,k)=>c.animate(framesFor(c,k),
+      {duration:dur,delay:(delayStep||0)*k,easing:E,fill:'backwards'}));
+    return Promise.race([
+      Promise.allSettled(anims.map(a=>a.finished||Promise.resolve())),
+      new Promise(r=>setTimeout(r,dur+(delayStep||0)*2+250))]);
+  }
   function deal(){
     if(!works.length)return;
-    shuffleGen++;clearTimeout(shuffleWatchdog);pendingSlots=null;cancelAllAnims(true);
-    topCard=1;cards.forEach((c,i)=>{c.dataset.slot=i});
+    gen++;clearTimers();busy=false;
+    cards.forEach((c,i)=>c.dataset.slot=i);
     applyDeal(takeNext());
-    scene.classList.remove('shuffling','piled','revealed');ov.classList.remove('shuffling');
-    if(!reduced){scene.classList.add('dealing');const gen=shuffleGen;
-      cards.filter(c=>c.style.display!=='none').forEach((c,i)=>{
-        const slot=+c.dataset.slot;
-        trackAnim(c.animate(
-          [{transform:FAN_T[slot]+' translateY(22px)'},{transform:FAN_T[slot]+' translateY(0px)'}],
-          {duration:460,delay:i*70,easing:'cubic-bezier(.22,.9,.28,1)',fill:'backwards'}));
-      });
-      setTimeout(()=>{if(gen===shuffleGen)scene.classList.remove('dealing')},460+2*70+120);
-    }
+    animateCards(c=>[{transform:PILE[+c.dataset.slot]},{transform:FAN[+c.dataset.slot]}],420,55);
     prepareNext();
   }
-  /* Mescola: WAAPI solo transform, liste transform omogenee
-     (translate/rotate/scale in ogni keyframe: niente
-     interpolazione a matrice su Safari), easing solo globale. */
-  async function shuffleThenDeal(){
-    if(busy||!works.length)return;busy=true;
-    try{await shuffleInner()}catch(e){forceFan(pendingSlots)}
-  }
-  async function shuffleInner(){
-    if(reduced){applyDeal(takeNext());forceFan(null);return}
-    const gen=++shuffleGen,cand=takeNext();
-    const topIdx=topCard;
-    const others=[0,1,2].filter(i=>i!==topIdx);
-    const wasLandscape=cards[topIdx].classList.contains('landscape');
-    if(document.activeElement&&ov.contains(document.activeElement))document.activeElement.blur();
-    cancelAllAnims(true);
-    scene.classList.remove('dealing','revealed');scene.classList.add('shuffling');ov.classList.add('shuffling');
+  /* Mescola in UN movimento continuo (~760ms): ventaglio ->
+     mazzo -> la carta sopra scivola sotto le altre -> ventaglio
+     con slot nuovi. Contenuti scambiati subito a dorso in su.
+     Lo strato cambia a separazione avvenuta (55%), mai pop. */
+  function shuffle(){
+    if(busy||chosen>=0||!works.length)return;
+    if(reduced){deal();return}
+    busy=true;gen++;clearTimers();
+    const g=gen;
+    const top=cards.findIndex(c=>+c.dataset.slot===1);
+    const others=[0,1,2].filter(i=>i!==top);
+    const newSlot={};newSlot[top]=0;others.forEach((oi,k)=>newSlot[oi]=k?2:1);
+    const fromSlot=cards.map(c=>+c.dataset.slot);
+    applyDeal(takeNext()); /* dorso in su: fronte/badge nascosti */
     hint.textContent='Mescolo…';
-    const E='cubic-bezier(.22,.9,.28,1)';
-    const slotOf={};slotOf[topIdx]=0;others.forEach((oi,k)=>slotOf[oi]=k?2:1);
-    pendingSlots=slotOf;
-    /* Watchdog: qualsiasi cosa succeda (finished mai risolto,
-       decode appeso, errore Safari) entro ~3,2s il ventaglio
-       si apre e si puo' scegliere. */
-    clearTimeout(shuffleWatchdog);
-    shuffleWatchdog=setTimeout(()=>{if(gen===shuffleGen&&busy)forceFan(slotOf)},3200);
-    /* 1) raccogli a mazzo da posizioni note (niente matrice
-       calcolata: su Safari interpolava a scatti) */
-    cards.forEach((c,i)=>{c.style.visibility='';c.style.opacity='';
-      c.style.zIndex=i===topIdx?6:(+c.dataset.slot===1?3:(+c.dataset.slot===2?2:1))});
-    const gather=cards.map((c,i)=>trackAnim(c.animate(
-      [{transform:FAN_T[+c.dataset.slot]||FAN_T[i],opacity:1},
-       {transform:PILE_T[slotOf[i]],opacity:1}],
-      {duration:320,easing:E,fill:'forwards'})));
-    await waitAnims(gather,320+260);if(gen!==shuffleGen)return;
-    /* 2) mazzo fermo e coperto: swap contenuti */
-    applyDeal(cand);hint.textContent='Mescolo…';
-    cards.forEach((c,i)=>{c.style.zIndex=i===topIdx?6:(+c.dataset.slot===1?3:(+c.dataset.slot===2?2:1))});
-    if(wasLandscape){
-      const c=cards[topIdx];gather[topIdx].cancel();
-      await waitAnims([trackAnim(c.animate(
-        [{transform:'translate(-50%,-53%) rotate(1deg) scale(1.99,1)'},
-         {transform:PILE_T[slotOf[topIdx]]}],
-        {duration:280,easing:E,fill:'forwards'}))],280+220);
-      if(gen!==shuffleGen)return;
-    }
-    await Promise.race([
-      Promise.allSettled(cards.map(c=>c._img.decode?c._img.decode():Promise.resolve())),
-      new Promise(r=>setTimeout(r,160))]);
-    if(gen!==shuffleGen)return;
-    await new Promise(r=>setTimeout(r,Math.min(140,Math.max(50,carteCfg().pileMs*.3))));
-    if(gen!==shuffleGen)return;
-    /* 3) riffle + ventaglio in una animazione per carta; strato
-       cambiato solo a separazione completa (niente pop) */
-    const riffle=Math.min(860,Math.max(500,carteCfg().pileMs+160));
-    const total=riffle+340,o1=riffle*.42/total,o2=riffle*.68/total,o3=riffle/total;
-    const SE='cubic-bezier(.45,0,.25,1)';
-    const top=cards[topIdx];
-    const riffleAnims=[];
-    riffleAnims[topIdx]=trackAnim(top.animate([
-      {transform:PILE_T[slotOf[topIdx]],offset:0},
-      {transform:'translate(10%,6%) rotate(10deg) scale(.78)',offset:o1*.72},
-      {transform:'translate(8%,14%) rotate(12deg) scale(.72)',offset:o1},
-      {transform:'translate(-18%,20%) rotate(6deg) scale(.8)',offset:o2},
-      {transform:'translate(-54%,-48%) rotate(-4deg) scale(.92)',offset:o3},
-      {transform:FAN_T[0],offset:1}],
-      {duration:total,easing:SE,fill:'forwards'}));
-    others.forEach((oi,k)=>{
-      const sl=slotOf[oi];
-      riffleAnims[oi]=trackAnim(cards[oi].animate([
-        {transform:PILE_T[sl],offset:0},
-        {transform:'translate(-72%,-66%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1*.72},
-        {transform:'translate(-78%,-70%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1},
-        {transform:'translate(-62%,-62%) rotate('+(k?0:-4)+'deg) scale(.92)',offset:o2},
-        {transform:PILE_T[sl],offset:o3},
-        {transform:FAN_T[sl],offset:1}],
-        {duration:total,easing:SE,fill:'forwards'}));
+    scene.classList.add('shuffling');ov.classList.add('shuffling');
+    cards.forEach((c,i)=>c.style.zIndex=i===top?6:(fromSlot[i]===1?3:(fromSlot[i]===2?2:1)));
+    const dur=Math.min(920,Math.max(640,560+carteCfg().pileMs*.6));
+    const done=animateCards(c=>{
+      const i=cards.indexOf(c);
+      if(i===top)return[
+        {transform:FAN[fromSlot[i]],offset:0},
+        {transform:PILE[1],offset:.34},
+        {transform:'translate(-2%,-8%) rotate(9deg) scale(.9)',offset:.55},
+        {transform:PILE[0],offset:.74},
+        {transform:FAN[0],offset:1}];
+      const sl=newSlot[i];
+      return[
+        {transform:FAN[fromSlot[i]],offset:0},
+        {transform:PILE[sl],offset:.34},
+        {transform:'translate(-74%,-64%) rotate('+(sl===1?-6:-2)+'deg) scale(.94)',offset:.55},
+        {transform:PILE[sl],offset:.74},
+        {transform:FAN[sl],offset:1}];
+    },dur,0);
+    later(Math.round(dur*.55),()=>{
+      cards[top].style.zIndex=1;
+      others.forEach(oi=>cards[oi].style.zIndex=newSlot[oi]===1?3:2);
     });
-    const zTimer=setTimeout(()=>{if(gen!==shuffleGen)return;
-      top.style.zIndex=1;others.forEach(oi=>cards[oi].style.zIndex=slotOf[oi]===1?3:2);
-    },Math.round(riffle*.42));
-    await waitAnims(riffleAnims,total+320);clearTimeout(zTimer);if(gen!==shuffleGen)return;
-    forceFan(slotOf);
+    /* Watchdog unico: in ogni caso ventaglio aperto e scegliibile */
+    const finish=()=>{if(g!==gen)return;
+      cards.forEach((c,i)=>{c.getAnimations?.().forEach(a=>a.cancel());c.dataset.slot=newSlot[i];
+        c.style.zIndex=newSlot[i]===1?3:(newSlot[i]===2?2:1)});
+      scene.classList.remove('shuffling');ov.classList.remove('shuffling');
+      hint.textContent='Scegli una carta';busy=false;prepareNext();
+    };
+    done.then(finish);
+    later(dur+450,finish);
   }
-  btn.addEventListener('pointerenter',prepareNext,{passive:true});btn.addEventListener('pointerdown',prepareNext,{passive:true});
-  btn.onclick=()=>{if(!busy)deal();ov.classList.add('open');document.body.classList.add('fz-draw-open');document.body.style.overflow='hidden'};
-  const close=()=>{shuffleGen++;clearTimeout(shuffleWatchdog);pendingSlots=null;cancelAllAnims(true);busy=false;scene.classList.remove('shuffling','dealing');ov.classList.remove('shuffling');cards.forEach(c=>{c.style.transform='';c.style.zIndex='';c.style.opacity='';c.style.visibility='';c.classList.remove('tilt-ready','shine-on');c.style.removeProperty('--tx');c.style.removeProperty('--ty');c.style.removeProperty('--sx');c.style.removeProperty('--sy')});ov.classList.remove('open');document.body.classList.remove('fz-draw-open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
+  function open(){
+    if(busy)return;
+    ov.classList.add('open');document.body.classList.add('fz-draw-open');
+    document.body.style.overflow='hidden';
+    deal();
+  }
+  function close(){
+    gen++;clearTimers();busy=false;chosen=-1;
+    cards.forEach((c,i)=>resetCard(c,i));
+    scene.className='draw-scene';ov.classList.remove('open','shuffling');
+    hint.textContent='Scegli una carta';again.textContent='Mescola';
+    document.body.classList.remove('fz-draw-open');
+    if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow='';
+  }
+  btn.addEventListener('pointerenter',prepareNext,{passive:true});
+  btn.addEventListener('pointerdown',prepareNext,{passive:true});
+  btn.onclick=open;
   ov.querySelector('#drawClose').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
-  ov.querySelector('#drawAgain').onclick=()=>{if(busy)return;if(chosen>=0)deal();else shuffleThenDeal()};
+  again.onclick=()=>{if(busy)return;if(chosen>=0)deal();else shuffle()};
   cards.forEach((card,i)=>{
     card.onclick=()=>{
       if(busy)return;
-      if(chosen<0){
-        chosen=i;busy=true;hint.textContent='';ov.querySelector('#drawAgain').textContent="Pesca un'altra";
-        /* Niente residui WAAPI/inline: prima lo stile inline del
-           ventaglio vinceva su .picked/.flipped e la carta scelta
-           restava ferma finche' un timer (bloccato da busy) non
-           lo puliva = scelta/gira a scatti o invisibile. */
-        cancelAllAnims(false);clearTimeout(shuffleWatchdog);
-        scene.classList.remove('dealing','piled','shuffling');ov.classList.remove('shuffling');
-        cards.forEach((c,j)=>{c.style.transform='';c.style.zIndex='';c.style.opacity='';c.style.visibility='';
-          if(j!==i){c.classList.add('gone');c.setAttribute('aria-hidden','true');c.tabIndex=-1;if(document.activeElement===c)c.blur();
-          setTimeout(()=>{if(c.classList.contains('gone'))c.style.visibility='hidden'},520)}});
-        const wasLand=card.dataset.land==='1';card.classList.remove('landscape');
-        card.classList.add('picked');scene.classList.add('revealed');
-        const flipMs=reduced?60:carteCfg().flipMs;
-        setTimeout(()=>{if(chosen!==i)return;
-          if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false;
-          setTimeout(()=>{if(chosen===i&&card.classList.contains('flipped'))card.classList.add('tilt-ready')},reduced?0:flipMs);
-        },reduced?60:Math.max(230,Math.round(flipMs*.5)));
-        card.setAttribute('aria-label','Apri opera');prepareNext();
+      if(chosen>=0){
+        if(i!==chosen)return;
+        const idx=works.findIndex(w=>picks[i]&&w.id===picks[i].id);
+        if(idx>=0){close();openLb(idx)}
         return;
       }
-      if(i!==chosen)return;
-      const idx=works.findIndex(w=>picks[i]&&w.id===picks[i].id);
-      if(idx>=0){close();openLb(idx)}
+      chosen=i;busy=true;gen++;clearTimers();
+      hint.textContent='';again.textContent="Pesca un'altra";
+      scene.classList.add('revealed');
+      cards.forEach((c,j)=>{
+        c.getAnimations?.().forEach(a=>a.cancel());
+        if(j!==i){c.classList.add('gone');c.setAttribute('aria-hidden','true');c.tabIndex=-1;
+          if(document.activeElement===c)c.blur()}
+      });
+      card.classList.add('picked');
+      if(card.dataset.land==='1')card.classList.add('landscape');
+      card.setAttribute('aria-label','Apri opera');
+      const flipMs=reduced?60:carteCfg().flipMs;
+      /* Centro (CSS .3s) poi gira: un solo timer, token gen */
+      later(reduced?30:300,()=>{
+        card.classList.add('flipped');busy=false;
+        later(flipMs,()=>{if(chosen===i)card.classList.add('tilt-ready')});
+      });
+      prepareNext();
     };
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
   });
-  /* Tilt segue dito/mouse; la luce (shine) SOLO mouse/penna
-     (puntatore fine), mai in touch */
+  /* Tilt dito/mouse; luce SOLO puntatore fine, mai touch */
   let tiltRaf=0,tiltRect=null;
   scene.addEventListener('pointermove',e=>{
     if(chosen<0||reduced||!cards[chosen].classList.contains('tilt-ready'))return;
-    const card=cards[chosen];if(!tiltRect)tiltRect=card.getBoundingClientRect();const r=tiltRect;
-    const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+    const card=cards[chosen];
+    if(!tiltRect)tiltRect=card.getBoundingClientRect();
+    const r=tiltRect,px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
     if(Math.abs(px)>.7||Math.abs(py)>.7)return;
     cancelAnimationFrame(tiltRaf);
     tiltRaf=requestAnimationFrame(()=>{
       const t=carteCfg().tilt/100;
       card.style.setProperty('--tx',(px*-10*t)+'deg');
       card.style.setProperty('--ty',(px*12*t)+'deg');
-      if(e.pointerType==='touch'){card.classList.remove('shine-on')}
-      else{
-        card.style.setProperty('--sx',((px+.5)*100)+'%');
-        card.style.setProperty('--sy',((py+.5)*100)+'%');
-        card.classList.add('shine-on');
-      }
+      if(e.pointerType==='touch')card.classList.remove('shine-on');
+      else{card.style.setProperty('--sx',((px+.5)*100)+'%');
+           card.style.setProperty('--sy',((py+.5)*100)+'%');
+           card.classList.add('shine-on')}
     });
   },{passive:true});
-  const resetTilt=()=>{tiltRect=null;if(chosen>=0){const c=cards[chosen];c.style.removeProperty('--tx');c.style.removeProperty('--ty');c.style.removeProperty('--sx');c.style.removeProperty('--sy');c.classList.remove('shine-on');}};
+  const resetTilt=()=>{tiltRect=null;if(chosen>=0){const c=cards[chosen];
+    c.style.removeProperty('--tx');c.style.removeProperty('--ty');
+    c.style.removeProperty('--sx');c.style.removeProperty('--sy');
+    c.classList.remove('shine-on')}};
   scene.addEventListener('pointerleave',resetTilt);
-  scene.addEventListener('pointerup',()=>setTimeout(resetTilt,350));
+  scene.addEventListener('pointerup',()=>later(350,resetTilt));
   window.fzApplyCarte();
+  prepareNext();
 })();

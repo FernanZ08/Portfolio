@@ -1806,3 +1806,63 @@ html[data-theme=light] #lb{background:
   .draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="1"]:not(.picked):not(.gone):hover{transform:translate(-50%,-54%)}
   .draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="2"]:not(.picked):not(.gone):hover{transform:translate(18%,-50%) rotate(11deg)}
 }
+
+/* --- z34 Carte semplificate: decorazioni STATICHE, solo
+   transform/opacity in movimento. Via animazioni continue
+   (raggi che ruotano, alone che pulsa, particelle che salgono,
+   ornamento con filter): a ogni apertura il browser doveva
+   dipingere tutto da zero = scatto. Ombre leggere e fisse,
+   nessuna transizione di box-shadow/width. --- */
+#drawOv::before{animation:none!important;opacity:.55}
+.draw-scene::before{animation:none!important;opacity:calc(.5*var(--fz-card-glow))}
+.draw-scene{animation:none!important}
+.draw-particles i{animation:none!important;will-change:auto}
+.draw-back .draw-orn{animation:none!important;filter:none!important}
+.draw-card{transition:transform .3s cubic-bezier(.22,.9,.28,1),opacity .25s ease;will-change:auto}
+.draw-face{transition:none!important;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.draw-card[data-rarity] .draw-back{box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.draw-card:not(.flipped) .draw-front{visibility:hidden;transition:none!important;box-shadow:none}
+.draw-card.flipped .draw-front{visibility:visible;transition:visibility 0s linear calc(var(--fz-card-flip)*.42)}
+.draw-card.flipped .draw-front::after{animation:none!important;opacity:0}
+.draw-card[data-rarity="legend"].flipped .draw-front{border-color:#ffe9b0;box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 calc(36px*var(--fz-card-glow)) rgba(255,220,140,calc(.45*var(--fz-card-glow)))}
+.draw-card[data-rarity="rare"].flipped .draw-front{box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 calc(24px*var(--fz-card-glow)) rgba(200,162,74,calc(.3*var(--fz-card-glow)))}
+.draw-scene.shuffling .draw-card{transition:none!important;transform-style:flat;will-change:transform;contain:layout paint}
+.draw-scene.shuffling .draw-face{box-shadow:none!important}
+.draw-scene.shuffling::before,#drawOv.shuffling::before{content:none!important}
+#drawOv.shuffling .draw-particles{display:none!important}
+.draw-scene:not(.shuffling) .draw-card.gone{transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .26s ease,visibility 0s linear .42s}
+.draw-card.picked:not(.flipped){transition:transform .3s cubic-bezier(.22,.9,.28,1),opacity .25s ease}
+.draw-card.picked.flipped{transition:transform var(--fz-card-flip) cubic-bezier(.22,.9,.28,1),opacity .25s ease;will-change:transform}
+.draw-card.picked.flipped.tilt-ready{transition:transform .14s ease-out,opacity .25s ease}
+.draw-card.picked.landscape{animation:none!important}
+.draw-card.picked.landscape.flipped{animation:none!important}
+.draw-rarity{top:-19px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.draw-card,.draw-card.picked,.draw-card.picked.flipped{transition:opacity .2s}}
+
+/* --- z34 alone lightbox piccolo: base TRASPARENTE (si vede lo
+   sfondo del sito dietro), niente lavaggio a tutto schermo.
+   Solo due fasci di luce verticali sottili ai lati della foto,
+   alti quanto la foto (--glow-h), colore dominante. --- */
+#lb,html[data-theme=light] #lb{
+  background:
+    radial-gradient(ellipse 84px var(--glow-h,70vh) at calc(50% - var(--glow-w,60vw)/2 - 14px) 48%,rgb(var(--wr) var(--wg) var(--wb)/.5),rgb(var(--wr) var(--wg) var(--wb)/.16) 55%,transparent 78%),
+    radial-gradient(ellipse 84px var(--glow-h,70vh) at calc(50% + var(--glow-w,60vw)/2 + 14px) 48%,rgb(var(--wr) var(--wg) var(--wb)/.5),rgb(var(--wr) var(--wg) var(--wb)/.16) 55%,transparent 78%),
+    rgba(8,7,6,.42)}
+html[data-theme=light] #lb{background:
+    radial-gradient(ellipse 84px var(--glow-h,70vh) at calc(50% - var(--glow-w,60vw)/2 - 14px) 48%,rgb(var(--wr) var(--wg) var(--wb)/.55),rgb(var(--wr) var(--wg) var(--wb)/.18) 55%,transparent 78%),
+    radial-gradient(ellipse 84px var(--glow-h,70vh) at calc(50% + var(--glow-w,60vw)/2 + 14px) 48%,rgb(var(--wr) var(--wg) var(--wb)/.55),rgb(var(--wr) var(--wg) var(--wb)/.18) 55%,transparent 78%),
+    rgba(217,236,236,.55)}
+#lb #lbImg,#lb #lbVideo{box-shadow:0 0 0 1px rgb(var(--wr) var(--wg) var(--wb)/.25),0 18px 44px rgba(0,0,0,.55),0 0 26px rgb(var(--wr) var(--wg) var(--wb)/.28)}
+
+/* --- z34 miniature ordinate: celle TUTTE uguali, immagine
+   riempie la cella (cover). Niente altezze diverse = niente
+   buchi/vuoti nella griglia; ordine invariato. Orizzontali
+   ritagliate al centro nella stessa cella 4/5 delle verticali. --- */
+.category-grid{align-items:stretch}
+.category-grid .card{aspect-ratio:4/5;height:100%}
+.category-grid .card>img,.category-grid .card>video,
+.category-grid .card.is-land>img,.category-grid .card.is-land>video{
+  width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center;display:block}
+/* Anche percorso/anni: stessa cella quadrata per tutti */
+.percorso-card.is-land img,.percorso-card.is-land video{width:150px;height:150px;aspect-ratio:1;object-fit:cover;object-position:center}
+@media(max-width:640px){.percorso-card.is-land img,.percorso-card.is-land video{width:122px;height:122px}}
