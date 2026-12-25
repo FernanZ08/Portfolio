@@ -431,7 +431,7 @@ function makeChipsDraggable(el,opts){
   if(!el||el.dataset.fzDrag)return;el.dataset.fzDrag='1';
   const select=Boolean(opts&&opts.select);
   const st=select?fzLiquid(el):null;
-  let down=false,locked=false,sx=0,sy=0,sl=0,moved=false,pid=null,committed=null,preview=null,edgeDir=0,edgeRaf=0;
+  let down=false,locked=false,sx=0,sy=0,sl=0,moved=false,pid=null,committed=null,preview=null,edgeDir=0,edgeRaf=0,suppressClick=false;
   const chips=()=>[...el.querySelectorAll('button')];
   const nearest=x=>{let best=null,bd=1e9;chips().forEach(c=>{const cx=c.offsetLeft+c.offsetWidth/2,d=Math.abs(cx-x);if(d<bd){bd=d;best=c}});return best};
   const setPreview=c=>{if(c===preview)return;preview=c;chips().forEach(x=>x.classList.toggle('on',x===c))};
@@ -475,13 +475,21 @@ function makeChipsDraggable(el,opts){
     if(st){st.drag=false;st.tx=null}
     if(select&&wasLocked){
       if(cancel||!preview)restore();
-      else{const c=preview;preview=null;c.click()}
+      else{
+        /* Commit al rilascio: il click sintetico NON deve essere bloccato
+           dal soppressore anti-drag (era il bug: moved=true lo intercettava
+           e la selezione cambiava solo con un tap successivo). */
+        const c=preview;preview=null;moved=false;
+        c.click();
+        /* Blocca solo il click "vero" generato dal pointerup appena dopo. */
+        suppressClick=true;setTimeout(()=>suppressClick=false,350);
+      }
     }
     if(moved)setTimeout(()=>moved=false,90);
   };
   el.addEventListener('pointerup',e=>end(e,false));
   el.addEventListener('pointercancel',e=>end(e,true));
-  el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
+  el.addEventListener('click',e=>{if(moved||suppressClick){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 }
 window.makeChipsDraggable=makeChipsDraggable;
 function applyCategoryFilter(){
