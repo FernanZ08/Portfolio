@@ -640,3 +640,57 @@ body.can-edit:not(.ve) #thm{display:block}
 .nw-dropzone-pick{display:inline-grid;place-items:center;width:48px;height:48px;padding:0;background:transparent;border:0;border-radius:12px;color:var(--accent);cursor:pointer}
 .nw-dropzone-pick .fz-ic{width:28px;height:28px}
 .nw-dropzone-pick:hover{background:rgba(200,162,74,.12)}
+
+/* --- Interaction polish: lightbox, transizioni, skeleton, tocco, scorrimento, moto --- */
+*{-webkit-tap-highlight-color:transparent}
+/* 3. Titolo hero subito visibile; skeleton galleria finche' i dati arrivano */
+.fz-load-t #siteKicker,.fz-load-t #siteTitle{opacity:1}
+.fz-load-g #grid{opacity:1;pointer-events:auto}
+.fz-skel{display:grid;grid-template-columns:repeat(var(--gallery-columns),minmax(0,1fr));gap:clamp(16px,3vw,34px);padding:10px 0 30px}
+.fz-skel span{aspect-ratio:4/5;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,var(--panel) 40%,rgba(255,255,255,.07) 50%,var(--panel) 60%);background-size:200% 100%;animation:fzShimmer 1.6s ease-in-out infinite}
+@keyframes fzShimmer{from{background-position:120% 0}to{background-position:-80% 0}}
+body.ve .fz-skel{display:none}
+@media(max-width:640px){.fz-skel{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+img.fz-img{opacity:0;transition:opacity .3s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+img.fz-img.loaded{opacity:1}
+.category-preview .float-stage{min-height:124px}
+@media(max-width:640px){.category-preview .float-stage{min-height:86px}}
+/* 1. Lightbox: fondo in dissolvenza, palco da .96, cambio opera direzionale.
+   L'animazione sta sul palco; pinch/pan restano transform dell'img. */
+#lb{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+#lb.open{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+#lb .lb-stage{transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+#lb:not(.open) .lb-stage{opacity:0;transform:scale(.96)}
+#lb.lb-in-next .lb-stage{animation:lbInNext .18s ease}
+#lb.lb-in-prev .lb-stage{animation:lbInPrev .18s ease}
+@keyframes lbInNext{from{opacity:.35;transform:translateX(18px)}}
+@keyframes lbInPrev{from{opacity:.35;transform:translateX(-18px)}}
+#lb .close{width:44px;height:44px;display:grid;place-items:center;top:calc(8px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+/* 2. Cambio categoria/pagina direzionale */
+main .wrap.view-in-next{animation:viewInNext .22s ease}
+main .wrap.view-in-prev{animation:viewInPrev .22s ease}
+@keyframes viewInNext{from{opacity:.4;transform:translateX(22px)}}
+@keyframes viewInPrev{from{opacity:.4;transform:translateX(-22px)}}
+/* 4. Feedback al tocco + bersagli 40px */
+.card:active img,.fan-card:active img,.fi:active .fi-in,.float-card:active img{transform:scale(.98)}
+nav#filters button,#pageNav button,#stk button{min-height:40px;display:inline-flex;align-items:center}
+.gallery-toolbar input,.gallery-toolbar select,.gallery-toolbar button{min-height:40px}
+.feat-label{min-height:40px;transition:opacity .12s ease,transform .12s ease,border-color .2s,color .2s}
+.feat-label.fz-swap{opacity:0;transform:translateY(4px)}
+/* 5. Scorrimento orizzontale: bordi sfumati + puntini evidenza */
+.feat-track.fz-scrollable,nav#filters.fz-scrollable,#pageNav.fz-scrollable{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.feat-dots{display:flex;gap:7px;justify-content:center;margin-top:14px}
+.feat-dots[hidden]{display:none}
+.feat-dot{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+.feat-dot.on{background:var(--accent);transform:scale(1.35)}
+body.ve .feat-dots{display:none}
+/* 6. Moto quieto fuori schermo; About piu' tenue */
+.fan.fz-off .fan-card,.showcase.fz-off .float-card,.category-preview.fz-off .float-card{animation-play-state:paused}
+.ab-text span{opacity:.3}
+@media(prefers-reduced-motion:reduce){
+  #lb,#lb .lb-stage,img.fz-img,.feat-label{transition:none}
+  #lb.lb-in-next .lb-stage,#lb.lb-in-prev .lb-stage,main .wrap.view-in-next,main .wrap.view-in-prev,.fz-skel span{animation:none}
+  img.fz-img{opacity:1}
+}
+.float-card.changing img,.fan-card.changing img{opacity:0}
+.card:active img,.fan-card:active img,.float-card:active img{transition-duration:.15s}
