@@ -817,6 +817,7 @@ function syncAdminRail(){
   });
 }
 function showAdminHome(){
+  if(!canEdit())return;
   fabPanelOpen=false;manager.classList.remove('fab-mode');currentAdminKey='';
   document.getElementById('editorTools').classList.remove('admin-in-pane');
   document.getElementById('adminHome').hidden=false;syncAdminRail();
@@ -825,6 +826,7 @@ function showAdminHome(){
   syncFabState();
 }
 function switchAdminTab(tab){
+  if(!canEdit())return;
   document.getElementById('editorTools').classList.add('admin-in-pane');
   document.getElementById('adminHome').hidden=false;syncAdminRail();
   document.getElementById('adminBackBar').hidden=false;
@@ -868,7 +870,7 @@ function setEditorAccess(user,role=null){
   document.body.classList.toggle('can-edit',editOk);
   editorTools.hidden=!editOk;
   fabCluster.hidden=!editOk;
-  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
+  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');editorTools.classList.remove('admin-in-pane');document.getElementById('editOpenedWork').hidden=true;selectedWorkIds.clear();openWorkSettingsIds.clear()}
   managerTitle.textContent=user?(editOk?(fabPanelOpen?'Opere e categorie':'Modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=true;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
@@ -2709,7 +2711,8 @@ window.openLb=openLb;
    sovrapposizione continua, senza salti. Zoom/video/processo fuori. */
 const lbReduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let lbPage=null; /* {dir,target,dx,pageW,img,canvas,anim,cx,cy} */
-let lbDissolve=null; /* {cv,ctx,dpr,oldP,newP,dir,t0,raf,oldSolid} */
+let lbDissolve=null;
+let lbAdapt=1; /* budget particelle adattivo: sale se i frame sono leggeri, scende se pesanti */ /* {cv,ctx,dpr,oldP,newP,dir,t0,raf,oldSolid} */
 /* Campionamento miniature per le particelle: griglia di colori reali
    dell'opera, preparata in idle per corrente e vicine, cosi' al commit
    e' gia' pronta. CORS negato: fallback palette dominante. */
@@ -2837,8 +2840,56 @@ function lbPageStart(dir,target){
   lbPagePaint(0);
   return true;
 }
+
+/* Polvere DURANTE il trascinamento: il bordo dell'opera si sfalda in
+   granelli dei suoi colori in proporzione a distanza e velocita' del
+   dito; se si annulla, i granelli vengono riassorbiti e svaniscono. */
+function lbDragDustStart(P){
+  const sr=lbStage.getBoundingClientRect(),ir=lbImg.getBoundingClientRect();
+  const rect={left:ir.left-sr.left-P.dx,top:ir.top-sr.top,width:ir.width,height:ir.height};
+  const pool=lbParticlesFor(works[cur],rect,900);
+  const dpr=innerWidth<640?1:Math.min(1.25,devicePixelRatio||1);
+  P.cv.width=lbStage.clientWidth*dpr;P.cv.height=lbStage.clientHeight*dpr;P.cv.hidden=false;
+  P.dust={pool,rect,list:[],raf:0,last:performance.now(),lastDx:0,vel:0,reabsorb:false,ctx:P.cv.getContext('2d'),dpr};
+  const step=t=>{
+    if(lbPage!==P||!P.dust)return;
+    const D=P.dust,dt=Math.min(50,t-D.last);D.last=t;
+    lbAdapt=Math.min(1.35,Math.max(.55,lbAdapt*(dt>21?.92:dt<13.5?1.04:1)));
+    const prog=Math.min(1,Math.abs(P.dx)/P.pageW);
+    if(!D.reabsorb&&prog>.01){
+      const rate=(2+prog*26+Math.min(30,Math.abs(D.vel)*22))*lbAdapt;
+      let n=Math.round(rate*dt/16.7);
+      const edgeX=D.rect.left+D.rect.width/2+P.dx-P.dir*D.rect.width/2;
+      while(n-->0&&D.list.length<Math.round(650*lbAdapt)){
+        const src=D.pool[Math.random()*D.pool.length|0];if(!src)break;
+        D.list.push({spr:src.spr,shape:src.shape,a:src.a,rad:src.rad,
+          x:edgeX+(Math.random()-.5)*46+P.dir*Math.random()*70,
+          y:D.rect.top+Math.random()*D.rect.height,
+          vx:-P.dir*(26+Math.random()*120)+D.vel*28,vy:(Math.random()-.5)*56,
+          life:0,ttl:480+Math.random()*460});
+      }
+    }
+    const{ctx}=D;ctx.setTransform(D.dpr,0,0,D.dpr,0,0);
+    ctx.clearRect(0,0,lbStage.clientWidth,lbStage.clientHeight);
+    D.list=D.list.filter(q=>{
+      q.life+=dt;const k=q.life/q.ttl;if(k>=1)return false;
+      if(D.reabsorb){q.vx+=P.dir*dt*.55;q.vy*=.94}
+      q.x+=q.vx*dt/1000;q.y+=q.vy*dt/1000;
+      const r=Math.max(.12,q.rad*2.1*(1-k*.75)),w=q.shape?r*2.6:r*2;
+      ctx.globalAlpha=q.a*(1-k)*(D.reabsorb?.55:1);
+      ctx.drawImage(q.spr,q.x-w/2,q.y-r,w,r*2);
+      return true;
+    });
+    ctx.globalAlpha=1;
+    D.raf=requestAnimationFrame(step);
+  };
+  P.dust.raf=requestAnimationFrame(step);
+}
+function lbDragDustStop(P){if(P&&P.dust){cancelAnimationFrame(P.dust.raf);P.dust=null}}
 function lbPagePaint(dx){
   const P=lbPage;if(!P)return;
+  if(!P.dust&&dx!==0)lbDragDustStart(P);
+  if(P.dust){const now=performance.now();if(P.dust.pt)P.dust.vel=(dx-P.dust.pdx)/Math.max(1,now-P.dust.pt);P.dust.pt=now;P.dust.pdx=dx}
   P.dx=dx;
   const p=Math.min(1,Math.abs(dx)/P.pageW);
   lbImg.style.transition='none';
@@ -2849,7 +2900,7 @@ function lbPagePaint(dx){
 }
 function lbPageCleanup(){
   const P=lbPage;if(!P)return;
-  cancelAnimationFrame(P.anim);
+  cancelAnimationFrame(P.anim);lbDragDustStop(P);
   P.img.hidden=true;P.cv.hidden=true;
   P.img.removeAttribute('src');
   P.img.style.left='';P.img.style.top='';P.img.style.opacity='';
@@ -2875,7 +2926,7 @@ function lbStartDissolve(oldWork,oldRect,dir,newRect,oldSolid){
   const stageW=lbStage.clientWidth||innerWidth,stageH=lbStage.clientHeight||innerHeight;
   const dpr=innerWidth<640?1:Math.min(1.25,devicePixelRatio||1);
   cv.width=stageW*dpr;cv.height=stageH*dpr;cv.hidden=false;
-  const cap=innerWidth<640?460:720;
+  const cap=Math.round((innerWidth<640?640:950)*lbAdapt);
   const wave=p=>(dir>0?p.u:1-p.u);
   const oldP=lbParticlesFor(oldWork,oldRect,cap).map(p=>({...p,
     delay:wave(p)*200+Math.random()*140,dist:70+p.seed*240,
@@ -2889,8 +2940,9 @@ function lbStartDissolve(oldWork,oldRect,dir,newRect,oldSolid){
   lbDissolve=D;
   const clamp01=v=>Math.min(1,Math.max(0,v));
   const smooth=v=>{v=clamp01(v);return v*v*(3-2*v)};
-  const tick=t=>{
+  let lastT=0;const tick=t=>{
     if(lbDissolve!==D)return;
+    if(lastT){const dt=t-lastT;lbAdapt=Math.min(1.35,Math.max(.55,lbAdapt*(dt>21?.92:dt<13.5?1.04:1)))}lastT=t;
     const el=t-D.t0,{ctx}=D;
     ctx.setTransform(D.dpr,0,0,D.dpr,0,0);
     ctx.clearRect(0,0,stageW,stageH);
@@ -2955,7 +3007,7 @@ function lbPageCommit(){
   /* L'elemento vicina diventa la foto vecchia solida: resta dov'era
      mentre si sfalda in granelli, poi sparisce */
   const oldSolid=P.img,oldSrc=lbImg.currentSrc||lbImg.src;
-  cancelAnimationFrame(P.anim);
+  cancelAnimationFrame(P.anim);lbDragDustStop(P);
   lbPage=null;lb.classList.remove('paging');
   oldSolid.hidden=false;
   oldSolid.style.left=oldRect.left+'px';oldSolid.style.top=oldRect.top+'px';
@@ -2969,6 +3021,7 @@ function lbPageCommit(){
 }
 function lbPageCancel(){
   const P=lbPage;if(!P)return;
+  if(P.dust)P.dust.reabsorb=true;
   lbPageAnimateTo(0,Math.min(340,Math.max(180,Math.abs(P.dx)/P.pageW*340)),()=>{
     if(lbPage!==P)return;
     lbPageCleanup();resetLbImageScale();
