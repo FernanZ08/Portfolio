@@ -715,3 +715,12 @@ body.ve .feat-dots{display:none}
   .category-preview{padding:16px 0}
   .category-preview .float-stage{gap:12px;padding:12px 6px}
 }
+
+/* --- Robustezza, condivisione, contatti (20261225o) --- */
+.showcase[hidden],.load-notice[hidden],.hero-contact[hidden],#footerAbout[hidden],#emailWrap[hidden],#instagramWrap[hidden],#lbMail[hidden]{display:none}
+.load-notice{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;color:var(--ink);font-size:14px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;background:rgba(28,26,24,.45);margin:18px 0 6px}
+.hero-contact{margin:14px 0 0}
+.hero-contact button{background:none;border:0;border-bottom:1px solid var(--accent);color:var(--accent);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px;min-height:40px;cursor:pointer}
+.hero-contact button:hover{color:var(--ink)}
+.lb-actions .lb-mail{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:42px}
+.lb-actions #lbShare{display:inline-flex;align-items:center;gap:7px}

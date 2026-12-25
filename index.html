@@ -17,14 +17,20 @@
 <meta name="twitter:title" content="FernanZ's Portfolio">
 <meta name="twitter:description" content="Portfolio personale di illustrazioni e progetti di FernanZ">
 <meta name="twitter:image" content="https://zfccnysnuneccdxgonvh.supabase.co/storage/v1/object/public/gallery/050a1694-9083-43c3-bb0a-64c85750479b.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121110'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23c8a24a' font-family='Georgia,serif'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FernanZ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225n"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225n">
+<script src="js/boot.js?v=20261225o"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225o">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -34,6 +40,7 @@
   <h1 id="siteTitle">Schizzi e illustrazioni
 Sketch Works</h1>
   <p class="sub" id="siteSubtitle">Una raccolta di esercizi e creazioni basate su schizzi digitali: figure, animali, nature morte e immaginazione. In costante aggiornamento.</p>
+  <p class="hero-contact"><button type="button" id="heroContactBtn">Contatti</button></p>
 </div></header>
 <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager" aria-label="Accedi" title="Accedi"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg><span class="manage-dot" aria-hidden="true"></span></button>
 
@@ -54,7 +61,7 @@ Sketch Works</h1>
     <button id="galleryClearBtn" type="button">Pulisci filtri</button>
   </div>
   <section class="showcase" aria-label="Floating artwork preview">
-    <p class="showcase-hint" id="showcaseHint">Anteprima fluttuante · Nuove opere ogni 30 secondi · Clicca un’immagine per aprirla</p>
+    <p class="showcase-hint" id="showcaseHint">Anteprima fluttuante · Nuove opere ogni 60 secondi · Clicca un’immagine per aprirla</p>
     <div id="floatStage"></div>
   </section>
   <div class="block-preview-list" id="blockPreviewList"></div>
@@ -207,6 +214,18 @@ Sketch Works</h1>
             <p class="editor-status" id="featuredStatus" role="status" aria-live="polite"></p>
           </div>
           <div class="nw-card">
+            <div class="nw-card-head"><span class="nw-card-title">Manutenzione</span></div>
+            <div class="nw-toolbar">
+              <button class="editor-button" type="button" id="genThumbsBtn">Genera miniature mancanti</button>
+            </div>
+            <p class="editor-status" id="genThumbsStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="nw-card" id="trashCard">
+            <div class="nw-card-head"><span class="nw-card-title">Cestino</span></div>
+            <div id="trashList"></div>
+            <p class="editor-status" id="trashStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="nw-card">
             <div class="nw-card-head">
               <span class="nw-card-title">Opere</span>
             </div>
@@ -340,14 +359,15 @@ Sketch Works</h1>
   <div id="catViewBar" hidden><button class="admin-back" type="button" id="catBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="catViewTitle"></span></div>
   <div id="pageViewBar" hidden><button class="admin-back" type="button" id="pageBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="pageViewTitle"></span></div>
   <div id="pageView" hidden></div>
-  <div id="grid"><div class="fz-skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div id="loadNotice" class="load-notice" role="alert" hidden><span id="loadNoticeText"></span><button type="button" class="editor-button" id="loadRetryBtn">Riprova</button></div>
+    <div id="grid"><div class="fz-skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
 </div></main>
 
 <footer><div class="wrap">
-  <p><b id="footerAboutTitle" style="color:var(--ink)">Chi sono</b> — <span id="footerAboutText">Scrivi qui una breve presentazione: chi sei, su cosa lavori e quali strumenti usi (ad esempio iPad + Procreate).</span></p>
+  <p id="footerAbout"><b id="footerAboutTitle" style="color:var(--ink)">Chi sono</b> — <span id="footerAboutText">Scrivi qui una breve presentazione: chi sei, su cosa lavori e quali strumenti usi (ad esempio iPad + Procreate).</span></p>
   <div class="footer-meta">
-    <span>Contatti: <a id="contactEmail" href="mailto:Fernandozhiyu.zhu@gmail.com">Fernandozhiyu.zhu@gmail.com</a></span>
-    <span>Social: <a id="instagramLink" href="#">Instagram</a></span>
+    <span id="emailWrap">Contatti: <a id="contactEmail" href="mailto:Fernandozhiyu.zhu@gmail.com">Fernandozhiyu.zhu@gmail.com</a></span>
+    <span id="instagramWrap">Social: <a id="instagramLink" href="#">Instagram</a></span>
     <span>Disponibile per collaborazioni e commissioni</span>
   </div>
   <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.</p>
@@ -372,6 +392,8 @@ Sketch Works</h1>
     <button id="next" aria-label="Successiva"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
   </div>
   <div class="lb-actions" id="lbActionsBar">
+    <button class="editor-button" id="lbShare" type="button" aria-label="Condividi opera"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="5" r="2.5"/><circle cx="17" cy="19" r="2.5"/><path d="m8.2 10.8 6.6-4.6M8.2 13.2l6.6 4.6"/></svg> <span>Condividi</span></button>
+    <a class="editor-button lb-mail" id="lbMail" href="#" aria-label="Scrivi per questa opera" hidden><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
     <button id="lbZoomOut" class="editor-button lb-zoom-step" type="button" aria-label="Riduci zoom" title="Riduci zoom (-)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button id="lbZoomBtn" class="editor-button" type="button" title="Ingrandisci / ripristina">100%</button>
     <button id="lbZoomIn" class="editor-button lb-zoom-step" type="button" aria-label="Aumenta zoom" title="Aumenta zoom (+)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -381,10 +403,9 @@ Sketch Works</h1>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225n"></script>
+<script src="js/app.js?v=20261225o"></script>
 
-<script src="js/visual-editor.js?v=20261225n"></script>
 
-<script src="js/ui-effects.js?v=20261225n"></script>
+<script src="js/ui-effects.js?v=20261225o" defer></script>
 </body>
 </html>

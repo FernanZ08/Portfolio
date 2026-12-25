@@ -56,7 +56,7 @@ const get=id=>items().find(o=>o.id===id);
 const idx=o=>items().indexOf(o);
 const K=()=>document.documentElement.clientWidth/W;
 
-const layer=document.createElement('div');layer.id='cv';document.body.append(layer);
+const layer=document.getElementById('cv')||document.createElement('div');layer.id='cv';if(!layer.isConnected)document.body.append(layer);
 const guides=document.createElement('div');guides.id='ve-guides';guides.innerHTML='<div class="ve-guide-x"></div><div class="ve-guide-y"></div>';
 const dock=document.createElement('div');dock.id='ve-dock';dock.hidden=true;
 dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span><button class="ve-b " data-a="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Testo</span></button><button class="ve-b " data-a="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span>Logo</span></button><button class="ve-b " data-a="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span>Immagine</span></button><button class="ve-b " data-a="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Video</span></button><button class="ve-b " data-a="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="13" height="13" rx="2"/><circle cx="16.5" cy="16.5" r="4.5"/></svg><span>Forma</span></button><button class="ve-b " data-a="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg><span>Cerchio</span></button><button class="ve-b " data-a="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h8"/></svg><span>Pulsante</span></button><button class="ve-b " data-a="pagebg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16c3-4 6-4 9 0s6 4 9 0"/></svg><span>Sfondo</span></button><button class="ve-b " data-a="undo" title="Annulla (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 4 10l4 4M4 10h9a6 6 0 0 1 0 12h-3"/></svg><span>Annulla</span></button><span id="ve-msg"></span><button class="ve-b pri" data-a="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v14H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span>Salva</span></button><button class="ve-b " data-a="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M11 8l-4 4 4 4M7 12h10"/></svg><span>Esci</span></button>';
@@ -647,8 +647,13 @@ async function save(){
   if(!supabaseClient){msg('Salvato in locale ✓');dirty=false;render();return}
   msg('Salvataggio…');
   siteSettings.canvas=window.cleanCanvas(items());siteSettings.domOverrides=window.cleanDomOverrides(overrides());if(window.cleanPageBg)siteSettings.pageBg=window.cleanPageBg(siteSettings.pageBg);
-  const {error}=await supabaseClient.from('site_settings').upsert({id:'site',settings:{...siteSettings}}).select().single();
-  if(error){msg('Errore: '+error.message);return}
+  if(window.fzPersistSettings){
+    const ok=await window.fzPersistSettings({...siteSettings},'Salvato ✓');
+    if(!ok){msg('Errore di salvataggio');return}
+  }else{
+    const {error}=await supabaseClient.from('site_settings').upsert({id:'site',settings:{...siteSettings}}).select().single();
+    if(error){msg('Errore: '+error.message);return}
+  }
   dirty=false;fzCacheSettings({...siteSettings});msg('Salvato ✓');render();
 }
 
@@ -678,5 +683,5 @@ addEventListener('beforeunload',e=>{if(editing&&dirty){e.preventDefault();e.retu
 
 const _apply=applySiteSettings;applySiteSettings=function(){_apply();render()};
 const _acc=setEditorAccess;setEditorAccess=function(...a){_acc.apply(this,a);const ok=canEdit();if(!ok&&editing)exit(true);else if(!editing)tg.hidden=!ok};
-tg.hidden=true;render();
+window.__fzVeLoaded=true;tg.hidden=!canEdit();render();
 })();
