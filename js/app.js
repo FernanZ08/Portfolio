@@ -2702,19 +2702,15 @@ function syncOperaFromHash(){
   }
 }
 window.openLb=openLb;
-/* --- Cambio opera: fusione leggera 1+2+5, solo transform/opacity ---
-   1) paging 1:1 col dito (iOS), 2) crossfade + micro-scala: la vicina
-   entra un po' piu' piccola e trasparente e cresce fino a piena, la
-   corrente si ritira appena; 5) una sottile linea dorata con alone
-   segna la cucitura tra le due foto e la spazza via al commit.
-   Niente canvas/particelle: 60fps anche su mobile. Zoom/video fuori. */
+/* --- Cambio opera: paging puro 1:1 col dito (iOS) ---
+   Nessun effetto: entrambe le foto a opacita' piena e scala 1,
+   si muovono solo in orizzontale col dito. Zoom/video fuori. */
 const lbReduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let lbPage=null; /* {dir,target,dx,pageW,img,line,anim,cx,cy,committing} */
+let lbPage=null; /* {dir,target,dx,pageW,img,anim,cx,cy,committing} */
 function lbPageEls(){
-  let img=lbStage.querySelector('.lb-neighbor'),line=lbStage.querySelector('.lb-gold-line');
+  let img=lbStage.querySelector('.lb-neighbor');
   if(!img){img=document.createElement('img');img.className='lb-neighbor';img.alt='';img.draggable=false;img.hidden=true;lbStage.appendChild(img)}
-  if(!line){line=document.createElement('div');line.className='lb-gold-line';line.hidden=true;lbStage.appendChild(line)}
-  return{img,line};
+  return{img};
 }
 function lbFitSize(nw,nh){
   const cs=getComputedStyle(lbStage);
@@ -2728,9 +2724,9 @@ function lbPageStart(dir,target){
   lbPageFxCancel();
   document.querySelectorAll('.lb-swap-ov').forEach(o=>o.remove());
   const w=works[target];if(!w)return false;
-  const{img,line}=lbPageEls();
+  const{img}=lbPageEls();
   const pageW=lbStage.clientWidth||innerWidth;
-  img.hidden=false;line.hidden=false;
+  img.hidden=false;
   img.style.left='';img.style.top='';img.style.opacity='';
   const src=isVideoSrc(w.src)?(posterFor(w)||thumbSrc(w.src)):thumbSrc(w.src);
   img.onerror=()=>{if(lbPage&&img.getAttribute('src')!==w.src&&!isVideoSrc(w.src))img.src=w.src};
@@ -2739,7 +2735,7 @@ function lbPageStart(dir,target){
   if(img.complete&&img.naturalWidth){const f=lbFitSize(img.naturalWidth,img.naturalHeight);img.style.width=f.w+'px';img.style.height=f.h+'px'}
   else{img.style.width='';img.style.height=''}
   const cs=getComputedStyle(lbStage);
-  lbPage={dir,target,dx:0,pageW,img,line,anim:0,committing:false,
+  lbPage={dir,target,dx:0,pageW,img,anim:0,committing:false,
     cx:(parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/2,
     cy:(parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))/2};
   lb.classList.add('paging');
@@ -2750,32 +2746,22 @@ function lbPageStart(dir,target){
 function lbPagePaint(dx){
   const P=lbPage;if(!P)return;
   P.dx=dx;
-  const p=Math.min(1,Math.abs(dx)/P.pageW);
-  /* 2) crossfade + micro-scala, ancorata al centro di ogni foto */
   lbImg.style.transition='none';
-  lbImg.style.transform=`translate(${dx}px,0) scale(${1-.035*p})`;
-  lbImg.style.opacity=String(1-.3*p);
+  lbImg.style.transform=`translate(${dx}px,0)`;
   const nx=dx+P.dir*P.pageW;
-  P.img.style.transform=`translate(calc(-50% + ${nx+P.cx}px),calc(-50% + ${P.cy}px)) scale(${.94+.06*p})`;
-  P.img.style.opacity=String(.3+.7*p);
-  /* 5) linea dorata sulla cucitura tra le due foto */
-  const seam=dx+P.dir*P.pageW/2;
-  P.line.style.transform=`translate(${seam}px,0)`;
-  P.line.style.opacity=String(Math.min(1,p*2.2)*(P.committing?1:.75));
+  P.img.style.transform=`translate(calc(-50% + ${nx+P.cx}px),calc(-50% + ${P.cy}px))`;
 }
 function lbPageCleanup(){
   const P=lbPage;if(!P)return;
   cancelAnimationFrame(P.anim);
-  P.img.hidden=true;P.line.hidden=true;
+  P.img.hidden=true;
   P.img.removeAttribute('src');
   P.img.style.left='';P.img.style.top='';P.img.style.opacity='';P.img.style.transform='';
   lbImg.style.opacity='';
   lb.classList.remove('paging');
   lbPage=null;
 }
-function lbPageFxCancel(){ /* niente canvas: ripulisci solo la linea dorata */
-  const line=lbStage.querySelector('.lb-gold-line');
-  if(line)line.hidden=true;
+function lbPageFxCancel(){
   if(!lbPage)lbImg.style.opacity='';
 }
 function lbPageAbort(){ /* chiusura/processo/pinch: via tutto, subito */
@@ -2803,9 +2789,8 @@ function lbPageCommit(){
   const{dir,target,pageW}=P;
   const remain=Math.max(0,pageW-Math.abs(P.dx));
   const dur=Math.round(Math.min(380,Math.max(190,remain/pageW*380)));
-  /* La linea dorata spazza la cucitura fino a uscire di scena,
-     la vicina cresce a piena scala/opacita': poi scambio secco
-     sullo stesso rettangolo (miniatura gia' in cache). */
+  /* Scorrimento fino in fondo, poi scambio secco sullo stesso
+     rettangolo (miniatura gia' in cache). */
   lbPageAnimateTo(-dir*pageW,dur,()=>{
     if(lbPage!==P)return;
     cur=target;

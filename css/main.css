@@ -1103,10 +1103,9 @@ html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba
 .lb-actions #lbZoomReset{display:inline-flex;align-items:center;gap:7px}
 
 html{overflow-anchor:none}
-/* --- Cambio opera: paging 1:1 + crossfade/micro-scala + linea dorata --- */
-#lb .lb-neighbor{position:absolute;left:50%;top:50%;max-width:96%;max-height:100%;border-radius:6px;pointer-events:none;will-change:transform,opacity}
-#lb .lb-neighbor[hidden],#lb .lb-gold-line[hidden]{display:none}
-#lb .lb-gold-line{position:absolute;left:50%;top:4%;bottom:4%;width:2px;margin-left:-1px;border-radius:2px;pointer-events:none;z-index:5;opacity:0;will-change:transform,opacity;background:linear-gradient(180deg,transparent,#e8c97a 18%,#fff3cf 50%,#e8c97a 82%,transparent);box-shadow:0 0 14px 2px rgba(216,178,90,.55),0 0 42px 6px rgba(216,178,90,.22)}
+/* --- Cambio opera: paging puro 1:1 --- */
+#lb .lb-neighbor{position:absolute;left:50%;top:50%;max-width:96%;max-height:100%;border-radius:6px;pointer-events:none;will-change:transform}
+#lb .lb-neighbor[hidden]{display:none}
 #lb.paging .lb-hot-layer,#lb.paging .lb-hot-note{opacity:0;pointer-events:none}
 #lb.lb-fade-in .lb-stage{animation:lbFadeIn .22s ease}
 @keyframes lbFadeIn{from{opacity:.25}}
