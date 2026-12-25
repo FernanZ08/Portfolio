@@ -29,7 +29,7 @@ function renderCartePreview(cfg){
   const card=document.getElementById('cartePreviewCard');if(!card)return;
   card.style.transform=`scale(${cfg.size/100}) rotate(-4deg)`;
   const g=cfg.glow/100;
-  card.style.boxShadow=`0 18px 44px rgba(0,0,0,.55),0 0 ${Math.round(38*g)}px rgba(216,178,90,${(.55*g).toFixed(2)})`;
+  const _lt=document.documentElement.dataset.theme==='light';card.style.boxShadow=`0 18px 44px rgba(0,0,0,.${_lt?35:55}),0 0 ${Math.round(38*g)}px ${_lt?'rgba(45,212,191,':'rgba(216,178,90,'}${(.55*g).toFixed(2)})`;
   const badge=document.getElementById('cartePreviewRarity');
   if(badge)badge.style.display=cfg.rarity?'':'none';
   const dust=document.getElementById('cartePreviewDust');

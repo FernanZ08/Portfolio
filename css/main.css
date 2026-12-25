@@ -921,7 +921,7 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
   .manage-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:42px;height:42px}
   /* Capsule fisse SOTTO le icone di sinistra (carta 10-52, calendario 62-104):
      a 60px il calendario copriva la prima capsula. */
-  #stk{top:calc(112px + env(safe-area-inset-top,0px));max-width:calc(100vw - 20px)}
+  #stk{top:calc(124px + env(safe-area-inset-top,0px));max-width:calc(100vw - 20px)}
   /* Fan hero: carte piu' piccole, niente trabocco laterale */
   .fan{margin:8px 0 0;padding:6px 0 20px;min-height:0}
   .fan-card{width:clamp(62px,21vw,86px);margin:0 -9px;border-radius:11px}
@@ -1931,3 +1931,231 @@ html[data-theme=light] #lb{background:rgba(217,236,236,.72)}
 /* z41 audit fluidita': animazioni di sfondo in pausa quando
    lightbox/carte sono aperti (funzioni invariate) */
 body:has(#lb.open) .fan-card,body:has(#lb.open) .float-card,body.fzc-open .fan-card,body.fzc-open .float-card{animation-play-state:paused}
+/* --- z42 lightbox: NIENTE ombra nera dietro l'immagine.
+   Prima: clone senza ombra, poi box-shadow entrava in fade
+   (.35s) dopo l'atterraggio = immagine prima, ombra dopo.
+   Ora nessuna ombra in nessun stato (apertura, paging, video). --- */
+#lb img,#lb #lbImg,#lb #lbVideo,#lb .lb-neighbor{box-shadow:none!important;transition-property:max-width,opacity,transform}
+/* --- z42 lightbox: pulsanti solo icone (niente etichette testo),
+   blocco inferiore tutto piu' in basso, immagine piu' grande --- */
+.lb-actions #lbShare span,.lb-actions #lbDownload span,.lb-actions #lbZoomReset span{display:none}
+.lb-actions #lbShare,.lb-actions #lbDownload,.lb-actions #lbZoomReset{width:42px;min-width:42px;padding:8px 0;justify-content:center;flex:0 0 auto}
+#lb{padding:4px 10px calc(2px + env(safe-area-inset-bottom,0px))}
+#lb .bar{margin-top:6px}
+.lb-actions{margin-top:4px}
+#lbThumbs{margin-top:3px;padding-bottom:0}
+@media(max-width:640px){#lb{padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px))}}
+/* --- z42 titolo lightbox centrato verticalmente TRA le frecce:
+   frecce allineate al centro della riga del titolo, non a tutto
+   il blocco (titolo+categoria+contatore) --- */
+#lb .bar{position:relative;width:min(560px,94vw);justify-content:center}
+#lb .bar #prev,#lb .bar #next{position:absolute;top:12px;transform:translateY(-50%);z-index:2}
+#lb .bar #prev{left:0}
+#lb .bar #next{right:0}
+#lb .bar>div{max-width:calc(100% - 112px)}
+@media(max-width:640px){#lb .bar #prev,#lb .bar #next{top:11px}#lb .bar>div{max-width:calc(100% - 100px)}}
+/* --- z42 galleria JUSTIFIED (stile Flickr/Google Photos):
+   righe stessa altezza, larghezza proporzionale alla vera
+   proporzione (--ar, clamp .55-1.9): orizzontale piu' larga
+   ma NON span-2 enorme, verticale piu' stretta, niente buchi,
+   ordine stretto. flex-grow proporzionale ad --ar (x100 per
+   evitare il fattore <1 che non riempie la riga). --- */
+.category-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;--fz-row:215px}
+.category-grid::after{content:"";flex:999 1 0;min-width:0}
+.category-grid .card{flex:calc(var(--ar,.8)*100) 1 calc(var(--ar,.8)*var(--fz-row));aspect-ratio:var(--ar,.8);height:auto;min-width:0}
+.category-grid .card.is-land{grid-column:auto;aspect-ratio:var(--ar,1.5)}
+@media(max-width:900px){.category-grid{--fz-row:170px;gap:10px}}
+@media(max-width:640px){.category-grid{--fz-row:128px;gap:8px}.category-grid .card.is-land{aspect-ratio:var(--ar,1.5)}}
+/* --- z42 lightbox badge contrasto: categoria/numero leggibili
+   anche in light (prima oro pallido/bianco su velo acquatico) --- */
+#lb .lb-category,#lb.dom-on .lb-category{background:rgba(10,9,8,.62);border-color:rgba(232,196,106,.55);color:#ffe9b0}
+#lb .lb-meta-pill{background:rgba(10,9,8,.62);border-color:rgba(232,196,106,.4);color:#f5efe2}
+html[data-theme=light] #lb .lb-category,html[data-theme=light] #lb.dom-on .lb-category{background:rgba(10,26,28,.78);border-color:rgba(10,106,114,.7);color:#ffe9b0}
+html[data-theme=light] #lb .lb-meta-pill{background:rgba(10,26,28,.78);border-color:rgba(10,106,114,.55);color:#fff}
+/* --- z42 sipario categoria in light: fondo acquatico del tema
+   (non nero), nome verde acqua scuro leggibile --- */
+html[data-theme=light] .fz-curtain{background:linear-gradient(100deg,#cfe7e4 0%,#e6f3f1 55%,#cfe7e4 100%);border-right-color:#0a6a72}
+html[data-theme=light] .fz-curtain-name{color:#0b3a40;text-shadow:0 6px 24px rgba(10,106,114,.25)}
+/* --- z42 audit temi: due palette complete.
+   Scuro = nero+oro (invariato). Chiaro = acquatico+verde acqua:
+   NESSUN giallo/oro residuo in light (glow opere/Anni, carte,
+   lightbox, admin/editor, capsule). Il colore dominante della
+   singola opera resta quello dell'opera (hover galleria). --- */
+@keyframes fzBreathGlowLight{0%{box-shadow:0 0 0 0 rgba(13,148,136,0),0 14px 34px rgba(13,84,74,.16)}35%{box-shadow:0 0 0 2px rgba(13,148,136,.55),0 0 32px rgba(45,212,191,.5),0 18px 40px rgba(13,84,74,.22)}100%{box-shadow:0 0 0 0 rgba(13,148,136,0),0 14px 34px rgba(13,84,74,.16)}}
+html[data-theme=light] .card.fz-rise-in,html[data-theme=light] .percorso-card.fz-rise-in{animation-name:fzBreathGlowLight}
+@keyframes fzHotPulseLight{0%,100%{box-shadow:0 0 0 0 rgba(13,148,136,.45)}50%{box-shadow:0 0 0 8px rgba(13,148,136,0)}}
+html[data-theme=light] .lb-hot-dot{animation-name:fzHotPulseLight;background:rgba(10,26,28,.85);color:#a7f3e8;border-color:rgba(45,212,191,.8)}
+html[data-theme=light] .lb-hot-dot.on{background:#0b6e63;color:#fff}
+html[data-theme=light] .lb-hot-note{background:rgba(10,26,28,.94);border-color:rgba(45,212,191,.55);color:#e6f5f1}
+html[data-theme=light] .lb-lens{border-color:#0b6e63;background-color:#e4f2f2}
+html[data-theme=light] .hot-dot{background:#0b6e63;color:#fff}
+/* Anni + capsule + icone fisse */
+html[data-theme=light] .anni-sec::before{box-shadow:0 0 0 4px rgba(13,148,136,.18)}
+html[data-theme=light] .anni-pick-cell.is-sel{color:var(--accent)}
+html[data-theme=light] .anni-seg-btn.is-sel{background:#d7f2ec;border-color:rgba(13,148,136,.65);color:var(--accent)}
+html[data-theme=light] .anni-seg.fz-liquid .anni-seg-btn.is-sel{background:transparent;border-color:transparent}
+html[data-theme=light] #stk.fz-liquid button.on,html[data-theme=light] #stk.fz-liquid button:hover,html[data-theme=light] nav#filters.fz-liquid button.on,html[data-theme=light] nav#filters.fz-liquid button:hover{color:var(--accent)}
+html[data-theme=light] #stk button.on,html[data-theme=light] #stk button:hover{background:#d7f2ec;color:var(--accent)}
+html[data-theme=light] #drawBtn,html[data-theme=light] .anni-toggle,html[data-theme=light] #thm{border-color:rgba(10,99,85,.55);color:var(--accent)}
+html[data-theme=light] #drawBtn:hover,html[data-theme=light] .anni-toggle:hover,html[data-theme=light] #thm:hover{border-color:rgba(10,99,85,.8)}
+html[data-theme=light] #fabAddWork:hover{box-shadow:0 14px 34px rgba(13,148,136,.4)}
+html[data-theme=light] #pageNav button{background:rgba(13,148,136,.08)}
+html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(13,148,136,.10) 1px,transparent 1.35px),radial-gradient(circle,rgba(13,148,136,.05) .8px,transparent 1.15px)}
+/* Admin / editor visuale: tinte oro -> verde acqua */
+html[data-theme=light] .nw-banner{background:linear-gradient(90deg,rgba(13,148,136,.14),rgba(13,148,136,.03));border-color:rgba(13,148,136,.32)}
+html[data-theme=light] .nw-dropzone,html[data-theme=light] #manager .nw-dropzone{border-color:rgba(13,148,136,.45);background:rgba(13,148,136,.05)}
+html[data-theme=light] .nw-dropzone:hover,html[data-theme=light] .nw-dropzone.is-over,html[data-theme=light] .nw-dropzone-pick:hover{background:rgba(13,148,136,.10)}
+html[data-theme=light] .fz-resize-grip,html[data-theme=light] .panel-drag-bar,html[data-theme=light] .ve-dock-grip,html[data-theme=light] .row-drag-grip{border-color:rgba(13,148,136,.45);background:rgba(13,148,136,.10)}
+html[data-theme=light] .fz-resize-grip:hover{background:var(--accent);color:#fff}
+html[data-theme=light] .ve-dock-grip:hover,html[data-theme=light] .ve-dock-grip.dragging,html[data-theme=light] .ve-layer-head:hover,html[data-theme=light] .ve-layer-head.dragging{background:rgba(13,148,136,.12)}
+html[data-theme=light] .cat-app-icon{background:rgba(13,148,136,.14);border-color:rgba(13,148,136,.35)}
+html[data-theme=light] .nw-item.dragging-row,html[data-theme=light] .ve-layer-item.sel{background:rgba(13,148,136,.12)}
+html[data-theme=light] .ve-layer-item.is-dragging{background:rgba(13,148,136,.2);box-shadow:0 10px 24px rgba(13,84,74,.3)}
+html[data-theme=light] .ve-layer-grip:hover{background:rgba(13,148,136,.12)}
+html[data-theme=light] body.ve .ci{outline-color:rgba(13,148,136,.55);background:rgba(13,148,136,.06)}
+html[data-theme=light] body.ve .ci.sel{box-shadow:0 0 0 4px rgba(13,148,136,.16)}
+html[data-theme=light] body.ve [data-ve-item]{outline-color:rgba(13,148,136,.45)}
+html[data-theme=light] body.ve [data-ve-item]:hover{background:rgba(13,148,136,.05)}
+html[data-theme=light] body.ve [data-ve-item].ve-dom-sel{background:rgba(13,148,136,.11)}
+html[data-theme=light] body.ve .fan{outline-color:rgba(13,148,136,.45)}
+html[data-theme=light] .ve-guide-x{background:rgba(13,148,136,.45)}
+html[data-theme=light] .ve-guide-y{background:rgba(13,148,136,.25)}
+html[data-theme=light] .admin-tile:hover{background:rgba(13,148,136,.08)}
+html[data-theme=light] #editorTools.admin-in-pane .admin-tile.rail-on{background:rgba(13,148,136,.16)}
+html[data-theme=light] #manager .nw-chip{border-color:rgba(13,148,136,.4);background:rgba(13,148,136,.1)}
+html[data-theme=light] .ch{border-color:#eef7f5}
+html[data-theme=light] .ve-move-handle,html[data-theme=light] .ve-resize-handle{border-color:#eef7f5;color:#fff}
+/* Lightbox in light: velo acquatico, controlli verde acqua (niente oro) */
+html[data-theme=light] #lb{--accent:#0a6a72!important;--ink:#102a30!important;--muted:#38565e!important;--line:#9fc6c9!important}
+html[data-theme=light] #lb .lb-category,html[data-theme=light] #lb.dom-on .lb-category{background:rgba(10,26,28,.78);border-color:rgba(45,212,191,.65);color:#c9f5ec}
+html[data-theme=light] #lb .lb-meta-pill{background:rgba(10,26,28,.78);border-color:rgba(45,212,191,.5);color:#fff}
+html[data-theme=light] #lb .close{background:rgba(10,26,28,.82);border-color:rgba(45,212,191,.85);color:#fff}
+html[data-theme=light] #lb .close:hover,html[data-theme=light] #lb .close:focus-visible{background:rgba(10,40,44,.92);border-color:#5eead4;color:#ccfbf1;outline-color:rgba(94,234,212,.7)}
+html[data-theme=light] #lb.dom-on .lb-thumb.on,html[data-theme=light] #lb .lb-thumb.on{border-color:#0b6e63}
+html[data-theme=light] #lb.dom-on .bar button:hover,html[data-theme=light] #lb .bar button:hover,html[data-theme=light] #lb .lb-actions button:hover{border-color:#0b6e63!important;color:#0b6e63!important}
+html[data-theme=light] #lb .lb-processo-rail{background:rgba(238,247,245,.92);border-color:rgba(13,148,136,.45)}
+html[data-theme=light] #lb .lb-processo-thumb.on{background:rgba(13,148,136,.14)}
+html[data-theme=light] #lb .lb-processo-thumb.on span{color:#0b6e63}
+html[data-theme=light] #lb #editOpenedWork{background:rgba(10,26,28,.9)}
+html[data-theme=light] .fz-vbadge svg{color:#5eead4}
+/* Presentazione in light */
+html[data-theme=light] #pres{background:#e4f2f2}
+html[data-theme=light] #presCaption{color:#12251f}
+html[data-theme=light] #presCaption p{color:#3f5c57}
+html[data-theme=light] #presCaption b{color:#0b6e63}
+/* Carte in light: overlay acquatico, dorso verde acqua, rarita' teal */
+html[data-theme=light] #drawOv{background:radial-gradient(circle at 50% 46%,rgba(45,212,191,calc(.22*var(--fzc-glow))),transparent 46%),rgba(217,236,236,.97)}
+html[data-theme=light] #drawOv::before{background:repeating-conic-gradient(from 0deg,rgba(13,148,136,.14) 0deg 5deg,transparent 5deg 12deg)}
+html[data-theme=light] .fzc-stage::before{background:radial-gradient(circle at 50% 48%,rgba(45,212,191,.42),rgba(13,148,136,.14) 46%,transparent 72%)}
+html[data-theme=light] .fzc-dust i,html[data-theme=light] .carte-preview-dust i{background:radial-gradient(circle,#ccfbf1,rgba(45,212,191,.55) 55%,transparent 72%)}
+html[data-theme=light] .fzc-hint{color:#0b6e63}
+html[data-theme=light] #drawClose{color:#102a30}
+html[data-theme=light] #drawAgain{border-color:rgba(13,148,136,.6);background:rgba(238,247,245,.92);color:#0b6e63}
+html[data-theme=light] .fzc-face,html[data-theme=light] .fzc-ghost,html[data-theme=light] .carte-preview-card{border-color:rgba(13,148,136,.7)}
+html[data-theme=light] .fzc-back,html[data-theme=light] .fzc-ghost,html[data-theme=light] .carte-preview-card{background:radial-gradient(circle at 50% 42%,rgba(45,212,191,.34),transparent 58%),repeating-linear-gradient(45deg,#0d3b3a 0 14px,#11494a 14px 28px)}
+html[data-theme=light] .fzc-back::before,html[data-theme=light] .fzc-ghost::before,html[data-theme=light] .carte-preview-card::before{border-color:rgba(94,234,212,.55)}
+html[data-theme=light] .fzc-back span,html[data-theme=light] .carte-preview-name{color:#ccfbf1}
+html[data-theme=light] .fzc::before,html[data-theme=light] .fzc::after{border-color:rgba(13,148,136,.45);background:repeating-linear-gradient(45deg,#0d3b3a 0 14px,#11494a 14px 28px)}
+html[data-theme=light] .fzc-shine{background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(204,251,241,.38),rgba(45,212,191,.14) 42%,transparent 68%)}
+html[data-theme=light] .fzc-rarity,html[data-theme=light] .carte-preview-rarity{background:rgba(10,26,28,.88);border-color:rgba(45,212,191,.65);color:#ccfbf1}
+html[data-theme=light] .fzc[data-rarity="legend"].is-flipped .fzc-front{border-color:#5eead4;box-shadow:0 16px 40px rgba(13,84,74,.4),0 0 calc(36px*var(--fzc-glow)) rgba(45,212,191,calc(.5*var(--fzc-glow)))}
+html[data-theme=light] .fzc[data-rarity="rare"].is-flipped .fzc-front{box-shadow:0 16px 40px rgba(13,84,74,.4),0 0 calc(24px*var(--fzc-glow)) rgba(13,148,136,calc(.35*var(--fzc-glow)))}
+html[data-theme=light] .carte-preview-orn{color:#5eead4}
+html[data-theme=light] .carte-work-row{border-color:rgba(13,148,136,.28)}
+html[data-theme=light] .carte-work-row[data-rarity=legend]{border-color:rgba(13,148,136,.8);box-shadow:0 0 14px rgba(45,212,191,.3)}
+html[data-theme=light] .carte-work-row[data-rarity=rare]{border-color:rgba(13,148,136,.5)}
+/* z42 light: Disegno cavo (solo contorno verde acqua, niente riempimento) */
+html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(11,110,99,.6)}
+html[data-theme=light] .wl .w{color:transparent;-webkit-text-stroke:2px #0b6e63;text-shadow:none}
+html[data-theme=light] .fzc-back{color:#5eead4}
+
+/* z42 processo fasi cliccabili (telefono): il rail stava SOTTO
+   .lb-stage (z-index salvato=1) -> tap colpiva lo stage.
+   Rail sempre sopra stage/bar, bottoni tap-friendly. */
+#lb #lbProcessRail{z-index:60!important;pointer-events:auto!important}
+#lb:not(.fz-flip-chrome) #lbProcessRail{opacity:1}
+#lb .lb-processo-rail .lb-processo-thumb{min-height:52px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#lb .lb-processo-rail .lb-processo-thumb video{pointer-events:none}
+
+/* z42 A+B: carte light piu' morbide; galleria telefono righe piu' basse */
+html[data-theme=light] #drawOv{background:radial-gradient(circle at 50% 46%,rgba(45,212,191,calc(.13*var(--fzc-glow))),transparent 48%),rgba(226,241,240,.97)}
+html[data-theme=light] #drawOv::before{background:repeating-conic-gradient(from 0deg,rgba(13,148,136,.07) 0deg 5deg,transparent 5deg 12deg)}
+html[data-theme=light] .fzc-stage::before{opacity:calc(.32*var(--fzc-glow));background:radial-gradient(circle at 50% 48%,rgba(45,212,191,.28),rgba(13,148,136,.08) 46%,transparent 72%)}
+html[data-theme=light] .fzc-dust i,html[data-theme=light] .carte-preview-dust i{background:radial-gradient(circle,rgba(204,251,241,.85),rgba(45,212,191,.32) 55%,transparent 72%)}
+html[data-theme=light] .fzc-face,html[data-theme=light] .fzc-ghost,html[data-theme=light] .carte-preview-card{border-color:rgba(13,148,136,.45);box-shadow:0 12px 30px rgba(13,84,74,.28)}
+html[data-theme=light] .fzc-back,html[data-theme=light] .fzc-ghost,html[data-theme=light] .carte-preview-card{background:radial-gradient(circle at 50% 42%,rgba(94,234,212,.30),transparent 60%),repeating-linear-gradient(45deg,#155e5c 0 14px,#1a6d6a 14px 28px)}
+html[data-theme=light] .fzc-back::before,html[data-theme=light] .fzc-ghost::before,html[data-theme=light] .carte-preview-card::before{border-color:rgba(153,246,228,.45)}
+html[data-theme=light] .fzc::before,html[data-theme=light] .fzc::after{border-color:rgba(13,148,136,.32);background:repeating-linear-gradient(45deg,#155e5c 0 14px,#1a6d6a 14px 28px)}
+html[data-theme=light] .fzc-shine{background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(204,251,241,.24),rgba(45,212,191,.08) 42%,transparent 68%)}
+html[data-theme=light] .fzc[data-rarity="legend"].is-flipped .fzc-front{border-color:#99f6e4;box-shadow:0 12px 30px rgba(13,84,74,.30),0 0 calc(24px*var(--fzc-glow)) rgba(45,212,191,calc(.32*var(--fzc-glow)))}
+html[data-theme=light] .fzc[data-rarity="rare"].is-flipped .fzc-front{box-shadow:0 12px 30px rgba(13,84,74,.30),0 0 calc(16px*var(--fzc-glow)) rgba(13,148,136,calc(.22*var(--fzc-glow)))}
+@media(max-width:640px){.category-grid{--fz-row:100px;gap:7px}}
+
+/* z42 B+C+justified ovunque (Flickr/Google Photos): stessa
+   altezza di riga, larghezza = altezza x proporzione vera;
+   orizzontale piu' larga ma mai span-2, verticale piu' stretta,
+   ultima riga non stirata (filler), ordine stretto. */
+@media(max-width:640px){.category-grid{--fz-row:min(100px,27vw);gap:7px}}
+.percorso-row:not(.anni-works-row) .percorso-card{max-width:none}
+.percorso-row:not(.anni-works-row) .percorso-card img,.percorso-row:not(.anni-works-row) .percorso-card video{width:calc(150px*var(--ar,.8));height:150px;object-fit:cover}
+@media(max-width:640px){.percorso-row:not(.anni-works-row) .percorso-card img,.percorso-row:not(.anni-works-row) .percorso-card video{width:calc(122px*var(--ar,.8));height:122px}}
+.anni-works-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;--fz-row:160px;overflow:visible}
+.anni-works-row::after{content:"";flex:999 1 0;min-width:0}
+.anni-works-row .anni-card-wrap{flex:calc(var(--ar,.8)*100) 1 calc(var(--ar,.8)*var(--fz-row));min-width:0}
+.anni-works-row .percorso-card{width:100%;max-width:none}
+.anni-works-row .percorso-card img,.anni-works-row .percorso-card video{width:100%;height:auto;aspect-ratio:var(--ar,.8);object-fit:cover}
+@media(max-width:900px){.anni-works-row{--fz-row:140px}}
+@media(max-width:640px){.anni-works-row{--fz-row:min(100px,27vw);gap:7px}}
+@media(max-width:640px){.category-grid .card .cap{gap:4px;padding:24px 8px 8px}.category-grid .card .cap b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.category-grid .card .cap span{font-size:9px;letter-spacing:.04em}}
+
+/* z42 galleria 3 colonne, due soli template: verticale 4/5,
+   orizzontale stessa larghezza e meta' altezza (8/5 circa).
+   Ordine stretto (row, NON dense): nessuna opera torna indietro
+   a riempire vuoti. Due orizzontali consecutive si impilano nella
+   stessa colonna; una verticale dopo un'orizzontale va alla riga
+   successiva, non si infila sotto l'orizzontale. */
+.category-gallery{container-type:inline-size}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row;grid-auto-rows:calc(((100cqw - 24px)/3*1.25 - 12px)/2);align-items:stretch}
+.category-grid::after{content:none}
+.category-grid .card{grid-row:span 2;height:100%;min-width:0}
+.category-grid .card.is-land{grid-row:span 1}
+.category-grid .card img,.category-grid .card video{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+@media(max-width:640px){.category-grid{gap:7px;grid-auto-rows:calc(((100cqw - 14px)/3*1.25 - 7px)/2)}}
+.category-grid .card,.category-grid .card.is-land{aspect-ratio:auto;width:100%}
+
+/* z42 light: toni acquatici distinti, non un unico colore.
+   Famiglia verde acqua, ma ogni ruolo ha la sua deviazione:
+   fondo menta pallido, pannelli quasi bianchi verdastri,
+   inchiostro petrolio, secondario salvia, bordi schiuma,
+   accento verde acqua saturo, tocchi ciano/azzurro e smeraldo. */
+html[data-theme=light]{--bg:#dcefe8!important;--panel:#f0f8f2!important;--ink:#0f2e33!important;--muted:#4a6f68!important;--line:#8fc7ba!important;--accent:#087f73!important}
+html[data-theme=light] body{background-color:#dcefe8!important;background-image:linear-gradient(180deg,#eef7ef 0,#dcefe8 420px,#d3e9e6 100%)!important}
+html[data-theme=light] header{background:radial-gradient(65% 95% at 50% 0%,rgba(20,184,166,.22),rgba(56,189,248,.07) 48%,transparent 76%)}
+html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(8,127,115,.11) 1px,transparent 1.35px),radial-gradient(circle,rgba(14,116,144,.06) .8px,transparent 1.15px)}
+html[data-theme=light] .kicker{background:rgba(14,116,144,.10);border-color:rgba(14,116,144,.42);color:#0e7490}
+html[data-theme=light] .sub{background:rgba(240,248,242,.82);border-color:rgba(143,199,186,.55);color:#41665f}
+html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(14,116,144,.55)}
+html[data-theme=light] .wl .w{color:transparent;-webkit-text-stroke:2px #0e7c86}
+html[data-theme=light] .card{background:#f4faf5;border-color:#a8d3c4}
+html[data-theme=light] .card:hover{border-color:#0a7a5c}
+html[data-theme=light] #stk{background:rgba(238,247,240,.92);border-color:#9fcbbd}
+html[data-theme=light] .fz-drop{background:#c9eee0;border-color:rgba(10,122,92,.65)}
+html[data-theme=light] #stk button.on,html[data-theme=light] #stk button:hover{background:#c9eee0;color:#0a6b57}
+html[data-theme=light] .anni-seg{background:rgba(226,242,246,.85)}
+html[data-theme=light] .anni-seg-btn.is-sel{background:#d3ecf5;border-color:rgba(14,116,144,.55);color:#0e7490}
+html[data-theme=light] #anniBigYear{color:#0a7a5c}
+html[data-theme=light] .anni-tl-handle{background:#eef8f2;border-color:#0a7a5c}
+html[data-theme=light] .anni-tl-track.is-drag .anni-tl-handle{background:#c9eee0}
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#dcefe8!important;--panel:#f0f8f2!important;--ink:#0f2e33!important;--muted:#4a6f68!important;--line:#8fc7ba!important;--accent:#087f73!important;background:#eef7f0}
+html[data-theme=light] .admin-tile{background:#e6f3ec}
+html[data-theme=light] .admin-tile:hover{background:#d9efe4}
+html[data-theme=light] #lb{--accent:#0e7c86!important;--ink:#0f2e33!important;--muted:#41665f!important;--line:#8fc7ba!important}
+html[data-theme=light] #lb .lb-category{background:rgba(9,47,54,.82);border-color:rgba(94,234,212,.65);color:#a7f3d0}
+html[data-theme=light] #lb .lb-meta-pill{background:rgba(12,58,64,.82);border-color:rgba(125,211,252,.5);color:#e0f2fe}
+html[data-theme=light] .fzc-back,html[data-theme=light] .fzc-ghost,html[data-theme=light] .carte-preview-card{background:radial-gradient(circle at 50% 42%,rgba(94,234,212,.30),transparent 60%),repeating-linear-gradient(45deg,#14555a 0 14px,#1d7370 14px 28px)}
+html[data-theme=light] .fzc::before,html[data-theme=light] .fzc::after{background:repeating-linear-gradient(45deg,#14555a 0 14px,#1d7370 14px 28px)}
+html[data-theme=light] .fzc-rarity,html[data-theme=light] .carte-preview-rarity{background:rgba(9,47,54,.88);border-color:rgba(94,234,212,.6);color:#a7f3d0}
+html[data-theme=light] #pres{background:#e3f0ea}
+html[data-theme=light] #presCaption b{color:#0a7a5c}
+html[data-theme=light] .fz-curtain{background:linear-gradient(100deg,#cdeadd 0%,#e8f4ec 48%,#cfe9f2 100%);border-right-color:#0a7a5c}
+html[data-theme=light] .fz-curtain-name{color:#0c3b3f}

@@ -20,7 +20,7 @@ function setTheme(t,save){
     ?ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>')
     :ic('<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/>');
   thm.setAttribute('aria-label',t==='light'?'Tema scuro':'Tema chiaro');thm.title=t==='light'?'Tema scuro':'Tema chiaro';
-  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#d9ecec':'#121110');
+  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#dcefe8':'#121110');
   if(save){try{localStorage.setItem('theme',t)}catch{}}
 }
 let saved=null;try{saved=localStorage.getItem('theme')}catch{}
@@ -444,7 +444,7 @@ sync();
       const fade=1-age;
       /* pennello: piu' lento = piu' largo, coda che si assottiglia */
       const wdt=Math.max(.6,Math.min(7,140/(b.v+18)))*(.35+.65*fade);
-      cx.strokeStyle=light?`rgba(122,92,32,${(.34*fade).toFixed(3)})`:`rgba(216,178,90,${(.42*fade).toFixed(3)})`;
+      cx.strokeStyle=light?`rgba(11,110,99,${(.34*fade).toFixed(3)})`:`rgba(216,178,90,${(.42*fade).toFixed(3)})`;
       cx.lineWidth=wdt;
       cx.beginPath();
       const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;

@@ -313,8 +313,42 @@ window.fzDomPrecompute=fzDomPrecompute;
    orizzontali subito (anche sotto la piega, prima del lazy load) */
 const FZ_AR_KEY='fz-aspects-v1';let fzArCache={};try{fzArCache=JSON.parse(localStorage.getItem(FZ_AR_KEY)||'{}')||{}}catch(e){fzArCache={}}
 function fzArSave(){try{localStorage.setItem(FZ_AR_KEY,JSON.stringify(fzArCache))}catch(e){}}
+/* Galleria 3 colonne, ordine stretto senza dense/backfill:
+   cursore solo in avanti, i vuoti dietro non vengono mai riempiti.
+   Verticale = 2 mezze righe e inizia solo a riga dispari (inizio
+   banda); orizzontale = 1 mezza riga. Cosi' due orizzontali
+   consecutive si impilano nella stessa colonna, mentre una
+   verticale dopo un'orizzontale nell'ultima colonna va alla banda
+   successiva invece di infilarsi sotto l'orizzontale. */
+function fzLayoutCategoryGrid(g){
+  if(!g)return;
+  const occ=new Set();let r=1,c=1;
+  const adv=()=>{c++;if(c>3){c=1;r++}};
+  [...g.children].forEach(card=>{
+    if(!card.classList?.contains('card'))return;
+    if(card.classList.contains('hide')){card.style.gridColumn='';card.style.gridRow='';return}
+    const land=card.classList.contains('is-land');
+    for(;;){
+      if(occ.has(r+':'+c)){adv();continue}
+      if(!land&&(r%2===0||occ.has((r+1)+':'+c))){adv();continue}
+      break;
+    }
+    /* gridRowStart da solo cancellerebbe lo span del CSS
+       (verticale span 2 -> span 1, meta' altezza): span esplicito.
+       Solo l'orizzontale e' meta' altezza, verticale invariata. */
+    card.style.gridColumn=c+' / span 1';
+    card.style.gridRow=r+' / span '+(land?1:2);
+    occ.add(r+':'+c);if(!land)occ.add((r+1)+':'+c);
+    adv();
+  });
+}
+let fzLayoutQueued=false;
+function fzLayoutAllCategoryGrids(){
+  if(fzLayoutQueued)return;fzLayoutQueued=true;
+  requestAnimationFrame(()=>{fzLayoutQueued=false;document.querySelectorAll('.category-grid').forEach(fzLayoutCategoryGrid)});
+}
 function fzArApply(w,ar){if(!w||!ar)return;fzArCache[w.src]=Math.round(ar*1000)/1000;
-  document.querySelectorAll('[data-work-id="'+CSS.escape(w.id)+'"]').forEach(h=>{if(h.matches('.card,.percorso-card,.fan-card,.fi,.float-card')){h.classList.toggle('is-land',ar>1.08);if(ar>1.08)h.style.setProperty('--ar',ar.toFixed(3))}})}
+  document.querySelectorAll('[data-work-id="'+CSS.escape(w.id)+'"]').forEach(h=>{if(h.matches('.card,.percorso-card,.fan-card,.fi,.float-card')){h.classList.toggle('is-land',ar>1.08);h.style.setProperty('--ar',Math.min(1.9,Math.max(.55,ar)).toFixed(3));h.closest('.anni-card-wrap')?.style.setProperty('--ar',Math.min(1.9,Math.max(.55,ar)).toFixed(3))}});fzLayoutAllCategoryGrids()}
 let fzArBusy=false;
 function fzAspectProbe(list){if(fzArBusy||!Array.isArray(list))return;
   const q=list.filter(w=>w&&w.src&&!isVideoSrc(w.src)&&!fzArCache[w.src]);if(!q.length)return;fzArBusy=true;
@@ -326,8 +360,8 @@ function fzAspectProbe(list){if(fzArBusy||!Array.isArray(list))return;
   idle(step);idle(step);idle(step);idle(step)}
 window.fzAspectProbe=fzAspectProbe;
 /* Orizzontali: marca la card appena note le dimensioni reali */
-document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.naturalWidth/t.naturalHeight).toFixed(3))}}},true);
-document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.videoWidth/t.videoHeight).toFixed(3))}}},true);
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);host.style.setProperty('--ar',Math.min(1.9,Math.max(.55,t.naturalWidth/t.naturalHeight)).toFixed(3));host.closest('.anni-card-wrap')?.style.setProperty('--ar',Math.min(1.9,Math.max(.55,t.naturalWidth/t.naturalHeight)).toFixed(3));if(host.matches('.category-grid .card'))fzLayoutAllCategoryGrids()}},true);
+document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);host.style.setProperty('--ar',Math.min(1.9,Math.max(.55,t.videoWidth/t.videoHeight)).toFixed(3));host.closest('.anni-card-wrap')?.style.setProperty('--ar',Math.min(1.9,Math.max(.55,t.videoWidth/t.videoHeight)).toFixed(3));if(host.matches('.category-grid .card'))fzLayoutAllCategoryGrids()}},true);
 /* Elemento anteprima opera: poster img, oppure <video> muto col primo frame */
 function fzMediaEl(w){
   if(isVideoSrc(w.src)&&!posterFor(w)){
@@ -523,7 +557,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z41';
+    sc.src='js/visual-editor.js?v=20261225z42';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -616,8 +650,8 @@ function applyCatView(){
   const aview=document.getElementById('anniView');if(aview)aview.hidden=!currentAnniView;
   const atg=document.getElementById('anniToggle');
   if(atg){atg.setAttribute('aria-label',currentAnniView?'Torna alla home':'Apri anni');atg.title=currentAnniView?'Home':'Anni';atg.setAttribute('aria-expanded',String(Boolean(currentAnniView)))}
-  const st=document.getElementById('siteTitle'),inSub=Boolean(currentCatView||currentPageView||currentAnniView);
-  if(st){st.classList.toggle('is-home-link',inSub);if(inSub){st.setAttribute('role','button');st.tabIndex=0;st.title='Home'}else{st.removeAttribute('role');st.removeAttribute('tabindex');st.removeAttribute('title')}}
+  const st=document.getElementById('siteTitle');
+  if(st){st.classList.add('is-home-link');st.setAttribute('role','button');st.tabIndex=0;st.title='Home'}
   const bar=document.getElementById('catViewBar');
   if(bar){bar.hidden=!currentCatView;const c=categories.find(x=>x.id===currentCatView);document.getElementById('catViewTitle').textContent=c?c.name:''}
   const pbar=document.getElementById('pageViewBar');
@@ -631,7 +665,7 @@ function applyCatView(){
     if(!document.body.classList.contains('ve'))document.querySelector('#filters button.on,#pageNav button.on')?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
   if(!applyCatView._chip)applyCatView._chip=chipKey;
 }
-let homeScrollY=0,catDeepLinkScrolled=false;
+let homeScrollY=0,catDeepLinkScrolled=false,fzHomeTopOnce=false;
 function scrollToCatView(){if(document.body.classList.contains('ve'))return;requestAnimationFrame(()=>{if(currentPageView){const bar=document.getElementById('pageViewBar');if(bar)bar.scrollIntoView({block:'start',behavior:'instant'})}else window.scrollTo({top:0,behavior:'instant'})})} /* anni/categoria: titolo FernanZ visibile in alto */
 let fzCatSwapGen=0,fzCatSwapPending=null;
 function syncCatViewFromHash(){
@@ -655,7 +689,7 @@ function syncCatViewFromHash(){
       const w=document.querySelector('main .wrap');
       if(w){w.classList.remove('view-in-next','view-in-prev');void w.offsetWidth;w.classList.add(dir>0?'view-in-next':'view-in-prev');setTimeout(()=>w.classList.remove('view-in-next','view-in-prev'),260);}
     }
-    if(now)scrollToCatView();else if(prev)requestAnimationFrame(()=>window.scrollTo({top:homeScrollY,behavior:'instant'}));
+    if(now)scrollToCatView();else if(prev){const top=fzHomeTopOnce?0:homeScrollY;fzHomeTopOnce=false;requestAnimationFrame(()=>window.scrollTo({top,behavior:'instant'}))}
   };
   /* Prima il sipario, poi la pagina: verso una categoria la vista
      resta quella vecchia finche' il sipario non copre tutto lo
@@ -676,7 +710,7 @@ function syncCatViewFromHash(){
   apply(false);
 }
 addEventListener('hashchange',()=>{syncCatViewFromHash();if(!operaFromHash())syncOperaFromHash()});
-function goHome(){history.pushState(null,'',location.pathname+location.search);syncCatViewFromHash()}
+function goHome(top=false){fzHomeTopOnce=Boolean(top);history.pushState(null,'',location.pathname+location.search);syncCatViewFromHash()}
 /* Swipe orizzontale tra categorie (touch/penna): sinistra = successiva, destra = precedente */
 (function(){
   let sx=0,sy=0,st=0,tracking=false,locked=false;
@@ -869,6 +903,7 @@ function applyCategoryFilter(){
   }else if(emptyEl){
     emptyEl.remove();
   }
+  fzLayoutAllCategoryGrids();
 }
 
 function renderFilters(){
@@ -937,8 +972,8 @@ function renderGallery(){
     catWorks.forEach((w,wi)=>{
       const i=works.indexOf(w),d=drifts[i%5];
       const fig=document.createElement('figure');
-      fig.className='card'+((fzArCache[w.src]||0)>1.08?' is-land':'');fig.dataset.i=i;fig.dataset.f=cat.id;fig.dataset.workId=w.id;if(fzArCache[w.src]>1.08)fig.style.setProperty('--ar',fzArCache[w.src])
-      fig.style.cssText=`--gallery-x:${d.x};--gallery-y:${d.y};--gallery-rotation:${d.r};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
+      fig.className='card'+((fzArCache[w.src]||0)>1.08?' is-land':'');fig.dataset.i=i;fig.dataset.f=cat.id;fig.dataset.workId=w.id;
+      fig.style.cssText=`--ar:${Math.min(1.9,Math.max(.55,fzArCache[w.src]||.8))};--gallery-x:${d.x};--gallery-y:${d.y};--gallery-rotation:${d.r};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
       const img=fzMediaEl(w);if(img.tagName==='IMG')fzImgPrio(img,(currentCatView===cat.id&&wi<2)?'eager':(catIdx===0&&wi<3?'auto':'low'));
       const cap=document.createElement('figcaption');cap.className='cap';
       const capText=document.createElement('div');capText.className='work-caption';
@@ -977,7 +1012,7 @@ document.getElementById('pageBackBtn').onclick=goHome;
 document.getElementById('anniBackBtn').onclick=goHome;
 /* Titolo FernanZ's Portfolio: da categoria/Anni (e pagina) torna home.
    In editor visuale il click resta per selezionare/modificare. */
-const fzTitleHome=()=>{if((currentCatView||currentPageView||currentAnniView)&&!document.body.classList.contains('ve'))goHome()};
+const fzTitleHome=()=>{if(document.body.classList.contains('ve'))return;if(currentCatView||currentPageView||currentAnniView)goHome(true);else window.scrollTo({top:0,behavior:fzReduceMotion()?'instant':'smooth'})};
 document.getElementById('siteTitle')?.addEventListener('click',fzTitleHome);
 document.getElementById('siteTitle')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fzTitleHome()}});
 makeChipsDraggable(document.getElementById('filters'),{select:true});
@@ -1161,7 +1196,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z41';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z42';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1672,7 +1707,7 @@ async function fzAnniUpload(year,files,statusEl,section='scuola'){
 }
 
 function anniSelectYear(year,updateWorks=true){
-  const changed=anniSelYear!==year;anniSelYear=year;
+  const changed=anniSelYear!==year;anniSelYear=year;if(changed&&!fzReduceMotion()){try{navigator.vibrate?.(8)}catch(e){}}
   const big=document.getElementById('anniBigYear');
   if(big&&big.textContent!==String(year)){big.textContent=year;if(changed&&!fzReduceMotion()){big.classList.remove('pop');void big.offsetWidth;big.classList.add('pop')}}
   const view=document.getElementById('anniView');if(!view)return;
@@ -1713,7 +1748,7 @@ function renderAnniWorks(year){
     any=true;
     const row=document.createElement('div');row.className='percorso-row anni-works-row';row.dataset.section=key;
     ws.forEach((w,wi)=>{
-      const cardWrap=document.createElement('div');cardWrap.className='anni-card-wrap';
+      const cardWrap=document.createElement('div');cardWrap.className='anni-card-wrap';cardWrap.style.setProperty('--ar',Math.min(1.9,Math.max(.55,fzArCache[w.src]||.8)).toFixed(3));
       const card=document.createElement('button');card.type='button';card.className='percorso-card';card.dataset.workId=w.id;
       const im=fzMediaEl(w);const t=document.createElement('span');t.textContent=w.title||'';
       card.append(im,t);fzVideoBadge(card,w);fzDomWatch(card,w);
