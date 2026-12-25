@@ -408,3 +408,36 @@ body.ve #ve-guides{display:block}
   .float-card,.card,h1,.kicker,.sub,nav,.fan-card,.wl{animation:none}
   .card.rv{opacity:1}.card img,#stk,.fi-in,#siteKicker,#siteTitle,#siteSubtitle,#showcaseHint,#blockPreviewList,footer,.about,.cta,.wl,#filters,#grid,.fan,.feat{transition:none}
 }
+
+/* --- Admin icon-grid home (stile Laboratorio) --- */
+.admin-tabs,.site-subnav,.site-quickbar{display:none!important}
+#adminHome[hidden],#adminBackBar[hidden]{display:none}
+.admin-group-title{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.admin-tile{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;font-size:11px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.admin-tile svg{width:24px;height:24px;color:var(--accent)}
+.admin-tile:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(200,162,74,.08)}
+.admin-tile:active{transform:scale(.96)}
+.admin-tile.primary{background:var(--accent);border-color:var(--accent);color:#121110}
+.admin-tile.primary svg{color:#121110}
+.admin-tile[hidden]{display:none}
+#adminBackBar{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.admin-back{min-height:44px;padding:8px 14px;background:none;border:1px solid var(--line);border-radius:999px;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.admin-back:hover{border-color:var(--accent)}
+#adminSectionTitle{font-size:15px;font-weight:700}
+.icon-tile-btn{display:inline-flex!important;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:60px;justify-content:center;font-size:11px}
+.icon-tile-btn svg{width:22px;height:22px;color:var(--accent)}
+#ve-dock .ve-b{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:56px;min-height:54px;justify-content:center;padding:6px 4px;font-size:10px;font-weight:600}
+#ve-dock .ve-b svg{width:21px;height:21px;color:var(--accent)}
+#ve-dock .ve-b.pri svg{color:#121110}
+#ve-tg{display:inline-flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;padding:8px 12px;font-size:10px}
+#ve-tg svg{width:21px;height:21px}
+@media(max-width:560px){.admin-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.admin-tile{min-height:70px}}
+.featured-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.featured-row img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+.featured-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#catViewBar{display:flex;align-items:center;gap:14px;margin:18px 0 4px}
+#catViewBar[hidden]{display:none}
+#catViewTitle{font-family:var(--display);font-size:clamp(26px,5vw,44px);text-transform:uppercase}
+body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #feat,body.cat-view:not(.ve) .block-preview-list,body.cat-view:not(.ve) .category-preview{display:none!important}
+body.ve .category-gallery[hidden]{display:block}
