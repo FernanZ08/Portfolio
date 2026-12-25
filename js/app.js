@@ -3118,7 +3118,7 @@ document.addEventListener('keydown',e=>{
 
 setEditorAccess(null);
 applySiteSettings();
-if(!renderFromWorksCache())renderGallery();
+if(renderFromWorksCache())fzReady('fz-load-g');else renderGallery();
 if(!isConfigured||!window.supabase){fzReady('fz-load-t');fzReady('fz-load-g')}
 if(!isConfigured)setEditorStatus('Configura Supabase (URL del progetto e chiave pubblicabile) per condividere le immagini tra tutti i visitatori.');
 else if(!window.supabase){setEditorStatus('Impossibile caricare il client Supabase. Controlla la connessione e ricarica la pagina.');handleLoadFailure()}
