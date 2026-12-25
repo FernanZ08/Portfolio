@@ -449,21 +449,47 @@ function applyCatView(){
 }
 let homeScrollY=0,catDeepLinkScrolled=false;
 function scrollToCatView(){const bar=document.getElementById(currentPageView?'pageViewBar':'catViewBar');if(bar&&!document.body.classList.contains('ve'))requestAnimationFrame(()=>bar.scrollIntoView({block:'start',behavior:'instant'}))}
+let fzCatSwapGen=0,fzCatSwapPending=null;
 function syncCatViewFromHash(){
-  if(operaFromHash()){syncOperaFromHash();return}
-  const prev=currentCatView||currentPageView;
-  currentCatView=catFromHash();currentPageView=currentCatView?null:pageFromHash();
-  const now=currentCatView||currentPageView;
-  if(now&&!prev)homeScrollY=window.scrollY;
-  renderBlockPreview();applyCatView();
-  if(now&&currentCatView&&prev!==now&&!document.body.classList.contains('ve')&&!fzReduceMotion())window.fzCurtain?.(categories.find(c=>c.id===currentCatView)?.name||'',currentCatView);
-  if(prev!==now&&!document.body.classList.contains('ve')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    const pi=categories.findIndex(c=>c.id===prev),ni=categories.findIndex(c=>c.id===now);
-    const dir=!now?-1:!prev?1:(ni>=0&&pi>=0?(ni>pi?1:-1):1);
-    const w=document.querySelector('main .wrap');
-    if(w){w.classList.remove('view-in-next','view-in-prev');void w.offsetWidth;w.classList.add(dir>0?'view-in-next':'view-in-prev');setTimeout(()=>w.classList.remove('view-in-next','view-in-prev'),260);}
+  if(operaFromHash()){
+    /* Cambio categoria in attesa sotto il sipario: applicalo subito,
+       la lightbox copre tutto e non deve restare un timer pendente. */
+    if(fzCatSwapPending){fzCatSwapGen++;const apply=fzCatSwapPending;fzCatSwapPending=null;document.querySelector('.fz-curtain')?.remove();apply()}
+    syncOperaFromHash();return;
   }
-  if(now)scrollToCatView();else if(prev)requestAnimationFrame(()=>window.scrollTo({top:homeScrollY,behavior:'instant'}));
+  const prev=currentCatView||currentPageView;
+  const nextCat=catFromHash(),nextPage=nextCat?null:pageFromHash();
+  const now=nextCat||nextPage;
+  if(now&&!prev)homeScrollY=window.scrollY;
+  const apply=withCurtain=>{
+    fzCatSwapPending=null;
+    currentCatView=nextCat;currentPageView=nextPage;
+    renderBlockPreview();applyCatView();
+    if(!withCurtain&&prev!==now&&!document.body.classList.contains('ve')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      const pi=categories.findIndex(c=>c.id===prev),ni=categories.findIndex(c=>c.id===now);
+      const dir=!now?-1:!prev?1:(ni>=0&&pi>=0?(ni>pi?1:-1):1);
+      const w=document.querySelector('main .wrap');
+      if(w){w.classList.remove('view-in-next','view-in-prev');void w.offsetWidth;w.classList.add(dir>0?'view-in-next':'view-in-prev');setTimeout(()=>w.classList.remove('view-in-next','view-in-prev'),260);}
+    }
+    if(now)scrollToCatView();else if(prev)requestAnimationFrame(()=>window.scrollTo({top:homeScrollY,behavior:'instant'}));
+  };
+  /* Prima il sipario, poi la pagina: verso una categoria la vista
+     resta quella vecchia finche' il sipario non copre tutto lo
+     schermo; solo allora si scambia il contenuto sotto, e il
+     sipario si apre gia' sulla pagina nuova. Mai il contrario. */
+  if(now&&nextCat&&prev!==now&&!document.body.classList.contains('ve')&&!fzReduceMotion()&&window.fzCurtain){
+    const gen=++fzCatSwapGen;
+    fzCatSwapPending=()=>apply(true);
+    window.fzCurtain(categories.find(c=>c.id===nextCat)?.name||'',nextCat,()=>{
+      if(gen===fzCatSwapGen&&fzCatSwapPending)fzCatSwapPending();
+    });
+    return;
+  }
+  /* Home/pagina/editor/reduced-motion: immediato, e annulla un
+     eventuale scambio in attesa sotto il sipario. */
+  fzCatSwapGen++;fzCatSwapPending=null;
+  if(prev!==now)document.querySelector('.fz-curtain')?.remove();
+  apply(false);
 }
 addEventListener('hashchange',()=>{syncCatViewFromHash();if(!operaFromHash())syncOperaFromHash()});
 function goHome(){history.pushState(null,'',location.pathname+location.search);syncCatViewFromHash()}
@@ -3198,19 +3224,26 @@ else {
     return true;
   };
   /* 4) Sipario categoria: pannello scuro con bordo oro + nome a lettere */
-  window.fzCurtain=(name,catId)=>{
+  window.fzCurtain=(name,catId,onCovered)=>{
     /* Precarica/decodifica le prime immagini della categoria durante il sipario */
     if(catId&&typeof works!=='undefined')works.filter(w=>workCategoryId(w)===catId&&!/\.(mp4|webm|mov)(\?|$)/i.test(w.src)).slice(0,8).forEach(w=>{const im=new Image();im.decoding='async';im.src=thumbFor(w);im.decode?.().catch(()=>{})});
-    if(reduce()||!name)return;
-    clearTimeout(window._fzCurtainT);
+    if(reduce()||!name){onCovered?.();return}
+    (window._fzCurtainTs||[]).forEach(clearTimeout);window._fzCurtainTs=[];
     document.querySelector('.fz-curtain')?.remove();
     const cur=document.createElement('div');cur.className='fz-curtain';cur.setAttribute('aria-hidden','true');
     const h=document.createElement('div');h.className='fz-curtain-name';
     [...name].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.animationDelay=(180+i*45)+'ms';h.appendChild(sp)});
     cur.appendChild(h);document.body.appendChild(cur);
-    const wrap=document.querySelector('main .wrap');
-    if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');setTimeout(()=>wrap.classList.remove('fz-stagger'),1100)}
-    window._fzCurtainT=setTimeout(()=>cur.remove(),1180);
+    /* Tempi CSS fzCurtain 1.15s: copre tutto al 28% (~322ms), tiene
+       fino al 70% (~805ms), poi rivela. Lo scambio di pagina avviene
+       a 350ms, a schermo interamente coperto; lo stagger delle card
+       parte poco prima della rivelazione, non sotto il sipario. */
+    window._fzCurtainTs.push(setTimeout(()=>onCovered?.(),350));
+    window._fzCurtainTs.push(setTimeout(()=>{
+      const wrap=document.querySelector('main .wrap');
+      if(wrap){wrap.classList.remove('fz-stagger');void wrap.offsetWidth;wrap.classList.add('fz-stagger');window._fzCurtainTs.push(setTimeout(()=>wrap.classList.remove('fz-stagger'),1100))}
+    },740));
+    window._fzCurtainTs.push(setTimeout(()=>cur.remove(),1180));
   };
   /* 3) Respiro allo scroll: immagine 1.10->1, card .96->1 con alone oro, una sola volta */
   if(!reduce()&&'IntersectionObserver' in window){
