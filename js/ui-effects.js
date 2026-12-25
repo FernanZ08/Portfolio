@@ -83,7 +83,7 @@ function syncCta(){
   if(igEl){igEl.hidden=!ig;if(ig)igEl.href=ig}
 }
 
-let fanSig='',featSig='';
+let fanIds=[],featSig='';
 const siteTitleEl=$('#siteTitle'),fan=mk('div','fan','fan');fan.hidden=true;siteTitleEl?.after(fan);
 const DEF_WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
 const heroWordsList=()=>{const raw=typeof siteSettings!=='undefined'?siteSettings.heroWords:'';const list=String(raw||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,12);return list.length?list:DEF_WORDS};
@@ -105,6 +105,7 @@ if(!reduce&&ws)setInterval(()=>{
 const ROT=[-9,-4,1,6,-6],TY=[16,-4,8,-2,12],DEP=[.7,1.1,1.5,1.1,.7];
 function pickFan(){const pool=[...works];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,Math.min(5,pool.length))}
 function buildFan(list){
+  fanIds=list.map(w=>w.id);
   fan.textContent='';fan.hidden=!list.length;
   list.forEach((w,i)=>{
     const b=mk('button','fan-card');b.type='button';b.setAttribute('aria-label',w.title||'Opera');b.dataset.workId=w.id;
@@ -115,9 +116,7 @@ function buildFan(list){
   });
   window.applyDomOverrides?.();
 }
-setInterval(()=>{
-  if(!document.hidden&&works.length>1&&!fan.classList.contains('fz-off')&&!body.classList.contains('ve')){fan.querySelectorAll('.fan-card').forEach(c=>c.classList.add('changing'));setTimeout(()=>{const p=pickFan();fanSig=p.map(w=>w.id+w.src).join('|');buildFan(p)},220)}
-},60000);
+/* Ventaglio stabile: niente rimescolamento periodico (faceva saltare le cinque anteprime in alto e ripartire fanIn). Resta solo il galleggiamento fanFloat. */
 
 const hd=$('header');
 hd?.addEventListener('pointermove',e=>{const r=hd.getBoundingClientRect();fan.style.setProperty('--mx',(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));fan.style.setProperty('--my',(((e.clientY-r.top)/r.height-.5)*2).toFixed(2))});
@@ -176,9 +175,13 @@ function markScrollable(){[track,$('#filters'),$('#pageNav'),stk].forEach(el=>{i
 addEventListener('resize',markScrollable);
 function sync(){
   meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
-  if(body.classList.contains('cat-view')&&!body.classList.contains('ve')){fanSig='';featSig='';return}
-  const sig=works.map(w=>w.id+w.src).join('|');
-  if(sig!==fanSig){fanSig=sig;buildFan(pickFan())}
+  if(body.classList.contains('cat-view')&&!body.classList.contains('ve'))return
+  const fanCur=fanIds.map(id=>works.find(w=>w.id===id)).filter(Boolean);
+  if(fanCur.length<Math.min(5,works.length)){
+    buildFan(fanCur.length?fanCur.concat(works.filter(w=>!fanIds.includes(w.id))).slice(0,5):pickFan());
+  }else{
+    fan.querySelectorAll('.fan-card').forEach((c,i)=>{const w=fanCur[i],im=c.querySelector('img');if(!w||!im)return;const src=window.fzThumbFor?window.fzThumbFor(w):w.src;if(im.getAttribute('src')!==src)im.src=src;im.alt=w.title||'';c.setAttribute('aria-label',w.title||'Opera')});
+  }
   const fIds=typeof cleanFeaturedIds==='function'?cleanFeaturedIds(siteSettings.featuredIds):null;
   const fList=fIds&&fIds.length?fIds.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.slice(0,9);
   const fSig=fList.map(w=>w.id+w.src).join('|');
