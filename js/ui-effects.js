@@ -65,7 +65,7 @@ function fillAbout(){
 }
 function syncAbout(){
   if(!abT||!abP)return;
-  const t=(siteSettings.aboutText||'').trim();abT.textContent=(siteSettings.aboutTitle||'Informazioni').trim();about.hidden=!t;
+  const t=(siteSettings.aboutText||'').trim();abT.textContent=(siteSettings.aboutTitle||'Informazioni').trim();about.hidden=!t||t===defaultSiteSettings.aboutText;
   if(abP.dataset.t!==t){
     abP.dataset.t=t;abP.textContent='';const sp=/\s/.test(t);
     (sp?t.split(/\s+/):Array.from(t)).forEach(p=>{const s=document.createElement('span');s.textContent=sp?p+' ':p;abP.append(s)});

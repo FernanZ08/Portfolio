@@ -11,3 +11,18 @@
     if([960,1120,1320].includes(+s.maxWidth))d.style.setProperty('--site-max-width',+s.maxWidth+'px');
   }catch{}
 })();
+/* Icona home screen iOS: genera PNG 180x180 dall'icona del sito */
+(function(){
+  try{
+    var link=document.querySelector('link[rel="apple-touch-icon"]');if(!link)return;
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var c=document.createElement('canvas');c.width=180;c.height=180;
+        c.getContext('2d').drawImage(img,0,0,180,180);
+        link.href=c.toDataURL('image/png');
+      }catch(e){}
+    };
+    img.src='icon.svg';
+  }catch(e){}
+})();
