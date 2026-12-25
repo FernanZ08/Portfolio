@@ -161,10 +161,13 @@ function sync(){
   meta();syncAbout();syncCta();reveal();onScroll();
   const sig=works.map(w=>w.id+w.src).join('|');
   if(sig!==fanSig){fanSig=sig;buildFan(pickFan())}
-  if(sig!==featSig){featSig=sig;buildFeat(works.slice(0,9))}
+  const fIds=typeof cleanFeaturedIds==='function'?cleanFeaturedIds(siteSettings.featuredIds):null;
+  const fList=fIds&&fIds.length?fIds.map(id=>works.find(w=>w.id===id)).filter(Boolean):works.slice(0,9);
+  const fSig=fList.map(w=>w.id+w.src).join('|');
+  if(fSig!==featSig){featSig=fSig;buildFeat(fList)}
   window.applyDomOverrides?.();
 }
 const g=$('#grid');if(g)new MutationObserver(sync).observe(g,{childList:true});
-const _ap=window.applySiteSettings;if(typeof _ap==='function')window.applySiteSettings=function(){_ap.apply(this,arguments);syncAbout();syncCta()};
+const _ap=window.applySiteSettings;if(typeof _ap==='function')window.applySiteSettings=function(){_ap.apply(this,arguments);syncAbout();syncCta();sync()};
 sync();
 })();
