@@ -819,7 +819,8 @@ body.cat-view:not(.ve) header{padding:28px 0 14px}
 body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-view:not(.ve) .category-preview,body.cat-view:not(.ve) .showcase-hint{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
 
 /* --- Effetti visivi 2026-12-25: FLIP, processo a colonna, sipario, annotazioni, lente --- */
-.fz-flip{position:fixed;z-index:80;object-fit:cover;pointer-events:none;transform-origin:0 0;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.fz-flip{position:fixed;z-index:80;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;contain:strict;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+body.fz-flipping .fan-card,body.fz-flipping .float-card,body.fz-flipping .draw-scene,body.fz-flipping .draw-scene::before{animation-play-state:paused}
 /* Respiro: la card sale e si assesta, l'immagine si sgonfia da 1.10, alone oro breve */
 .card.fz-rise,.percorso-card.fz-rise{opacity:0;transform:translateY(12px) scale(.96)}
 .percorso-card.fz-rise{overflow:hidden;border-radius:14px}
