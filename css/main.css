@@ -1755,3 +1755,54 @@ html[data-theme=light] .carte-work-row[data-rarity=legend]{border-color:rgba(154
 .draw-card.gone .draw-rarity,.draw-card.gone .draw-shine{display:none!important}
 .draw-card.picked.flipped.tilt-ready{transition:transform .14s ease-out,opacity .35s,visibility 0s}
 @media(prefers-reduced-motion:reduce){.draw-card.flipped .draw-front{transition:none}}
+
+/* --- z33: Mescola mai a mazzo, scelta fluida, alone a forma
+   d'immagine su tutto lo sfondo, rail processo a sinistra --- */
+/* Alone: ellisse con raggi = misure reali dell'immagine
+   (--glow-w/--glow-h da JS): ritratto = alone verticale alto
+   quanto l'opera, orizzontale = alone orizzontale largo quanto
+   l'opera; sotto, lavaggio tenue su TUTTO lo sfondo (mai la
+   pillola orizzontale piccola al centro). */
+@property --glow-w{syntax:'<length>';inherits:false;initial-value:70vmax}
+@property --glow-h{syntax:'<length>';inherits:false;initial-value:70vmax}
+#lb{transition:opacity .44s cubic-bezier(.32,.72,0,1),visibility 0s linear .44s,padding .45s cubic-bezier(.22,.68,.24,1),--wr .22s ease-out,--wg .22s ease-out,--wb .22s ease-out,--glow-w .3s ease-out,--glow-h .3s ease-out;
+  background:
+    radial-gradient(ellipse var(--glow-w) var(--glow-h) at 50% 46%,rgb(var(--wr) var(--wg) var(--wb)/.36),rgb(var(--wr) var(--wg) var(--wb)/.17) 55%,rgb(var(--wr) var(--wg) var(--wb)/.06) 80%,transparent 100%),
+    radial-gradient(ellipse 165% 165% at 50% 50%,rgb(var(--wr) var(--wg) var(--wb)/.20),rgb(var(--wr) var(--wg) var(--wb)/.08) 62%,transparent 88%),
+    linear-gradient(rgb(var(--wr) var(--wg) var(--wb)/.13),rgb(var(--wr) var(--wg) var(--wb)/.13)),
+    #080706}
+html[data-theme=light] #lb{background:
+    radial-gradient(ellipse var(--glow-w) var(--glow-h) at 50% 46%,rgb(var(--wr) var(--wg) var(--wb)/.38),rgb(var(--wr) var(--wg) var(--wb)/.18) 55%,rgb(var(--wr) var(--wg) var(--wb)/.07) 80%,transparent 100%),
+    radial-gradient(ellipse 165% 165% at 50% 50%,rgb(var(--wr) var(--wg) var(--wb)/.22),rgb(var(--wr) var(--wg) var(--wb)/.09) 62%,transparent 88%),
+    linear-gradient(rgb(var(--wr) var(--wg) var(--wb)/.14),rgb(var(--wr) var(--wg) var(--wb)/.14)),
+    #080706}
+#lb #lbImg,#lb #lbVideo{box-shadow:0 0 0 1px rgb(var(--wr) var(--wg) var(--wb)/.28),0 20px 54px rgba(0,0,0,.62),0 0 72px rgb(var(--wr) var(--wg) var(--wb)/.34)}
+/* Rail processo: sempre a sinistra, centrata in verticale;
+   immune da override salvati e dal transform del FLIP-chrome
+   (che prima annullava il -50% e la spostava). Lo stage lascia
+   spazio a sinistra: immagine grande nell'area restante. */
+#lb .lb-processo-rail{position:absolute!important;left:12px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+#lb.fz-flip-chrome #lbProcessRail{transform:translateY(calc(-50% + 10px))!important}
+#lb:has(.lb-processo-rail:not([hidden])) .lb-stage{padding-left:104px}
+@media(max-width:640px){
+  #lb .lb-processo-rail{left:6px!important}
+  #lb:has(.lb-processo-rail:not([hidden])) .lb-stage{padding-left:64px}
+}
+/* Meta/riflessione non rubano altezza all'immagine */
+#lbMetaExtra{max-height:16dvh;overflow-y:auto;scrollbar-width:none}
+#lbMetaExtra::-webkit-scrollbar{display:none}
+/* Scelta carta fluida: centro rapido, gira a velocita' piena,
+   ombre leggere finche' gira, sfondo fermo durante la scelta */
+.draw-card.picked{will-change:transform}
+.draw-card.picked:not(.flipped){transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .3s,visibility 0s}
+.draw-card.picked.flipped{transition:transform var(--fz-card-flip) cubic-bezier(.22,.9,.28,1),opacity .3s,visibility 0s}
+.draw-card.picked:not(.tilt-ready) .draw-face{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.draw-scene:not(.shuffling) .draw-card.gone{transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .26s ease,visibility 0s linear .42s}
+#drawOv:has(.draw-scene.revealed) .draw-particles i{animation-play-state:paused}
+#drawOv:has(.draw-scene.revealed)::before{animation-play-state:paused}
+/* Touch: niente hover appiccicoso che solleva la carta */
+@media(hover:none){
+  .draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="0"]:not(.picked):not(.gone):hover{transform:translate(-118%,-50%) rotate(-11deg)}
+  .draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="1"]:not(.picked):not(.gone):hover{transform:translate(-50%,-54%)}
+  .draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="2"]:not(.picked):not(.gone):hover{transform:translate(18%,-50%) rotate(11deg)}
+}
