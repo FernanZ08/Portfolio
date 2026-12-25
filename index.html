@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225q"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225q">
+<script src="js/boot.js?v=20261225r"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225r">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -60,6 +60,8 @@ Sketch Works</h1>
       <option value="">Tutti i tag / strumenti</option>
     </select>
     <button id="galleryClearBtn" type="button">Pulisci filtri</button>
+    <button id="presBtn" type="button">Presentazione</button>
+    <button id="printBtn" type="button">Esporta PDF</button>
   </div>
   <section class="showcase" aria-label="Floating artwork preview">
     <p class="showcase-hint" id="showcaseHint">Anteprima fluttuante · Nuove opere ogni 60 secondi · Clicca un’immagine per aprirla</p>
@@ -293,6 +295,10 @@ Sketch Works</h1>
                   <label class="editor-field span-2">Testo informazioni<textarea name="aboutText" maxlength="1000" rows="3"></textarea></label>
                   <label class="editor-field">Email di contatto<input name="contactEmail" type="email" maxlength="200"></label>
                   <label class="editor-field">Link Instagram<input name="instagramUrl" type="url" maxlength="500" placeholder="https://instagram.com/..."></label>
+                  <label class="editor-field">Scuola<input name="studentScuola" type="text" maxlength="160" placeholder="es. Liceo Artistico …"></label>
+                  <label class="editor-field">Indirizzo<input name="studentIndirizzo" type="text" maxlength="160" placeholder="es. Arti figurative"></label>
+                  <label class="editor-field">Classe<input name="studentClasse" type="text" maxlength="60" placeholder="es. 5ª A"></label>
+                  <label class="editor-field span-2">PCTO / esperienze (una per riga)<textarea name="studentPcto" maxlength="3000" rows="3"></textarea></label>
                   <label class="editor-field span-2">Testo copyright<input name="copyright" type="text" maxlength="300"></label>
                 </div>
               </div>
@@ -361,15 +367,17 @@ Sketch Works</h1>
   <div id="pageViewBar" hidden><button class="admin-back" type="button" id="pageBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="pageViewTitle"></span></div>
   <div id="pageView" hidden></div>
   <div id="loadNotice" class="load-notice" role="alert" hidden><span id="loadNoticeText"></span><button type="button" class="editor-button" id="loadRetryBtn">Riprova</button></div>
+    <section id="percorso" hidden aria-label="Il mio percorso"></section>
     <div id="grid"><div class="fz-skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
 </div></main>
 
 <footer><div class="wrap">
   <p id="footerAbout"><b id="footerAboutTitle" style="color:var(--ink)">Chi sono</b> — <span id="footerAboutText">Scrivi qui una breve presentazione: chi sei, su cosa lavori e quali strumenti usi (ad esempio iPad + Procreate).</span></p>
+  <div id="studentInfo" hidden></div>
   <div class="footer-meta">
     <span id="emailWrap">Contatti: <a id="contactEmail" href="mailto:Fernandozhiyu.zhu@gmail.com">Fernandozhiyu.zhu@gmail.com</a></span>
     <span id="instagramWrap">Social: <a id="instagramLink" href="#">Instagram</a></span>
-    <span>Disponibile per collaborazioni e commissioni</span>
+    
   </div>
   <p id="copyrightText" style="margin-top:14px;font-size:12px">© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.</p>
 </div></footer>
@@ -388,7 +396,7 @@ Sketch Works</h1>
         <span id="lbCategory" class="lb-category"></span>
         <span id="lbTagMeta" class="lb-meta-pill" hidden></span>
       </div>
-      <br><span id="count"></span><br><span id="lbDescription" class="description"></span>
+      <br><span id="count"></span><br><span id="lbDescription" class="description"></span><div id="lbMetaExtra" hidden></div>
     </div>
     <button id="next" aria-label="Successiva"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
   </div>
@@ -403,10 +411,21 @@ Sketch Works</h1>
   <div id="lbThumbs" aria-label="Miniature opere"></div>
 </div>
 
+<div id="pres" hidden role="dialog" aria-modal="true" aria-label="Presentazione">
+  <img id="presImg" src="" alt="">
+  <div id="presCaption"></div>
+  <div class="pres-bar">
+    <button type="button" id="presPrev" aria-label="Precedente">‹</button>
+    <span id="presCount"></span>
+    <button type="button" id="presNext" aria-label="Successiva">›</button>
+    <button type="button" id="presCapBtn">Testo</button>
+    <button type="button" id="presClose" aria-label="Chiudi presentazione">✕</button>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225q"></script>
+<script src="js/app.js?v=20261225r"></script>
 
 
-<script src="js/ui-effects.js?v=20261225q" defer></script>
+<script src="js/ui-effects.js?v=20261225r" defer></script>
 </body>
 </html>
