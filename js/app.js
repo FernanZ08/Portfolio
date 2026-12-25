@@ -2399,13 +2399,6 @@ function showLb(dir=0){
   lbDescription.textContent=w.description||'';
   renderLbMeta(w);window.fzHotspots?.(w);
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
-  const mail=document.getElementById('lbMail');
-  if(mail){
-    const em=siteSettings.contactEmail||'';
-    const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
-    mail.hidden=!ok;
-    if(ok)mail.href=`mailto:${em}?subject=${encodeURIComponent('Opera: '+(w.title||'Senza titolo'))}`;
-  }
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
     history.replaceState(null,'','#opera/'+encodeURIComponent(w.id));
   buildLbThumbs();
@@ -2599,38 +2592,50 @@ else {
     const r=img.getBoundingClientRect();
     if(r.width>20)flipSrc={el:img,rect:r,src:img.currentSrc||img.src,t:Date.now()};
   },true);
-  function flipClone(src,from,to,dur,done){
+  function flipClone(src,from,to,dur,fromR,toR,done){
     const c=document.createElement('img');c.src=src;c.alt='';c.className='fz-flip';
     c.style.left=from.left+'px';c.style.top=from.top+'px';c.style.width=from.width+'px';c.style.height=from.height+'px';
     document.body.appendChild(c);
     const dx=to.left-from.left,dy=to.top-from.top,sx=to.width/from.width,sy=to.height/from.height;
+    /* raggio compensato per la scala: il raggio visivo passa con continuita'
+       da fromR (card 16px) a toR (lightbox 6px), anche al contrario in chiusura */
+    const sAvg=(sx+sy)/2,midS=(1+sAvg)/2,midR=((fromR+toR)/2)/midS;
+    let finished=false;const fin=()=>{if(finished)return;finished=true;c.remove();done&&done()};
     const anim=c.animate([
-      {transform:'translate(0,0) scale(1,1)',borderRadius:'16px'},
-      {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:'6px'}
-    ],{duration:dur,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-    anim.onfinish=()=>{c.remove();done&&done()};
-    setTimeout(()=>{c.remove();done&&done()},dur+120);
+      {transform:'translate(0,0) scale(1,1)',borderRadius:fromR+'px',offset:0},
+      {transform:`translate(${dx*.72}px,${dy*.72}px) scale(${1+(sx-1)*.72},${1+(sy-1)*.72})`,borderRadius:midR+'px',offset:.55},
+      {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:(toR/sAvg)+'px',offset:1}
+    ],{duration:dur,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+    anim.onfinish=fin;setTimeout(fin,dur+150);
   }
   window.fzFlipIn=w=>{
     if(reduce()||!flipSrc||Date.now()-flipSrc.t>1500)return;
-    const from=flipSrc.rect;
+    const from=flipSrc.rect,el=flipSrc.el;
     requestAnimationFrame(()=>{
       const stage=lbStage.getBoundingClientRect();
       const nw=lbImg.naturalWidth||512,nh=lbImg.naturalHeight||724;
       const k=Math.min(stage.width*.96/nw,stage.height*.98/nh,1.6);
       const tw=nw*k,th=nh*k;
       const to={left:stage.left+(stage.width-tw)/2,top:stage.top+(stage.height-th)/2,width:tw,height:th};
-      lbImg.style.opacity='0';
-      flipClone(flipSrc.src,from,to,380,()=>{lbImg.style.opacity=''});
+      lbImg.style.transition='opacity .14s ease';lbImg.style.opacity='0';
+      if(el&&el.isConnected)el.style.opacity='0';
+      flipClone(flipSrc.src,from,to,420,16,6,()=>{
+        lbImg.style.opacity='1';
+        setTimeout(()=>{lbImg.style.transition='';lbImg.style.opacity='';if(el)el.style.opacity=''},160);
+      });
     });
   };
   window.fzFlipOut=()=>{
     if(reduce()||!flipSrc||!flipSrc.el.isConnected)return;
-    const to=flipSrc.el.getBoundingClientRect();
+    const el=flipSrc.el,to=el.getBoundingClientRect();
     if(to.width<20||to.bottom<0||to.top>innerHeight)return;
     const from=lbImg.getBoundingClientRect();
     if(from.width<20)return;
-    flipClone(flipSrc.src,from,to,320);
+    el.style.opacity='0';
+    flipClone(flipSrc.src,from,to,420,6,16,()=>{
+      el.style.transition='opacity .16s ease';el.style.opacity='1';
+      setTimeout(()=>{el.style.transition='';el.style.opacity=''},180);
+    });
   };
   /* 4) Sipario categoria: pannello scuro con bordo oro + nome a lettere */
   window.fzCurtain=name=>{
@@ -2724,4 +2729,35 @@ else {
   };
   lbStage.addEventListener('pointerup',lensEnd);
   lbStage.addEventListener('pointercancel',lensEnd);
+})();
+
+/* Pesca una carta: opera a caso, dorso -> gira per rivelare */
+(function(){
+  const btn=document.createElement('button');btn.id='drawBtn';btn.type='button';
+  btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.6L16 11l-2.8.4L12 14l-1.2-2.6L8 11l2.8-.4Z"/></svg>';
+  const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
+  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><div class="draw-mono">F</div><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  document.body.append(btn,ov);
+  const card=ov.querySelector('#drawCard'),img=ov.querySelector('#drawImg'),title=ov.querySelector('#drawTitle');
+  let curWork=null,flipped=false;
+  function draw(){
+    const pool=works.filter(w=>w&&w.src&&!/\.mp4($|\?)/i.test(w.src));
+    if(!pool.length)return;
+    let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&curWork&&w.id===curWork.id);
+    curWork=w;flipped=false;card.classList.remove('flipped');
+    img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||'';
+  }
+  btn.onclick=()=>{draw();ov.classList.add('open');document.body.style.overflow='hidden'};
+  const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
+  ov.querySelector('#drawClose').onclick=close;
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
+  ov.querySelector('#drawAgain').onclick=draw;
+  card.onclick=()=>{
+    if(!flipped){flipped=true;card.classList.add('flipped');return}
+    const i=works.findIndex(w=>curWork&&w.id===curWork.id);
+    if(i>=0){close();openLb(i)}
+  };
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
 })();
