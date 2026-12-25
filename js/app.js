@@ -83,6 +83,78 @@ const posterFor=w=>(siteSettings.thumbs&&siteSettings.thumbs[w.src])||'';
 const largeFor=w=>isVideoSrc(w.src)?w.src:fzWeserv(w.src,1600);
 window.fzThumbFor=thumbFor;window.fzThumbSrc=thumbSrc;window.fzLargeFor=largeFor;
 window.fzIsVideo=isVideoSrc;window.fzPosterFor=posterFor;
+
+/* --- Colore dominante per opera: campiona la miniatura su canvas (peso alla
+   saturazione, cosi' il rosso di Apple vince sul bianco/nero), cache in
+   localStorage. Guida alone lightbox, accento titolo e glow hover card. --- */
+const FZ_DOM_KEY='fz-dom-colors-v1';
+let fzDomCache={};try{fzDomCache=JSON.parse(localStorage.getItem(FZ_DOM_KEY)||'{}')||{}}catch(e){fzDomCache={}}
+const fzDomPending=new Map();
+function fzDomSave(){try{const k=Object.keys(fzDomCache);if(k.length>240)k.slice(0,k.length-240).forEach(x=>delete fzDomCache[x]);localStorage.setItem(FZ_DOM_KEY,JSON.stringify(fzDomCache))}catch(e){}}
+function fzDomNormalize(r,g,b){
+  r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+  let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)||1):0;
+  sat=Math.min(.85,Math.max(.45,sat));l=Math.min(.62,Math.max(.42,l));
+  const c=(1-Math.abs(2*l-1))*sat,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return rgb.map(v=>Math.round((v+m)*255));
+}
+function fzDomColor(w,cb){
+  if(!w||!w.src){cb(null);return}
+  const hit=fzDomCache[w.src];
+  if(hit){cb(hit);return}
+  if(fzDomPending.has(w.src)){fzDomPending.get(w.src).push(cb);return}
+  const src=isVideoSrc(w.src)?posterFor(w):thumbSrc(w.src);
+  if(!src||src.startsWith('data:')){cb(null);return}
+  fzDomPending.set(w.src,[cb]);
+  const done=col=>{
+    const cbs=fzDomPending.get(w.src)||[];fzDomPending.delete(w.src);
+    if(col){fzDomCache[w.src]=col;fzDomSave()}
+    cbs.forEach(f=>{try{f(col)}catch(e){}});
+  };
+  const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.fetchPriority='low';
+  im.onload=()=>{
+    try{
+      const N=40,cv=document.createElement('canvas');cv.width=N;cv.height=N;
+      const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,N,N);
+      const px=cx.getImageData(0,0,N,N).data,buckets=new Map();
+      for(let i=0;i<px.length;i+=4){
+        const r=px[i],g=px[i+1],b=px[i+2];if(px[i+3]<128)continue;
+        const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+        const lum=(r+g+b)/765;
+        /* neutri (carta bianca, fondi neri) pesano poco: vince il colore firma */
+        const weight=.12+Math.pow(sat,1.6)*2.2*(lum<.06||lum>.96?.25:1);
+        const key=(r>>5)+'-'+(g>>5)+'-'+(b>>5);
+        const bk=buckets.get(key)||{r:0,g:0,b:0,w:0};
+        bk.r+=r*weight;bk.g+=g*weight;bk.b+=b*weight;bk.w+=weight;buckets.set(key,bk);
+      }
+      let best=null;buckets.forEach(bk=>{if(!best||bk.w>best.w)best=bk});
+      done(best?fzDomNormalize(best.r/best.w,best.g/best.w,best.b/best.w):null);
+    }catch(e){done(null)} /* CORS negato: resta l'oro di default */
+  };
+  im.onerror=()=>done(null);
+  im.src=src;
+}
+function fzDomApply(el,w){
+  if(!el||!w)return;
+  fzDomColor(w,col=>{
+    if(!col||!el.isConnected)return;
+    el.style.setProperty('--wr',col[0]);el.style.setProperty('--wg',col[1]);el.style.setProperty('--wb',col[2]);
+    el.classList.add('dom-on');
+  });
+}
+/* Card: campiona solo quando entra in viewport (niente raffica al load) */
+const fzDomIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){fzDomIO.unobserve(e.target);fzDomApply(e.target,e.target.__fzWork)}
+}),{rootMargin:'120px'}):null;
+function fzDomWatch(el,w){
+  if(!el||!w)return;el.__fzWork=w;
+  if(fzDomCache[w.src])fzDomApply(el,w);
+  else if(fzDomIO)fzDomIO.observe(el);
+  else fzDomApply(el,w);
+}
+window.fzDomWatch=fzDomWatch;window.fzDomColor=fzDomColor;
 /* Elemento anteprima opera: poster img, oppure <video> muto col primo frame */
 function fzMediaEl(w){
   if(isVideoSrc(w.src)&&!posterFor(w)){
@@ -621,7 +693,7 @@ function renderGallery(){
       btn.setAttribute('aria-label',`Open ${w.title}`);
       btn.style.cssText=`--left:${pos.left};--top:${pos.top};--drift-x:${pos.x};--drift-y:${pos.y};--rotation:${pos.rotation};--end-rotation:${pos.endRotation};--duration:${pos.duration};--delay:${pos.delay};z-index:${floatPositions.length-i}`;
       const img=fzMediaEl(w);if(img.tagName==='IMG')fzImgPrio(img,catIdx===0&&i<2?'eager':'low');
-      btn.appendChild(img);fzVideoBadge(btn,w);
+      btn.appendChild(img);fzVideoBadge(btn,w);fzDomWatch(btn,w);
       btn.onclick=()=>openLb(+btn.dataset.workIndex);
       stage.appendChild(btn);floatCards.push(btn);
     });
@@ -653,7 +725,7 @@ function renderGallery(){
         capText.appendChild(p);
       }
       const tag=document.createElement('span');tag.textContent=w.tag;
-      cap.append(capText,tag);fig.append(img,cap);fzVideoBadge(fig,w);
+      cap.append(capText,tag);fig.append(img,cap);fzVideoBadge(fig,w);fzDomWatch(fig,w);
       fig.onclick=()=>{if(!document.body.classList.contains('ve'))openLb(i)};
       cGrid.appendChild(fig);
     });
@@ -2233,7 +2305,7 @@ function renderPercorso(){
       const b=document.createElement('button');b.type='button';b.className='percorso-card';b.dataset.workId=w.id;
       const im=fzMediaEl(w);
       const s=document.createElement('span');s.textContent=w.title;
-      b.append(im,s);fzVideoBadge(b,w);b.onclick=()=>openLb(works.indexOf(w));row.appendChild(b);
+      b.append(im,s);fzVideoBadge(b,w);fzDomWatch(b,w);b.onclick=()=>openLb(works.indexOf(w));row.appendChild(b);
     });
     g.appendChild(row);sec.appendChild(g);
   });
@@ -2429,7 +2501,13 @@ function showLbMedia(src,opts={}){
       requestAnimationFrame(()=>{ov.style.opacity='1'});
       setTimeout(()=>{if(lbMediaSrc===src)lbImg.src=src;ov.remove()},200);
     };
-    showLb._swap=setTimeout(()=>{if(pre.decode)pre.decode().then(swap).catch(swap);else swap()},520);
+    /* Swap originale solo a chrome assestata e in idle: mai sul fotogramma
+       di atterraggio del FLIP (era il micro-scattino finale). */
+    showLb._swap=setTimeout(()=>{
+      const go=()=>{const run=()=>requestAnimationFrame(swap);
+        if(pre.decode)pre.decode().then(run).catch(run);else run()};
+      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:700});else go();
+    },980);
   }
   if(lbImg.complete&&lbImg.naturalWidth){lbMeasure();lbPaint()}
 }
@@ -2480,7 +2558,7 @@ function lbToggleZoom(clientX,clientY){
   else lbZoomAt(2.5,clientX,clientY,true);
 }
 let lbThumbSig='';
-function buildLbThumbs(){
+function buildLbThumbs(instant){
   const strip=document.getElementById('lbThumbs');if(!strip)return;
   const sig=works.map(w=>w.id+w.src).join('|');
   if(sig!==lbThumbSig){
@@ -2494,7 +2572,7 @@ function buildLbThumbs(){
     });
   }
   strip.querySelectorAll('.lb-thumb').forEach((t,i)=>t.classList.toggle('on',i===cur));
-  const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:'smooth'});
+  const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:instant?'auto':'smooth'});
 }
 function showLb(dir=0){
   const w=works[cur];if(!w)return;
@@ -2503,6 +2581,7 @@ function showLb(dir=0){
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
   showLbMedia(w.src,{flip:true});
+  fzDomColor(w,col=>{if(works[cur]!==w)return;const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))});
   lbTitle.textContent=w.title||'';
   lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
   const metaParts=[metaFor(w).anno,w.tag,w.note_tag||''].filter(Boolean);
@@ -2513,7 +2592,11 @@ function showLb(dir=0){
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
     history.replaceState(null,'','#opera/'+encodeURIComponent(w.id));
-  buildLbThumbs();
+  /* Apertura: miniature costruite durante il volo FLIP (chrome nascosta),
+     non in sincrono prima ne' sul fotogramma finale. Altezza strip
+     riservata in CSS: lo stage non cambia misura. */
+  if(window.__fzOpening)requestAnimationFrame(()=>buildLbThumbs(true));
+  else buildLbThumbs();
 }
 let lbReturnHash='',lbPushed=false;
 function openLb(i,opts={}){
@@ -2738,7 +2821,7 @@ else {
      distorsione); il ritaglio cover della card si interpola con clip-path
      inset fino a zero in lightbox (e viceversa in chiusura). Raggio dentro
      clip-path round, compensato per la scala finale. */
-  function flipClone(src,from,to,ratio,fromR,toR,dur,done){
+  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd){
     const uncropped=rect=>{
       const s=Math.max(rect.width/ratio,rect.height); /* h = w/ratio */
       const w=ratio*s,h=s;
@@ -2757,7 +2840,10 @@ else {
     document.body.classList.add('fz-flipping');
     let finished=false;
     const fin=()=>{if(finished)return;finished=true;document.body.classList.remove('fz-flipping');
-      done&&done();requestAnimationFrame(()=>c.remove())};
+      done&&done();requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove()))};
+    /* Chrome in dissolvenza gia' nell'ultimo ~30% del volo: niente
+       comparsa a scatto dopo l'atterraggio. */
+    if(nearEnd)setTimeout(()=>{if(!finished)nearEnd()},Math.max(0,dur-150));
     const anim=c.animate([
       {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR)},
       {transform:`translate3d(${U1.left-U0.left}px,${U1.top-U0.top}px,0) scale(${k})`,clipPath:clip(i1,toR/k)}
@@ -2787,9 +2873,8 @@ else {
     lb.classList.add('fz-flip-chrome');
     flipClone(flipSrc.src,from,to,ratio,16,6,460,()=>{
       target.style.opacity='1'; /* sotto il clone, poi il clone sparisce */
-      lb.classList.remove('fz-flip-chrome');
       setTimeout(()=>{target.style.transition='';target.style.opacity='';if(el)el.style.opacity=''},60);
-    });
+    },()=>lb.classList.remove('fz-flip-chrome'));
     return true;
   };
   window.fzFlipOut=()=>{
