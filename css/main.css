@@ -818,15 +818,8 @@ body.cat-view:not(.ve) header{padding:28px 0 14px}
 /* Categoria: nessuna anteprima/box di anteprima, nessuno spazio riservato */
 body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-view:not(.ve) .category-preview,body.cat-view:not(.ve) .showcase-hint{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
 
-/* --- Effetti visivi 2026-12-25: FLIP, confronto processo, fisica, sipario, annotazioni, lente --- */
+/* --- Effetti visivi 2026-12-25: FLIP, processo a colonna, sipario, annotazioni, lente --- */
 .fz-flip{position:fixed;z-index:80;object-fit:cover;pointer-events:none;transform-origin:0 0;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-.lb-cmp{position:relative;width:min(420px,86vw);aspect-ratio:4/5;max-height:44dvh;margin:12px auto 4px;border-radius:14px;overflow:hidden;touch-action:none;cursor:ew-resize;background:#0d0c0b;box-shadow:0 16px 40px rgba(0,0,0,.5)}
-.lb-cmp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-.lb-cmp-line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 18px rgba(200,162,74,.55);pointer-events:none}
-.lb-cmp-line::after{content:"⇔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(18,17,16,.92);border:1px solid var(--accent);color:var(--accent);font-size:15px}
-.lb-cmp-lab{position:absolute;top:10px;max-width:44%;padding:3px 10px;border-radius:999px;background:rgba(10,9,8,.72);color:#e8e2d8;font-size:11px;letter-spacing:.05em;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb-cmp-lab.l{left:10px}.lb-cmp-lab.r{right:10px}
-.lb-cmp-range{position:absolute;left:8px;right:8px;bottom:8px;width:calc(100% - 16px);accent-color:var(--accent);opacity:.9}
 /* Respiro: la card sale e si assesta, l'immagine si sgonfia da 1.10, alone oro breve */
 .card.fz-rise,.percorso-card.fz-rise{opacity:0;transform:translateY(12px) scale(.96)}
 .percorso-card.fz-rise{overflow:hidden;border-radius:14px}
@@ -858,3 +851,15 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
   .fz-curtain,.fz-curtain-name span,main .wrap.fz-stagger .card,.lb-hot-dot{animation:none}
   .card.fz-rise,.percorso-card.fz-rise{opacity:1;transform:none}.card.fz-rise img,.percorso-card.fz-rise img{transform:none}.card.fz-rise-in,.percorso-card.fz-rise-in{animation:none}
 }
+
+/* Processo: colonna verticale a sinistra nel lightbox, scorrevole in verticale */
+.lb-processo-rail{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:53;width:80px;max-height:min(72dvh,640px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;padding:10px 6px;border-radius:16px;background:rgba(18,17,16,.72);border:1px solid rgba(200,162,74,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.lb-processo-rail::-webkit-scrollbar{display:none}
+.lb-processo-rail[hidden]{display:none}
+.lb-processo-rail .lb-processo-title{margin:0 0 2px;text-align:center}
+#lb .lb-processo-rail .lb-processo-thumb{flex:0 0 auto;width:100%;height:auto;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.lb-processo-rail .lb-processo-thumb img{width:56px;height:56px;object-fit:cover;border-radius:8px;box-shadow:none;pointer-events:none}
+.lb-processo-rail .lb-processo-thumb span{font-size:10px;color:var(--muted);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.lb-processo-rail .lb-processo-thumb.on{border-color:var(--accent);background:rgba(200,162,74,.12)}
+.lb-processo-rail .lb-processo-thumb.on span{color:var(--accent)}
+@media(max-width:640px){.lb-processo-rail{left:6px;width:58px;padding:8px 4px;max-height:64dvh}.lb-processo-rail .lb-processo-thumb img{width:42px;height:42px}.lb-processo-rail .lb-processo-thumb span{max-width:48px;font-size:9px}.lb-processo-rail .lb-processo-title{font-size:9px}}
