@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225k"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225k">
+<script src="js/boot.js?v=20261225l"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225l">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -37,7 +37,7 @@ Sketch Works</h1>
 </div></header>
 <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager" aria-label="Accedi" title="Accedi"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg><span class="manage-dot" aria-hidden="true"></span></button>
 
-<div id="fabCluster" hidden><div id="fabMenu" inert><button id="fabAddWork" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi opera</span></button><button id="fabEditWorks" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/></svg><span>Modifica opere</span></button></div><button id="fabToggle" type="button" title="Aggiungi e gestisci opere" aria-label="Apri o chiudi menu opere" aria-expanded="false" aria-controls="fabMenu"><span class="fab-icon" aria-hidden="true">+</span></button></div>
+<div id="fabCluster" hidden><button id="fabToggle" type="button" title="Opere" aria-label="Apri schermata opere" aria-expanded="false"><span class="fab-icon" aria-hidden="true">+</span></button></div>
 
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
@@ -138,9 +138,9 @@ Sketch Works</h1>
               <form class="nw-form-grid" id="uploadForm">
                 <div class="nw-dropzone nw-full" id="nwDropzone">
                   <div class="nw-dropzone-top">
-                    <span class="nw-dropzone-label">Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)</span>
+                    <button class="nw-dropzone-pick" type="button" data-pick-file="newImage" title="Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)" aria-label="Seleziona o trascina immagini (JPG, PNG, WebP, GIF, max 50 MB)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button>
                   </div>
-                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" style="width:100%">
+                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" hidden>
                   <div class="upload-preview" id="uploadPreview" aria-label="Anteprima file selezionati"></div>
                 </div>
 
@@ -201,7 +201,7 @@ Sketch Works</h1>
               <button class="editor-button" type="button" id="featuredAddBtn">Aggiungi</button>
             </div>
             <div class="nw-toolbar">
-              <input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza">
+              <button class="nw-dropzone-pick" type="button" data-pick-file="featuredUploadInput" title="Seleziona immagini per evidenza" aria-label="Seleziona immagini per evidenza"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button><input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza" hidden>
               <button class="editor-button primary" type="button" id="featuredUploadBtn">Carica in evidenza</button>
             </div>
             <p class="editor-status" id="featuredStatus" role="status" aria-live="polite"></p>
@@ -381,10 +381,10 @@ Sketch Works</h1>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225k"></script>
+<script src="js/app.js?v=20261225l"></script>
 
-<script src="js/visual-editor.js?v=20261225k"></script>
+<script src="js/visual-editor.js?v=20261225l"></script>
 
-<script src="js/ui-effects.js?v=20261225k"></script>
+<script src="js/ui-effects.js?v=20261225l"></script>
 </body>
 </html>

@@ -621,3 +621,22 @@ body.can-edit:not(.ve) #thm{display:block}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .fan-card,.float-card,.card{animation:none!important}
 }
+
+/* --- Anteprime categoria: niente cornice nera, raggio sull'immagine stessa ---
+   La card si stringe sulle proporzioni naturali dell'opera: niente letterbox,
+   niente fondo scuro ai lati, niente bordo/padding. Come evidenza: raggio 16px
+   e ombra direttamente sull'immagine, opera intera senza tagli. */
+.category-preview .float-card{flex:0 1 auto;width:auto;height:auto;aspect-ratio:auto;background:transparent;border:0;padding:0;box-shadow:none;border-radius:16px;overflow:visible}
+.category-preview .float-card img{display:block;width:auto;height:auto;max-width:clamp(96px,15vw,140px);max-height:170px;object-fit:contain;background:transparent;border:0;border-radius:16px;box-shadow:0 18px 38px rgba(0,0,0,.45)}
+.category-preview .float-card:hover,.category-preview .float-card:focus-visible{box-shadow:none}
+.category-preview .float-card:hover img,.category-preview .float-card:focus-visible img{box-shadow:0 22px 46px rgba(0,0,0,.6)}
+@media(max-width:640px){
+  .category-preview .float-card{flex-basis:auto;padding:0}
+  .category-preview .float-card img{max-width:clamp(60px,19vw,96px);max-height:112px}
+}
+
+/* --- Upload opere: solo icona foto, niente testo Seleziona... --- */
+.nw-dropzone-top{justify-content:center;margin-bottom:0}
+.nw-dropzone-pick{display:inline-grid;place-items:center;width:48px;height:48px;padding:0;background:transparent;border:0;border-radius:12px;color:var(--accent);cursor:pointer}
+.nw-dropzone-pick .fz-ic{width:28px;height:28px}
+.nw-dropzone-pick:hover{background:rgba(200,162,74,.12)}
