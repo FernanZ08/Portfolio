@@ -657,7 +657,7 @@ img.fz-img.loaded{opacity:1}
 @media(max-width:640px){.category-preview .float-stage{min-height:86px}}
 /* 1. Lightbox: fondo in dissolvenza, palco da .96, cambio opera direzionale.
    L'animazione sta sul palco; pinch/pan restano transform dell'img. */
-#lb{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+#lb{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s linear .42s}
 #lb.open{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
 #lb .lb-stage{transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
 #lb:not(.open) .lb-stage{opacity:0;transform:scale(.96)}
@@ -717,7 +717,7 @@ body.ve .feat-dots{display:none}
 }
 
 /* --- Robustezza, condivisione, contatti (20261225o) --- */
-.showcase[hidden],.load-notice[hidden],.hero-contact[hidden],#footerAbout[hidden],#emailWrap[hidden],#instagramWrap[hidden],#lbMail[hidden]{display:none}
+.showcase[hidden],.load-notice[hidden],.hero-contact[hidden],#footerAbout[hidden],#emailWrap[hidden],#instagramWrap[hidden]{display:none}
 .load-notice{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;color:var(--ink);font-size:14px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;background:rgba(28,26,24,.45);margin:18px 0 6px}
 .hero-contact{margin:14px 0 0}
 .hero-contact button{background:none;border:0;border-bottom:1px solid var(--accent);color:var(--accent);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px;min-height:40px;cursor:pointer}
@@ -868,4 +868,6 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
    (restano zoom -/%/+ e Ripristina); tornano a zoom 100%.
    Lo spazio resta riservato: niente salto di layout dell'immagine. */
 #lbThumbs,.lb-actions #lbShare{transition:opacity .25s ease,visibility .25s}
-#lb.zoomed #lbThumbs,#lb.zoomed .lb-actions #lbShare{opacity:0;visibility:hidden;pointer-events:none}
+#lb.zoomed #lbThumbs{opacity:0;visibility:hidden;pointer-events:none}
+#lb.zoomed .lb-actions{justify-content:center}
+#lb.zoomed .lb-actions #lbShare{display:none}
