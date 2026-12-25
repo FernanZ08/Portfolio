@@ -1289,3 +1289,133 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 #anniBigYear.pop{animation:anniYearPop .32s cubic-bezier(.22,.9,.28,1)}
 @keyframes anniYearPop{from{opacity:.25;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#anniBigYear.pop{animation:none}}
+
+/* Mescola senza scatto ne' lampo: dorso sempre visibile e opaco,
+   niente opacity:0 nel redeal, paint costosi spenti durante shuffle,
+   will-change solo mentre le carte si muovono */
+.draw-card,.draw-shine,.draw-particles i{will-change:auto}
+.draw-scene.shuffling .draw-card,.draw-scene.dealing .draw-card{will-change:transform}
+@keyframes drawDeal{from{translate:0 26px;opacity:1}to{translate:0 0;opacity:1}}
+.draw-scene.shuffling .draw-card,.draw-scene.shuffling .draw-card.gone{transform:translate(-50%,-50%) rotate(0) rotateY(0) scale(.92)!important;opacity:1!important;transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)}
+.draw-scene.shuffling::before{opacity:0;animation:none}
+#drawOv:has(.draw-scene.shuffling)::before{animation-play-state:paused}
+#drawOv:has(.draw-scene.shuffling) .draw-particles i,#drawOv:has(.draw-scene.shuffling) .draw-back .draw-orn{animation-play-state:paused}
+.draw-scene.shuffling .draw-face{box-shadow:none}
+.draw-scene.shuffling .draw-back .draw-orn{filter:none}
+
+#siteTitle.is-home-link{cursor:pointer}
+#siteTitle.is-home-link:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:8px}
+
+/* Calendario sotto l'icona carta, stessa forma/dimensione: pila verticale alto-sinistra */
+.anni-toggle{left:20px;right:auto;top:72px;width:46px;height:46px;border-radius:14px;border:1px solid rgba(200,162,74,.5);background:rgba(18,17,16,.88);color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .18s,filter .18s,border-color .18s}
+.anni-toggle:hover{transform:translateY(-1px);filter:brightness(1.1);border-color:rgba(200,162,74,.5);color:var(--accent)}
+.anni-toggle .fz-ic{width:23px;height:23px}
+@media(max-width:640px){.anni-toggle{left:10px;top:62px;width:42px;height:42px}}
+
+/* --- Tema chiaro (sole): bianco + verde acqua, testo sempre leggibile.
+   Scuro invariato (nero+oro). Lightbox/presentazione/pesca restano scuri
+   immersivi ma con testo chiaro verificato. --- */
+html[data-theme=light]{--bg:#f2faf8!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;color-scheme:light}
+html[data-theme=light] body{background-color:var(--bg)!important;background-image:linear-gradient(180deg,#ffffff,#e6f5f1 420px,#f2faf8)!important;color:var(--ink)}
+html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(13,148,136,.10) 1px,transparent 1.35px),radial-gradient(circle,rgba(13,148,136,.05) .8px,transparent 1.15px)}
+html[data-theme=light] header{background:radial-gradient(65% 95% at 50% 0%,rgba(45,212,191,.20),rgba(45,212,191,.05) 48%,transparent 76%)}
+html[data-theme=light] header::after{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(13,148,136,.05))}
+html[data-theme=light] h1{text-shadow:0 8px 28px rgba(11,110,99,.16);color:var(--ink)}
+html[data-theme=light] .kicker{background:rgba(13,148,136,.09);border-color:rgba(13,148,136,.38);box-shadow:0 6px 20px rgba(11,110,99,.10);color:var(--accent)}
+html[data-theme=light] .sub{background:rgba(255,255,255,.78);color:var(--muted);border:1px solid rgba(13,148,136,.14)}
+html[data-theme=light] .wl{color:#6f948c}
+html[data-theme=light] .wl .w{color:var(--accent)}
+html[data-theme=light] .ab-text span{opacity:.42}
+html[data-theme=light] ::selection{background:rgba(45,212,191,.35)}
+/* Capsule / filtri / sticky */
+html[data-theme=light] nav#filters button,html[data-theme=light] #pageNav button{background:rgba(255,255,255,.75);border-color:var(--line);color:var(--muted)}
+html[data-theme=light] nav#filters button.on,html[data-theme=light] nav#filters button:hover,html[data-theme=light] #pageNav button.on,html[data-theme=light] #pageNav button:hover{border-color:var(--accent);color:var(--accent)}
+html[data-theme=light] .fz-drop{background:#d7f2ec;border:1.5px solid rgba(13,148,136,.65)}
+html[data-theme=light] #stk{background:rgba(255,255,255,.88);border-color:var(--line);box-shadow:0 10px 30px rgba(11,110,99,.16)}
+html[data-theme=light] #stk button{color:var(--muted)}
+html[data-theme=light] #stk button.on,html[data-theme=light] #stk button:hover{background:#d7f2ec;color:var(--accent)}
+html[data-theme=light] #stk.fz-liquid button.on,html[data-theme=light] #stk.fz-liquid button:hover,html[data-theme=light] nav#filters.fz-liquid button.on,html[data-theme=light] nav#filters.fz-liquid button:hover{background:transparent;border-color:rgba(13,148,136,.5);color:var(--accent)}
+html[data-theme=light] .gallery-toolbar input,html[data-theme=light] .gallery-toolbar select{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme=light] .gallery-toolbar input::placeholder{color:#64847d}
+html[data-theme=light] .gallery-toolbar button{background:rgba(255,255,255,.75);color:var(--muted)}
+html[data-theme=light] .empty-filter-msg,html[data-theme=light] .load-notice{background:rgba(255,255,255,.72);color:var(--ink)}
+html[data-theme=light] .fz-skel span{background:linear-gradient(100deg,#e0f2ed 40%,#ffffff 50%,#e0f2ed 60%);background-size:200% 100%}
+/* Card / fan / evidenza / anteprime */
+html[data-theme=light] .card{background:#fff;border-color:var(--line);box-shadow:0 14px 34px rgba(13,84,74,.14)}
+html[data-theme=light] .card:hover{border-color:var(--accent);box-shadow:0 24px 48px rgba(13,84,74,.20)}
+html[data-theme=light] .fan-card{border-color:rgba(13,148,136,.28);box-shadow:0 16px 34px rgba(13,84,74,.22)}
+html[data-theme=light] .fan-card:hover{box-shadow:0 26px 50px rgba(13,84,74,.28)}
+html[data-theme=light] .float-card{background:#fff;border-color:rgba(13,148,136,.25);box-shadow:0 12px 28px rgba(13,84,74,.18)}
+html[data-theme=light] .category-preview .float-card,html[data-theme=light] .category-preview .float-card img{background:transparent}
+html[data-theme=light] .category-preview .float-card img{box-shadow:0 12px 26px rgba(13,84,74,.20)}
+html[data-theme=light] .fi-in{box-shadow:0 18px 40px rgba(13,84,74,.20)}
+html[data-theme=light] .feat-label{background:#fff;color:var(--ink);box-shadow:0 8px 22px rgba(13,84,74,.12)}
+html[data-theme=light] .percorso-card img,html[data-theme=light] .percorso-card video{background:#e2f4ef}
+html[data-theme=light] img.fz-img{background:#e2f4ef}
+html[data-theme=light] .card video,html[data-theme=light] .float-card video,html[data-theme=light] .fan-card video,html[data-theme=light] .fi video{background:#d3efe8}
+/* Pulsanti fissi / FAB / icone */
+html[data-theme=light] #top,html[data-theme=light] #thm,html[data-theme=light] .manage-toggle{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 8px 22px rgba(13,84,74,.16)}
+html[data-theme=light] #drawBtn,html[data-theme=light] .anni-toggle{background:rgba(255,255,255,.94);color:var(--accent);border-color:rgba(13,148,136,.45);box-shadow:0 8px 22px rgba(13,84,74,.18)}
+html[data-theme=light] #fabAddWork,html[data-theme=light] #fabToggle,html[data-theme=light] #ve-tg,html[data-theme=light] #cur,html[data-theme=light] .skip{background:var(--accent);color:#fff}
+html[data-theme=light] #fabToggle.is-open,html[data-theme=light] #fabAddWork.is-open{background:#fff;color:var(--accent);border-color:var(--accent)}
+html[data-theme=light] #fabEditWorks{background:#fff;color:var(--accent)}
+html[data-theme=light] #fabMenu #fabAddWork{background:var(--accent);color:#fff}
+html[data-theme=light] .block-button:hover{color:#fff!important}
+/* Anni */
+html[data-theme=light] .anni-item-wrap,html[data-theme=light] .anni-create input,html[data-theme=light] .anni-btn,html[data-theme=light] .anni-pick-cell,html[data-theme=light] .anni-dest{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme=light] .anni-item{color:var(--ink)}
+html[data-theme=light] .anni-pick-cell{color:var(--muted)}
+html[data-theme=light] .anni-pick-cell.is-sel{border-color:var(--accent);color:var(--accent);background:#e2f6f1}
+html[data-theme=light] .anni-thumbs img,html[data-theme=light] .anni-thumbs video,html[data-theme=light] .anni-pick-cell img,html[data-theme=light] .anni-pick-cell video{background:#e2f4ef}
+html[data-theme=light] .anni-seg{background:rgba(255,255,255,.75)}
+html[data-theme=light] .anni-seg-btn{color:var(--muted)}
+html[data-theme=light] .anni-seg-btn.is-sel{background:#d7f2ec;border-color:rgba(13,148,136,.6);color:var(--accent)}
+html[data-theme=light] .anni-tl-handle{background:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(11,110,99,.20)}
+html[data-theme=light] .anni-tl-track.is-drag .anni-tl-handle{background:#d7f2ec}
+html[data-theme=light] .anni-card-ctl .anni-btn:active:not(:disabled){background:#d7f2ec;color:var(--accent)}
+html[data-theme=light] .anni-btn.anni-danger:hover:not(:disabled){color:#b3261e;border-color:#b3261e}
+html[data-theme=light] #anniBigYear{color:var(--accent)}
+/* Admin / manager / editor visuale: superfici chiare, niente isole scure */
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#f2faf8!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;background:#fff;color:var(--ink);box-shadow:0 18px 48px rgba(13,84,74,.22)}
+html[data-theme=light] #manager.fab-mode{background:#f4fbf9;border-color:rgba(13,148,136,.4)}
+html[data-theme=light] #manager .nw-card,html[data-theme=light] #manager .settings-group,html[data-theme=light] #manager .block-card,html[data-theme=light] #manager .user-manager,html[data-theme=light] .nw-card,html[data-theme=light] .nw-group,html[data-theme=light] .settings-group,html[data-theme=light] .block-manager,html[data-theme=light] .block-card{background:#f4fbf9;box-shadow:0 6px 18px rgba(13,84,74,.08)}
+html[data-theme=light] .nw-item,html[data-theme=light] .nw-bulk,html[data-theme=light] .ve-layer-item{background:#fff}
+html[data-theme=light] .nw-item-drawer,html[data-theme=light] .nw-group-head{background:#e6f5f1}
+html[data-theme=light] .nw-dropzone{background:rgba(13,148,136,.05);border-color:rgba(13,148,136,.45)}
+html[data-theme=light] .nw-chip,html[data-theme=light] #manager .nw-chip{background:#d7f2ec;color:var(--accent);border-color:rgba(13,148,136,.4)}
+html[data-theme=light] .editor-field input,html[data-theme=light] .editor-field select,html[data-theme=light] .editor-field textarea,html[data-theme=light] .nw-item input,html[data-theme=light] .nw-item select,html[data-theme=light] .nw-item textarea,html[data-theme=light] .nw-toolbar input,html[data-theme=light] .nw-toolbar select,html[data-theme=light] .nw-bulk select,html[data-theme=light] .category-row input,html[data-theme=light] .user-row select,html[data-theme=light] .quick-move-cat,html[data-theme=light] #ve-ins input,html[data-theme=light] #ve-ins textarea,html[data-theme=light] #ve-ins select,html[data-theme=light] #manager .category-row input{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme=light] .editor-button,html[data-theme=light] .ve-b,html[data-theme=light] .panel-preset-btn,html[data-theme=light] .ve-layer-btn{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme=light] .editor-button:hover,html[data-theme=light] .ve-b:hover{border-color:var(--accent);color:var(--accent)}
+html[data-theme=light] .editor-button.primary,html[data-theme=light] .ve-b.pri,html[data-theme=light] .admin-tile.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme=light] .editor-button.primary:hover{color:#fff}
+html[data-theme=light] .admin-tile.primary svg,html[data-theme=light] #ve-dock .ve-b.pri svg{color:#fff}
+html[data-theme=light] .editor-button.danger:hover{border-color:#b3261e;color:#b3261e}
+html[data-theme=light] .nw-gear-btn.is-active{background:var(--accent);color:#fff}
+html[data-theme=light] .admin-tile{background:#f4fbf9;color:var(--ink)}
+html[data-theme=light] .admin-tile:hover{background:rgba(13,148,136,.08)}
+html[data-theme=light] #editorTools.admin-in-pane .admin-tile.rail-on{background:rgba(13,148,136,.13);color:var(--accent)}
+html[data-theme=light] .site-subnav,html[data-theme=light] .admin-tabs{background:#e6f5f1}
+html[data-theme=light] .site-quickbar,html[data-theme=light] #manager .site-quickbar,html[data-theme=light] #manager .settings-save-bar{background:rgba(247,251,254,.97)}
+html[data-theme=light] #manager .category-row,html[data-theme=light] #manager .user-row,html[data-theme=light] #manager .featured-row{background:#fff}
+html[data-theme=light] .panel-drag-bar{background:#e6f5f1;color:var(--muted);border-color:rgba(13,148,136,.4)}
+html[data-theme=light] .layer-badge{background:#e6f5f1;color:var(--muted)}
+html[data-theme=light] .cat-app-icon{background:rgba(13,148,136,.10);border-color:rgba(13,148,136,.35)}
+html[data-theme=light] .upload-preview img,html[data-theme=light] .upload-preview video,html[data-theme=light] .nw-layer-thumb{background:#e2f4ef}
+html[data-theme=light] .fz-resize-grip{background:rgba(13,148,136,.12);border-color:rgba(13,148,136,.45);color:var(--accent)}
+html[data-theme=light] .fz-resize-grip:hover{background:var(--accent);color:#fff}
+html[data-theme=light] body.ve .ci{background:rgba(13,148,136,.07)}
+html[data-theme=light] .ve-move-handle,html[data-theme=light] .ve-resize-handle{border-color:#fff;color:#fff}
+html[data-theme=light] .ch{border-color:#fff}
+/* Progresso/toast in chiaro */
+html[data-theme=light] #fzProgress{background:rgba(13,148,136,.16)}
+html[data-theme=light] #fzProgressBar,html[data-theme=light] .fz-up-bar{background:linear-gradient(90deg,#14b8a6,#0b6e63)}
+html[data-theme=light] #fzProgressLabel{background:rgba(255,255,255,.96);color:var(--accent);border-color:rgba(13,148,136,.45);box-shadow:0 8px 22px rgba(13,84,74,.16)}
+html[data-theme=light] #fzToast{background:rgba(255,255,255,.97);color:var(--ink);border-color:rgba(13,148,136,.5);box-shadow:0 12px 30px rgba(13,84,74,.20)}
+html[data-theme=light] #fzToast.err{border-color:rgba(179,38,30,.6);color:#8c1d18}
+html[data-theme=light] #uploadProgressLabel{color:var(--accent)}
+html[data-theme=light] .fz-up-track{background:rgba(13,148,136,.16)}
+/* Immersivi scuri (lightbox/presentazione/pesca/sipario): testo chiaro su scuro */
+html[data-theme=light] #lb{--bg:#121110!important;--panel:#1c1a18!important;--ink:#f0e9dc!important;--muted:#c4bba6!important;--line:#4a443a!important;--accent:#e3bc5e!important;color:#f0e9dc}
+html[data-theme=light] #lb .close,html[data-theme=light] #drawClose{color:#e8e2d8}
+html[data-theme=light] .draw-back .draw-hint{color:#c4bba6}
+html[data-theme=light] #drawAgain{color:#e3bc5e}

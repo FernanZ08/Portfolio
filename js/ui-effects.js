@@ -13,7 +13,7 @@ body.append(pg,topb,thm,stk);
 function setTheme(t,save){
   if(t==='light')root.dataset.theme='light';else delete root.dataset.theme;
   thm.textContent=t==='light'?'☾':'☀';thm.setAttribute('aria-label',t==='light'?'Tema scuro':'Tema chiaro');
-  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f6f1e7':'#121110');
+  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f2faf8':'#121110');
   if(save){try{localStorage.setItem('theme',t)}catch{}}
 }
 let saved=null;try{saved=localStorage.getItem('theme')}catch{}
