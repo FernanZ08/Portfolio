@@ -523,7 +523,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z40';
+    sc.src='js/visual-editor.js?v=20261225z41';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1161,7 +1161,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z40';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z41';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -2978,6 +2978,7 @@ else {
           '<div class="fzc-face fzc-front"><img alt="" decoding="async"><span class="fzc-title"></span><i class="fzc-shine" aria-hidden="true"></i></div>'+
         '</div>'+
       '</div>').join('')+
+    [0,1,2,3,4,5,6,7].map(i=>'<div class="fzc-ghost" style="--gi:'+i+'" aria-hidden="true"></div>').join('')+
     '</div>'+
     '<button id="drawAgain" type="button">Mescola</button>';
   document.body.append(btn,ov);
@@ -3114,23 +3115,22 @@ else {
     stage.classList.add('is-pile');
     if(!await phase(null,260))return;
     loadDeal(takeNext());
-    /* 2) TAGLIO: il mazzo si divide in due pacchetti ai lati */
-    if(!await phase('split',360))return;
-    /* 3) RIFFLE: i pacchetti si incrociano alternandosi sopra/sotto,
-          due volte, come nelle app di carte: si vede il mescolamento */
-    cards[0].style.zIndex=6;cards[2].style.zIndex=4;
-    if(!await phase('riffle1',340))return;
-    cards[0].style.zIndex=4;cards[2].style.zIndex=6;
-    if(!await phase('riffle2',340))return;
-    /* 4) SQUADRA il mazzo al centro (piccolo rimbalzo) */
-    if(!await phase('square',240+carteCfg().pileMs/2))return;
-    delete stage.dataset.phase;
-    /* 5) la carta sopra esce e rientra SOTTO le altre */
-    cards[top].classList.add('is-under');cards[top].style.zIndex=7;
-    await wait(320);if(my!==run)return;
-    cards[top].style.zIndex=0;cards[top].classList.remove('is-under');
-    await wait(280);if(my!==run)return;
-    /* 6) distribuzione scaglionata: 3 carte nuove, non le stesse */
+    /* 2) TAGLIO: mazzo intero (8 dorsi fantasma + 3 carte) si
+          divide in due pacchetti inclinati ai lati */
+    stage.classList.add('is-shuffling');
+    if(!await phase('split',380))return;
+    /* 3) RIFFLE vero: i dorsi cadono UNO ALLA VOLTA alternando
+          sinistra/destra verso il centro (delay a cascata --gi),
+          come nelle app di carte; le 3 carte seguono i pacchetti */
+    if(!await phase('riffle1',620))return;
+    /* 4) secondo taglio + riffle piu' rapido, lati invertiti */
+    if(!await phase('split2',300))return;
+    if(!await phase('riffle2',520))return;
+    /* 5) SQUADRA: mazzo ricompattato al centro, piccolo rimbalzo */
+    if(!await phase('square',260+carteCfg().pileMs/2))return;
+    delete stage.dataset.phase;stage.classList.remove('is-shuffling');
+    /* 6) distribuzione scaglionata dal mazzo: 3 carte nuove.
+          Niente carta sopra->sotto: il mescolamento e' gia' avvenuto */
     const slots=[];slots[top]=0;slots[others[0]]=1;slots[others[1]]=2;
     stage.classList.add('is-dealing');
     setFan(slots);stage.classList.remove('is-pile');
@@ -3168,7 +3168,7 @@ else {
   function close(){
     run++;state='closed';
     ov.hidden=true;document.body.classList.remove('fzc-open');
-    stage.classList.remove('is-pile','is-revealed','is-dealing');delete stage.dataset.phase;
+    stage.classList.remove('is-pile','is-revealed','is-dealing','is-shuffling');delete stage.dataset.phase;
     cards.forEach((c,i)=>{c.className='fzc';c.dataset.slot=i;c.style.zIndex=''});
     hint.textContent='Scegli una carta';again.textContent='Mescola';
     if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow='';
