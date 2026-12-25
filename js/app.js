@@ -886,7 +886,7 @@ function renderBlockPreview(){
     }else if(b.videoUrl||embedUrl){
       const direct=safeExternalUrl(b.videoUrl);
       if(embedUrl){const m=document.createElement('div');m.className='block-media';const fr=document.createElement('iframe');fr.src=embedUrl;fr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';fr.allowFullscreen=true;m.appendChild(fr);sec.appendChild(m)}
-      else if(direct&&/\.(mp4|webm|ogg)(\?|$)/i.test(direct)){const m=document.createElement('div');m.className='block-media';const v=document.createElement('video');v.src=direct;v.controls=true;m.appendChild(v);sec.appendChild(m)}
+      else if(direct&&/\.(mp4|webm|ogg)(\?|$)/i.test(direct)){const m=document.createElement('div');m.className='block-media';const v=document.createElement('video');v.src=direct;v.controls=true;v.playsInline=true;v.preload='metadata';m.appendChild(v);sec.appendChild(m)}
     }
     (b.page&&pageList?pageList:list).appendChild(sec);
   });
@@ -1545,11 +1545,9 @@ function buildWorkRow(work,index,itemsBox){
     procAdd.disabled=true;
     try{
       const m=metaFor(work);
-      for(const [i,f] of files.entries()){
-        rowStatus.textContent=`Caricamento processo ${i+1} di ${files.length}…`;
-        const up=await uploadImage(f);
-        m.process.push({src:up.src,caption:''});
-      }
+      const res=await fzPool(files,3,f=>uploadImage(f),(d,t)=>{rowStatus.textContent=`Caricamento processo ${d} di ${t}…`});
+      const bad=res.find(r=>!r.ok);if(bad)throw bad.error;
+      res.forEach(r=>m.process.push({src:r.value.src,caption:''}));
       await saveWorkMeta(work.id,m,'Foto del processo aggiunte.');
       procFile.value='';renderGallery();renderEditor();
       const st2=workList.querySelector(`[data-work-id="${CSS.escape(work.id)}"] .row-status`);
@@ -1729,21 +1727,21 @@ document.getElementById('featuredUploadBtn')?.addEventListener('click',async()=>
   const files=[...inp.files];
   if(!files.length){st.textContent='Scegli almeno un\'immagine da caricare.';inp.focus();return}
   const cat=document.getElementById('newCategory').value||categories[0]?.id||'study';
-  const newIds=[];
-  for(const f of files){
-    st.textContent=`Caricamento: ${f.name}…`;
-    try{
-      const up=await uploadImage(f);
-      const base={id:crypto.randomUUID(),position:Math.max(-1,...works.map(x=>x.position))+1,src:up.src,
-        title:f.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine',
-        tag:cat==='study'?'Study':numberedTag(cat,String(Math.max(0,...works.filter(w=>workCategoryId(w)===cat).map(w=>numberFromTag(w.tag)).filter(Boolean))+1)),
-        category:cat,description:''};
-      let res=await supabaseClient.from('works').insert({...base,note_tag:''}).select().single();
-      if(res.error&&/note_tag/i.test(res.error.message||''))res=await supabaseClient.from('works').insert(base).select().single();
-      if(res.error)throw res.error;
-      works.push({...res.data,note_tag:res.data.note_tag??''});newIds.push(res.data.id);
-    }catch(err){st.textContent=`Errore: ${err.message}`;return}
-  }
+  const newIds=[];const pos0=Math.max(-1,...works.map(x=>x.position))+1;
+  const num0=Math.max(0,...works.filter(w=>workCategoryId(w)===cat).map(w=>numberFromTag(w.tag)).filter(Boolean))+1;
+  const res=await fzPool(files,3,async(f,i)=>{
+    const up=await uploadImage(f);
+    const base={id:crypto.randomUUID(),position:pos0+i,src:up.src,
+      title:f.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine',
+      tag:cat==='study'?'Study':numberedTag(cat,String(num0+i)),
+      category:cat,description:''};
+    let r=await supabaseClient.from('works').insert({...base,note_tag:''}).select().single();
+    if(r.error&&/note_tag/i.test(r.error.message||''))r=await supabaseClient.from('works').insert(base).select().single();
+    if(r.error)throw r.error;return r.data;
+  },(d,t,f)=>{st.textContent=`Caricamento ${d} di ${t}: ${f.name}…`});
+  const badF=res.find(r=>!r.ok);
+  res.forEach(r=>{if(r.ok){works.push({...r.value,note_tag:r.value.note_tag??''});newIds.push(r.value.id)}});
+  if(badF){st.textContent=`Errore: ${badF.error.message}`;if(!newIds.length)return}
   works.sort((x,y)=>x.position-y.position);inp.value='';
   await saveFeatured([...featuredWorks().map(w=>w.id),...newIds]);
   renderEditor();st.textContent='Caricate in evidenza.';
@@ -1944,46 +1942,65 @@ async function moveWork(index,dir){
   }catch(err){setEditorStatus(`Livello non modificato: ${err.message}`)}
 }
 
-async function uploadMediaFile(file){
+async function uploadMediaFile(file,presetPath){
   const mimes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/ogg':'ogg'};
   if(!file||!mimes[file.type])throw new Error('Usa un file immagine (JPG, PNG, WebP, GIF) o video (MP4, WebM, OGG).');
   if(file.size>50*1024*1024)throw new Error('Ogni file può pesare al massimo 50 MB.');
   if(!supabaseClient)throw new Error('Supabase non configurato.');
-  const path=`${crypto.randomUUID()}.${mimes[file.type]}`;
-  const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+  const path=presetPath||`${crypto.randomUUID()}.${mimes[file.type]}`;
+  const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{cacheControl:'31536000',contentType:file.type,upsert:false});
   if(error)throw error;
   const {data}=supabaseClient.storage.from('gallery').getPublicUrl(path);
   return {path,src:data.publicUrl};
 }
 
-async function makeThumb(file){
+/* Upload veloce senza perdere qualità: ridimensiona solo oltre 2400px
+   (o PNG molto pesanti) in WebP q0.9 visivamente lossless; miniatura
+   dalla stessa decodifica, caricata in parallelo; salvataggio
+   impostazioni raggruppato una sola volta. Video: mai ricodificati. */
+const fzPool=async(items,limit,fn,onDone)=>{let i=0,done=0;const out=new Array(items.length);
+  await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{
+    while(i<items.length){const k=i++;try{out[k]={ok:true,value:await fn(items[k],k)}}catch(err){out[k]={ok:false,error:err}}
+      done++;onDone&&onDone(done,items.length,items[k])}}));return out};
+let fzThumbSaveT=0;
+const fzScheduleThumbSave=()=>{clearTimeout(fzThumbSaveT);fzThumbSaveT=setTimeout(()=>persistSitePayload({...siteSettings},'Miniature salvate.').catch(()=>{}),1500)};
+const fzCanvasBlob=(bmp,w,h,type,q)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(bmp,0,0,w,h);
+  return new Promise(r=>cv.toBlob(r,type,q))};
+async function makeThumb(file,bmp){
   if(file.type==='image/gif')return null;
   try{
-    const bmp=await createImageBitmap(file);
+    bmp=bmp||await createImageBitmap(file);
     const scale=Math.min(1,512/Math.max(bmp.width,bmp.height));
     if(scale>=1&&file.type==='image/webp')return null;
-    const cv=document.createElement('canvas');
-    cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));
-    cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
-    return await new Promise(r=>cv.toBlob(r,'image/webp',.72));
+    return await fzCanvasBlob(bmp,Math.max(1,Math.round(bmp.width*scale)),Math.max(1,Math.round(bmp.height*scale)),'image/webp',.72);
   }catch{return null}
+}
+async function prepareImage(file){
+  if(file.type==='image/gif')return{file,thumb:null};
+  let bmp;try{bmp=await createImageBitmap(file)}catch{return{file,thumb:await makeThumb(file)}}
+  const maxDim=Math.max(bmp.width,bmp.height);
+  const thumbP=makeThumb(file,bmp);
+  let out=file;
+  if(maxDim>2400||file.size>2.5*1024*1024){
+    const sc=Math.min(1,2400/maxDim);
+    let blob=await fzCanvasBlob(bmp,Math.round(bmp.width*sc),Math.round(bmp.height*sc),'image/webp',.9);
+    if(!blob||blob.type!=='image/webp')blob=await fzCanvasBlob(bmp,Math.round(bmp.width*sc),Math.round(bmp.height*sc),'image/jpeg',.92);
+    if(blob&&blob.size<file.size)out=new File([blob],file.name.replace(/\.[^.]+$/,'')+(blob.type==='image/webp'?'.webp':'.jpg'),{type:blob.type});
+  }
+  return{file:out,thumb:await thumbP};
 }
 async function uploadImage(file){
   if(!file||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Usa un’immagine JPG, PNG, WebP o GIF.');
-  const up=await uploadMediaFile(file);
-  const tb=await makeThumb(file);
-  if(tb&&supabaseClient){
-    try{
-      const tpath=up.path.replace(/\.[^.]+$/,'')+'-thumb.webp';
-      const {error}=await supabaseClient.storage.from('gallery').upload(tpath,tb,{cacheControl:'3600',contentType:'image/webp',upsert:true});
-      if(!error){
-        const {data}=supabaseClient.storage.from('gallery').getPublicUrl(tpath);
-        up.thumb=data.publicUrl;
-        siteSettings.thumbs={...(siteSettings.thumbs||{}),[up.src]:up.thumb};
-        persistSitePayload({...siteSettings},'Miniatura creata.').catch(()=>{});
-      }
-    }catch{}
-  }
+  const prep=await prepareImage(file);
+  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[prep.file.type];
+  const base=crypto.randomUUID();
+  const thumbP=(prep.thumb&&supabaseClient)?supabaseClient.storage.from('gallery')
+    .upload(base+'-thumb.webp',prep.thumb,{cacheControl:'31536000',contentType:'image/webp',upsert:true})
+    .then(({error})=>error?null:supabaseClient.storage.from('gallery').getPublicUrl(base+'-thumb.webp').data.publicUrl)
+    .catch(()=>null):Promise.resolve(null);
+  const [up,thumbUrl]=await Promise.all([uploadMediaFile(prep.file,base+'.'+ext),thumbP]);
+  if(thumbUrl){up.thumb=thumbUrl;siteSettings.thumbs={...(siteSettings.thumbs||{}),[up.src]:thumbUrl};fzScheduleThumbSave()}
   return up;
 }
 
@@ -2099,25 +2116,24 @@ document.getElementById('uploadForm').onsubmit=async e=>{
     if(!Number.isInteger(firstNum)||firstNum<1||firstNum+files.length-1>9999){st.textContent='La numerazione deve rimanere tra 1 e 9999.';return}
     for(let i=0;i<files.length;i++)if(used.has(firstNum+i)){st.textContent=`Il numero #${String(firstNum+i).padStart(2,'0')} è già utilizzato.`;return}
   }
-  subBtn.disabled=true;let ok=0;const errs=[];
-  for(const [i,f] of files.entries()){
-    st.textContent=`Caricamento ${i+1} di ${files.length}: ${f.name}…`;
+  subBtn.disabled=true;let ok=0;const errs=[];const pos0=Math.max(-1,...works.map(x=>x.position))+1;
+  const res=await fzPool(files,3,async(f,i)=>{
     let up;
     try{
       const tag=cat==='study'&&!numIn.value.trim()?'Study':numberedTag(cat,String(firstNum+i));
       up=await uploadImage(f);
       const finalTitle=files.length===1&&customTitle?customTitle:(f.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Immagine');
-      const base={id:crypto.randomUUID(),position:Math.max(-1,...works.map(x=>x.position))+1,src:up.src,title:finalTitle,tag,category:cat,description};
-      let res=await supabaseClient.from('works').insert({...base,note_tag:noteTag}).select().single();
-      if(res.error&&/note_tag/i.test(res.error.message||''))res=await supabaseClient.from('works').insert(base).select().single();
-      if(res.error)throw res.error;
-      works.push({...res.data,note_tag:res.data.note_tag??noteTag});ok++;
+      const base={id:crypto.randomUUID(),position:pos0+i,src:up.src,title:finalTitle,tag,category:cat,description};
+      let r=await supabaseClient.from('works').insert({...base,note_tag:noteTag}).select().single();
+      if(r.error&&/note_tag/i.test(r.error.message||''))r=await supabaseClient.from('works').insert(base).select().single();
+      if(r.error)throw r.error;
+      return{...r.data,note_tag:r.data.note_tag??noteTag};
     }catch(err){
-      let msg=err.message;
-      if(up){const {error:ce}=await supabaseClient.storage.from('gallery').remove([up.path]);if(ce)msg+=` (file temporaneo non rimosso: ${ce.message})`}
-      errs.push(`${f.name}: ${msg}`);
+      if(up)await supabaseClient.storage.from('gallery').remove([up.path]).catch(()=>{});
+      throw err;
     }
-  }
+  },(d,t,f)=>{st.textContent=`Caricamento ${d} di ${t}: ${f.name}…`});
+  res.forEach((r,i)=>{if(r.ok){works.push(r.value);ok++}else errs.push(`${files[i].name}: ${r.error.message}`)});
   works.sort((a,b)=>a.position-b.position);
   subBtn.disabled=false;renderGallery();renderEditor();
   if(!errs.length){form.reset();syncUploadPreview();st.textContent=`${ok} ${ok===1?'immagine aggiunta':'immagini aggiunte'}.`}
