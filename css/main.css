@@ -572,3 +572,22 @@ nav#filters{margin:16px 0 6px}
 .wl{margin-top:6px}
 .feat{padding:32px 0 16px}
 @media(max-width:640px){header{padding:28px 0 12px}.showcase{margin-top:12px}}
+
+/* --- Finestre indipendenti: altezza sul contenuto, niente vuoto sotto --- */
+#manager{height:auto!important;min-height:0;max-height:min(76dvh,760px)}
+@media(max-width:640px){#manager{max-height:calc(100dvh - 68px)}}
+.panel-preset-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:8px}
+.panel-preset-btn .fz-ic{width:16px;height:16px}
+/* --- Anteprima sotto il titolo: piu piccola e discreta, non copre Disegno... --- */
+.fan{min-height:0;margin:10px 0 0;padding:8px 0 24px}
+.fan-card{width:clamp(60px,13vw,140px);margin:0 calc(-1*clamp(6px,1.8vw,18px));opacity:.85;box-shadow:0 12px 28px rgba(0,0,0,.38)}
+.fan-card:hover{transform:translateY(-8px) rotate(0) scale(1.03)}
+.wl{position:relative;z-index:2;margin-top:14px}
+/* --- Anteprime categoria: niente cornice bianca --- */
+.category-preview .float-card{background:transparent;border:0;padding:0;box-shadow:none}
+.category-preview .float-card img{background:transparent}
+
+/* --- Pulsante in basso a sinistra: solo con accesso modifica --- */
+#thm{display:none}
+body.can-edit:not(.ve) #thm{display:block}
+#ve-tg[hidden]{display:none!important}
