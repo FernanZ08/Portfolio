@@ -1111,3 +1111,5 @@ body.fz-dissolving #lb .lb-hot-layer,body.fz-dissolving #lb .lb-hot-note{opacity
 #lb.lb-fade-in .lb-stage{animation:lbFadeIn .22s ease}
 @keyframes lbFadeIn{from{opacity:.25}}
 @media(prefers-reduced-motion:reduce){#lb.lb-fade-in .lb-stage{animation:lbFadeIn .18s ease}}
+.fan-card .fz-fan-new{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .85s ease;pointer-events:none}
+.fan-card .fz-fan-new.on{opacity:1}
