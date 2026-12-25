@@ -55,10 +55,12 @@
   /* Preload miniature anteprima dalla cache opere: prime immagini subito */
   try{
     const c=JSON.parse(localStorage.getItem('fz.works.v1')||'null');
-    const thumbs=(s&&s.thumbs&&typeof s.thumbs==='object')?s.thumbs:{};
-    (c&&Array.isArray(c.w)?c.w:[]).filter(w=>w&&typeof w.src==='string'&&!/\.(mp4|webm|mov|m4v)(\?|$)/i.test(w.src)).slice(0,8).forEach(w=>{
-      const href=thumbs[w.id]||('https://images.weserv.nl/?url='+encodeURIComponent(w.src)+'&w=512&output=webp&q=80');
-      const l=document.createElement('link');l.rel='preload';l.as='image';l.href=href;l.fetchPriority='high';document.head.appendChild(l);
+    (c&&Array.isArray(c.w)?c.w:[]).filter(w=>w&&typeof w.src==='string'&&!/\.(mp4|webm|mov|m4v|gif)(\?|$)/i.test(w.src)).slice(0,5).forEach(w=>{
+      const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';
+      const u='https://images.weserv.nl/?url='+encodeURIComponent(w.src)+'&output=webp&q=80';
+      l.href=u+'&w=512';l.imageSrcset=[256,384,512].map(n=>u+'&w='+n+' '+n+'w').join(',');
+      l.imageSizes='(max-width:640px) 34vw,(max-width:1100px) 31vw,380px';
+      document.head.appendChild(l);
     });
   }catch(e){}
 })();
