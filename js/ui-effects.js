@@ -174,13 +174,23 @@ if(!reduce&&ws)setInterval(()=>{
 
 const ROT=[-9,-4,1,6,-6],TY=[16,-4,8,-2,12],DEP=[.7,1.1,1.5,1.1,.7];
 function pickFan(){const pool=[...works];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,Math.min(5,pool.length))}
+/* Fan: orientamento dalla misura reale della NUOVA anteprima.
+   rotateFan precarica/decodifica fuori dal DOM: l'evento load
+   globale (app.js) non scatta, la carta terrebbe is-land/--ar
+   dell'opera precedente (verticale mostrata orizzontale). */
+function fanApplyAr(card,im){
+  const apply=()=>{const w=im.naturalWidth||im.videoWidth,h=im.naturalHeight||im.videoHeight;if(!w||!h)return false;
+    card.classList.toggle('is-land',w>h*1.08);
+    card.style.setProperty('--ar',Math.min(1.9,Math.max(.55,w/h)).toFixed(3));return true};
+  if(!apply())im.addEventListener(im.tagName==='VIDEO'?'loadedmetadata':'load',apply,{once:true});
+}
 function buildFan(list){
   fanIds=list.map(w=>w.id);
   fan.textContent='';fan.hidden=!list.length;
   list.forEach((w,i)=>{
     const b=mk('button','fan-card');b.type='button';b.setAttribute('aria-label',w.title||'Opera');b.dataset.workId=w.id;
     b.style.cssText=`--r:${ROT[i%5]}deg;--ty:${TY[i%5]}px;--d:${DEP[i%5]};--i:${i};z-index:${5-Math.abs(i-2)}`;
-    const im=window.fzMediaEl?window.fzMediaEl(w):new Image();if(im.tagName==='IMG'){window.fzImgPrio?.(im,i===Math.floor(list.length/2)?'high':'low');im.draggable=false}b.append(im);window.fzVideoBadge?.(b,w);window.fzDomWatch?.(b,w);
+    const im=window.fzMediaEl?window.fzMediaEl(w):new Image();if(im.tagName==='IMG'){window.fzImgPrio?.(im,i===Math.floor(list.length/2)?'high':'low');im.draggable=false}b.append(im);fanApplyAr(b,im);window.fzVideoBadge?.(b,w);window.fzDomWatch?.(b,w);
     b.onclick=()=>{if(body.classList.contains('ve')||Date.now()<fanSuppressClick)return;const ri=works.findIndex(x=>x.id===b.dataset.workId);if(ri>=0)openLb(ri)};
     fan.append(b);
   });
@@ -278,7 +288,7 @@ async function rotateFan(){
       const w=next[i],im=medias[i];if(!w||!im)return;
       setTimeout(()=>{
         if(!card.isConnected)return;
-        im.classList.add('fz-fan-new');card.append(im);
+        fanApplyAr(card,im);im.classList.add('fz-fan-new');card.append(im);
         card.dataset.workId=w.id;card.setAttribute('aria-label',w.title||'Opera');
         card.querySelector('.fz-vbadge')?.remove();window.fzVideoBadge?.(card,w);window.fzDomWatch?.(card,w);
         requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add('on')));
@@ -345,28 +355,8 @@ function watchMotion(){if(!motionIO)return;document.querySelectorAll('.fan,.show
 function markScrollable(){[track,$('#filters'),$('#pageNav'),stk].forEach(el=>{if(el)el.classList.toggle('fz-scrollable',el.scrollWidth>el.clientWidth+8)})}
 addEventListener('resize',markScrollable);
 
-/* Jelly slide-down per sezione: osserva le aree, rivela una volta
-   quando entrano in vista (anche quelle gia' visibili al load,
-   con piccolo stagger). Nascoste (anni/percorso/pagina) partono
-   quando vengono mostrate. */
-window.__fzJelly=1;
-const jellyIO=(!reduce&&'IntersectionObserver' in window)?new IntersectionObserver(es=>{
-  let n=0;
-  es.forEach(e=>{if(!e.isIntersecting)return;jellyIO.unobserve(e.target);
-    e.target.style.setProperty('--fz-jd',Math.min(n++*70,350)+'ms');
-    e.target.classList.add('fz-jelly-in');
-    setTimeout(()=>e.target.classList.add('fz-jelly-done'),1400)});
-},{rootMargin:'0px 0px -8% 0px',threshold:0}):null;
-function jelly(){
-  const els=document.querySelectorAll('header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView');
-  els.forEach(el=>{
-    if(el.dataset.fzJelly)return;el.dataset.fzJelly='1';
-    if(reduce||!jellyIO){el.classList.add('fz-jelly-in','fz-jelly-done');return}
-    jellyIO.observe(el);
-  });
-}
 function sync(){
-  meta();syncAbout();syncCta();jelly();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
+  meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
   if(body.classList.contains('cat-view')&&!body.classList.contains('ve'))return
   const fanCur=fanIds.map(id=>works.find(w=>w.id===id)).filter(Boolean);
   if(fanCur.length<Math.min(5,works.length)&&!fanDrag){

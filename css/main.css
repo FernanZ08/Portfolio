@@ -145,7 +145,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .editor-button.danger:hover{border-color:#d66;color:#f99}
 #uploadStatus{margin:6px 0 0}
 #editorTools[hidden]{display:none!important}
-body:not(.can-edit) #editorTools,body:not(.can-edit) #fabCluster,body:not(.can-edit) #ve-tg,body:not(.can-edit) #ve-dock,body:not(.can-edit) #ve-ins,body:not(.can-edit) #ve-layers,body:not(.can-edit) #ve-handles,body:not(.can-edit) #thm,body:not(.can-edit) #editOpenedWork,body:not(.can-edit) #logoutButton,body:not(.can-edit) .nw-gear-btn{display:none!important}
+body:not(.can-edit) #editorTools,body:not(.can-edit) #fabCluster,body:not(.can-edit) #ve-tg,body:not(.can-edit) #ve-dock,body:not(.can-edit) #ve-ins,body:not(.can-edit) #ve-layers,body:not(.can-edit) #ve-handles,body:not(.can-edit) #editOpenedWork,body:not(.can-edit) #logoutButton,body:not(.can-edit) .nw-gear-btn{display:none!important}
 #loginForm[hidden],#logoutButton[hidden],.admin-pane[hidden],.site-subpane[hidden],.category-gallery[hidden],.category-preview[hidden],.fan[hidden],.feat[hidden]{display:none}
 
 .category-presets,.preset-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
@@ -588,8 +588,8 @@ nav#filters{margin:16px 0 6px}
 .category-preview .float-card img{background:transparent;border-radius:16px}
 
 /* --- Pulsante in basso a sinistra: solo con accesso modifica --- */
-#thm{display:none}
-body.can-edit:not(.ve) #thm{display:block}
+#thm{display:grid}
+body.ve #thm{display:none!important}
 #ve-tg[hidden]{display:none!important}
 
 /* --- FAB: + ruota a x, menu morbido --- */
@@ -919,9 +919,10 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
   
   #ve-tg{top:calc(10px + env(safe-area-inset-top,0px));height:42px;padding:0 13px;font-size:12px;max-width:calc(100vw - 176px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .manage-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:42px;height:42px}
-  /* Capsule fisse SOTTO le icone di sinistra (carta 10-52, calendario 62-104):
-     a 60px il calendario copriva la prima capsula. */
-  #stk{top:calc(124px + env(safe-area-inset-top,0px));max-width:calc(100vw - 20px)}
+  /* Capsule fisse in BASSO su telefono: salgono dal fondo quando
+     si scorre oltre i filtri, sopra la safe-area. */
+  #stk{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 90px;max-width:calc(100vw - 20px)}
+  #stk.show{translate:-50% 0}
   /* Fan hero: carte piu' piccole, niente trabocco laterale */
   .fan{margin:8px 0 0;padding:6px 0 20px;min-height:0}
   .fan-card{width:clamp(62px,21vw,86px);margin:0 -9px;border-radius:11px}
@@ -1435,11 +1436,11 @@ html[data-theme=light] footer{border-top:2px solid rgba(10,99,85,.35);color:#3d5
 /* Sole/luna: stessa scatola di carta/calendario (46px, raggio
    14, fondo scuro, bordo oro sottile, icona lineare 23px) */
 #thm{width:46px;height:46px;border-radius:14px;border:1px solid rgba(200,162,74,.5);background:rgba(18,17,16,.88);color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.5);place-items:center;transition:transform .18s,filter .18s,border-color .18s}
-body.can-edit:not(.ve) #thm{display:grid}
+body.ve #thm{display:none!important}
 #thm:hover{transform:translateY(-1px);filter:brightness(1.1);border-color:rgba(200,162,74,.5);color:var(--accent)}
 #thm svg{width:23px;height:23px;display:block}
 html[data-theme=light] #thm{background:var(--panel);border:1.5px solid rgba(10,99,85,.55);color:var(--accent);box-shadow:3px 4px 0 rgba(10,99,85,.20)}
-@media(max-width:640px){#thm{left:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:42px;height:42px}}
+@media(max-width:640px){#thm{left:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px;z-index:41}}
 
 /* --- z31 Mescola fluido + zero contorno fantasma ---
    Cause trovate: (1) transizione box-shadow .45s sulle facce:
@@ -2171,20 +2172,3 @@ html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
 #lb .bar{margin-top:8px}
 #lb .bar #prev,#lb .bar #next{top:15px}
 @media(max-width:640px){#lbTitle{font-size:17px;min-height:27px}#lb .bar #prev,#lb .bar #next{top:13.5px}}
-
-/* Pop-out per sezione: ogni area entra in vista con lo stesso
-   effetto "弹出来" (scale da piccolo + overshoot, poi si assesta),
-   una volta sola. Niente slide dall'alto, niente squash果冻.
-   Solo transform/opacity. Reduced-motion/editor: mai nascosto.
-   Classi fz-jelly mantenute per boot/ui-effects. */
-html.fz-jelly :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView):not(.fz-jelly-in){opacity:0!important;transform:scale(.94);transform-origin:50% 50%}
-.fz-jelly-in{transform-origin:50% 50%;animation:fzPopIn .55s cubic-bezier(.34,1.56,.64,1) var(--fz-jd,0ms) both;will-change:transform,opacity}
-.fz-jelly-done{animation:none;will-change:auto;opacity:1;transform:none}
-@keyframes fzPopIn{
- 0%{opacity:0;transform:scale(.94)}
- 60%{opacity:1;transform:scale(1.02)}
- 100%{opacity:1;transform:scale(1)}}
-body.ve :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView){opacity:1!important;transform:none!important;animation:none!important}
-@media(prefers-reduced-motion:reduce){
- html.fz-jelly :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView){opacity:1!important;transform:none!important}
- .fz-jelly-in{animation:none}}
