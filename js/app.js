@@ -17,7 +17,7 @@ const defaultSiteSettings={
   copyright:'© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.',
   heroPrefix:'Disegno',heroWords:'IMMAGINI, Personaggi, STORIE, Nature morte, SKETCH, MOSTRI',
   blocks:[],canvas:[],domOverrides:{},featuredIds:null,thumbs:{},catIntros:{},trash:[],workMeta:{},anni:{},student:{scuola:'',indirizzo:'',classe:'',pcto:''},
-  carte:{size:100,glow:100,particles:true,particleCount:8,flipMs:600,pileMs:360,rarity:true,tilt:100,legendMax:0,rareMax:0},
+  carte:{size:100,glow:100,particles:true,particleCount:8,flipMs:600,pileMs:360,rarity:true,tilt:100,legendMax:0,rareMax:0,rarityByWork:{}},
   pageBg:{mode:'none',color:'#121110',color2:'#2a2118',angle:160,imageUrl:'',overlay:.35,size:'cover',fixed:false},
   columns:3,maxWidth:1120,bg:'#121110',panel:'#1c1a18',ink:'#e8e2d8',muted:'#9a917f',accent:'#c8a24a'
 };
@@ -68,13 +68,19 @@ const cleanAnni=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return{};const 
 window.cleanAnni=cleanAnni;
 /* Carte (pesca): dettagli regolabili da Modifica sito > Carte.
    Valori clampati; soglie rarita' 0 = automatica (comportamento attuale). */
-const cleanCarte=v=>{const d=defaultSiteSettings.carte;if(!v||typeof v!=='object'||Array.isArray(v))return {...d};
+const cleanCarte=v=>{const d=defaultSiteSettings.carte;if(!v||typeof v!=='object'||Array.isArray(v))return {...d,rarityByWork:{}};
   const num=(x,fb,a,b)=>{x=Number(x);return Number.isFinite(x)?Math.min(b,Math.max(a,Math.round(x))):fb};
+  /* Rarita' per singola opera: {workId:'legend'|'rare'|'common'}.
+     Assente = automatica (soglie categoria). */
+  const rarityByWork={};
+  if(v.rarityByWork&&typeof v.rarityByWork==='object'&&!Array.isArray(v.rarityByWork))
+    Object.entries(v.rarityByWork).slice(0,500).forEach(([id,r])=>{
+      if(typeof id==='string'&&id&&id.length<=120&&['legend','rare','common'].includes(r))rarityByWork[id]=r});
   const out={size:num(v.size,d.size,70,130),glow:num(v.glow,d.glow,0,200),
     particles:v.particles!==false,particleCount:num(v.particleCount,d.particleCount,0,30),
     flipMs:num(v.flipMs,d.flipMs,300,1400),pileMs:num(v.pileMs,d.pileMs,0,900),
     rarity:v.rarity!==false,tilt:num(v.tilt,d.tilt,0,200),
-    legendMax:num(v.legendMax,d.legendMax,0,50),rareMax:num(v.rareMax,d.rareMax,0,50)};
+    legendMax:num(v.legendMax,d.legendMax,0,50),rareMax:num(v.rareMax,d.rareMax,0,50),rarityByWork};
   if(out.legendMax>0&&out.rareMax>0&&out.rareMax<out.legendMax)out.rareMax=out.legendMax;
   return out};
 window.cleanCarte=cleanCarte;
@@ -109,21 +115,106 @@ const largeFor=w=>isVideoSrc(w.src)?w.src:fzWeserv(w.src,1600);
 window.fzThumbFor=thumbFor;window.fzThumbSrc=thumbSrc;window.fzLargeFor=largeFor;
 window.fzIsVideo=isVideoSrc;window.fzPosterFor=posterFor;
 
-/* --- Colore dominante per opera: campiona la miniatura su canvas (peso alla
-   saturazione, cosi' il rosso di Apple vince sul bianco/nero), cache in
-   localStorage. Guida alone lightbox, accento titolo e glow hover card. --- */
-const FZ_DOM_KEY='fz-dom-colors-v1';
+/* --- Colore dominante per opera: campiona la miniatura su canvas.
+   Vince soprattutto il colore che occupa piu' superficie; il colore
+   chiave/accento ha solo un bonus limitato, cosi' un dettaglio saturo
+   piccolo non batte il fondo e l'alone resta un colore presente
+   nell'immagine. Cache in localStorage. Guida alone lightbox,
+   accento titolo e glow hover card. --- */
+const FZ_DOM_KEY='fz-dom-colors-v2';
 let fzDomCache={};try{fzDomCache=JSON.parse(localStorage.getItem(FZ_DOM_KEY)||'{}')||{}}catch(e){fzDomCache={}}
 const fzDomPending=new Map();
 function fzDomSave(){try{const k=Object.keys(fzDomCache);if(k.length>240)k.slice(0,k.length-240).forEach(x=>delete fzDomCache[x]);localStorage.setItem(FZ_DOM_KEY,JSON.stringify(fzDomCache))}catch(e){}}
-function fzDomNormalize(r,g,b){
-  r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
-  let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
-  let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)||1):0;
-  sat=Math.min(.85,Math.max(.45,sat));l=Math.min(.62,Math.max(.42,l));
-  const c=(1-Math.abs(2*l-1))*sat,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
-  const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
-  return rgb.map(v=>Math.round((v+m)*255));
+/* Visibilita' minima senza inventare colore: niente saturazione o
+   luminosita' forzate (prima un grigio/bruno pallido diventava un colore
+   vivido assente dall'opera). Solo i quasi-neri vengono schiariti in
+   proporzione, mantenendo i rapporti RGB quindi la stessa tinta. */
+function fzDomVisible(r,g,b){
+  const mx=Math.max(r,g,b);
+  if(mx>0&&mx<96){const k=96/mx;r*=k;g*=k;b*=k}
+  return [r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))));
+}
+/* Sceglie il colore principale dai pixel RGBA.
+   - popolazione reale (superficie) = fattore dominante: i pixel cromatici
+     si sommano per famiglia di tinta (12 settori con peso triangolare sui
+     vicini, cosi' le sfumature pittoriche dello stesso colore non si
+     frammentano e non perdono contro un blocco saturo piu' piccolo);
+   - bonus accento limitato: il colore chiave puo' vincere su carta
+     bianca/fondo nero (neutri estremi scontati), ma un dettaglio saturo
+     del 5% non batte un fondo colorato del 40%;
+   - il risultato e' la media dei pixel reali del bucket piu' popolato
+     della famiglia vincente: mai la miscela di due colori diversi,
+     mai saturazione/luminosita' forzate. */
+function fzDomPick(px){
+  const buckets=new Map(),sectors=Array.from({length:12},()=>({n:0,r:0,g:0,b:0}));
+  const neutrals=Array.from({length:5},()=>({n:0,r:0,g:0,b:0}));
+  let total=0;
+  const hueOf=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    if(!d)return 0;let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return h<0?h+360:h};
+  for(let i=0;i<px.length;i+=4){
+    if(px[i+3]<128)continue;
+    const r=px[i],g=px[i+1],b=px[i+2],qr=r>>4,qg=g>>4,qb=b>>4;
+    const key=(qr<<8)|(qg<<4)|qb;
+    const bk=buckets.get(key)||{qr,qg,qb,r:0,g:0,b:0,n:0};
+    bk.r+=r;bk.g+=g;bk.b+=b;bk.n++;buckets.set(key,bk);total++;
+    const chroma=Math.max(r,g,b)-Math.min(r,g,b),lum=(r+g+b)/765;
+    if(chroma>=24){
+      const pos=hueOf(r,g,b)/30,base=Math.floor(pos)%12,frac=pos-Math.floor(pos);
+      /* peso pieno al settore piu' vicino, mezzo al vicino: la
+         popolazione non si diluisce (un oro al 20% deve poter
+         vincere su un fondo nero al 65% scontato) */
+      [[base,1-.5*frac],[(base+1)%12,.5+.5*frac]].forEach(([si,w])=>{
+        if(!w)return;const sc=sectors[si];sc.n+=w;sc.r+=r*w;sc.g+=g*w;sc.b+=b*w;});
+    }else{
+      const bi=lum<.15?0:lum<.35?1:lum<.65?2:lum<.85?3:4;
+      const nb=neutrals[bi];nb.n++;nb.r+=r;nb.g+=g;nb.b+=b;
+    }
+  }
+  if(!total)return null;
+  const factor=(r,g,b)=>{
+    const chroma=Math.max(r,g,b)-Math.min(r,g,b),lum=(r+g+b)/765;
+    let f=.62+.55*Math.min(1,chroma/110);
+    if(chroma<28&&(lum>.93||lum<.07))f*=.42; /* carta bianca / fondo nero */
+    return f;
+  };
+  let best=null;
+  sectors.forEach((sc,si)=>{
+    if(!sc.n)return;
+    const r=sc.r/sc.n,g=sc.g/sc.n,b=sc.b/sc.n,score=sc.n*factor(r,g,b);
+    if(!best||score>best.score)best={score,sector:si};
+  });
+  neutrals.forEach((nb,bi)=>{
+    if(!nb.n)return;
+    const r=nb.r/nb.n,g=nb.g/nb.n,b=nb.b/nb.n,score=nb.n*factor(r,g,b);
+    if(!best||score>best.score)best={score,neutral:bi};
+  });
+  if(!best)return null;
+  /* Rappresentante: bucket piu' popolato (con smoothing sui vicini
+     immediati) dentro la famiglia vincente. */
+  let rep=null;
+  buckets.forEach(bk=>{
+    const r=bk.r/bk.n,g=bk.g/bk.n,b=bk.b/bk.n;
+    const chroma=Math.max(r,g,b)-Math.min(r,g,b),lum=(r+g+b)/765;
+    if(best.sector!==undefined){
+      if(chroma<24)return;
+      const d=Math.abs(((hueOf(r,g,b)-best.sector*30+540)%360)-180);
+      if(d>30)return;
+    }else{
+      if(chroma>=24)return;
+      const bi=lum<.15?0:lum<.35?1:lum<.65?2:lum<.85?3:4;
+      if(bi!==best.neutral)return;
+    }
+    let n=0,cr=0,cg=0,cb=0,cn=0;
+    for(let dr=-1;dr<=1;dr++)for(let dg=-1;dg<=1;dg++)for(let db=-1;db<=1;db++){
+      const nb=buckets.get(((bk.qr+dr)<<8)|((bk.qg+dg)<<4)|(bk.qb+db));
+      if(!nb)continue;
+      const d2=dr*dr+dg*dg+db*db;
+      n+=nb.n/(1+d2);
+      if(d2<=1){cn+=nb.n;cr+=nb.r;cg+=nb.g;cb+=nb.b}
+    }
+    if(!rep||n>rep.n)rep={n,r:cr/cn,g:cg/cn,b:cb/cn};
+  });
+  return rep?fzDomVisible(rep.r,rep.g,rep.b):null;
 }
 function fzDomColor(w,cb,prio){
   if(!w||!w.src){cb(null);return}
@@ -141,21 +232,14 @@ function fzDomColor(w,cb,prio){
   const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.fetchPriority=prio||'low';
   im.onload=()=>{
     try{
-      const N=40,cv=document.createElement('canvas');cv.width=N;cv.height=N;
-      const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,N,N);
-      const px=cx.getImageData(0,0,N,N).data,buckets=new Map();
-      for(let i=0;i<px.length;i+=4){
-        const r=px[i],g=px[i+1],b=px[i+2];if(px[i+3]<128)continue;
-        const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
-        const lum=(r+g+b)/765;
-        /* neutri (carta bianca, fondi neri) pesano poco: vince il colore firma */
-        const weight=.12+Math.pow(sat,1.6)*2.2*(lum<.06||lum>.96?.25:1);
-        const key=(r>>5)+'-'+(g>>5)+'-'+(b>>5);
-        const bk=buckets.get(key)||{r:0,g:0,b:0,w:0};
-        bk.r+=r*weight;bk.g+=g*weight;bk.b+=b*weight;bk.w+=weight;buckets.set(key,bk);
-      }
-      let best=null;buckets.forEach(bk=>{if(!best||bk.w>best.w)best=bk});
-      done(best?fzDomNormalize(best.r/best.w,best.g/best.w,best.b/best.w):null);
+      /* Proporzioni reali: niente schiacciamento a quadrato, cosi' la
+         superficie campionata rispecchia quella dell'opera. */
+      const nw=im.naturalWidth||40,nh=im.naturalHeight||40;
+      const sc=Math.min(1,64/Math.max(nw,nh));
+      const cw=Math.max(8,Math.round(nw*sc)),ch=Math.max(8,Math.round(nh*sc));
+      const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+      const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,cw,ch);
+      done(fzDomPick(cx.getImageData(0,0,cw,ch).data));
     }catch(e){done(null)} /* CORS negato: resta l'oro di default */
   };
   im.onerror=()=>done(null);
@@ -332,13 +416,16 @@ function fzApplySingleOverride(el,key,isLink){
   if(!el)return;
   el.dataset.veItem=key;
   const ov=(siteSettings.domOverrides||{})[key];
-  el.classList.toggle('ve-dom-hidden',Boolean(ov?.hidden));
-  el.style.display=ov?.hidden?'none':'';
+  /* Sezioni core home (Disegno, anteprima): mai nascoste da un override
+     salvato vecchio/errato, restano sempre visibili in home. */
+  const coreHome=key==='heroWords'||key==='panelShowcase'||key==='showcaseHint';
+  el.classList.toggle('ve-dom-hidden',Boolean(ov?.hidden)&&!coreHome);
+  el.style.display=(ov?.hidden&&!coreHome)?'none':'';
   if(ov){
     if(typeof ov.text==='string'&&!key.startsWith('hero')&&!key.startsWith('workCard_')&&!key.startsWith('floatCard_')&&!key.startsWith('fanCard_')&&!key.startsWith('featItem_'))el.textContent=ov.text;
     if(isLink&&typeof ov.href==='string'&&ov.href.trim()&&(/^mailto:/i.test(ov.href.trim())||fzSafe(ov.href.trim())))el.setAttribute('href',ov.href.trim());
-    el.style.fontSize=ov.fs?ov.fs+'px':'';
-    el.style.color=ov.c||'';
+    el.style.fontSize=(ov.fs&&key!=='heroWords')?ov.fs+'px':'';
+    el.style.color=key==='heroWords'?'':(ov.c||'');
     if(ov.bg){const a=ov.bgAlpha===undefined?1:ov.bgAlpha;const n=parseInt(ov.bg.slice(1),16);
       el.style.backgroundColor=`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`}
     else el.style.backgroundColor='';
@@ -395,7 +482,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z31';
+    sc.src='js/visual-editor.js?v=20261225z32';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1033,7 +1120,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z31';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z32';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -2823,7 +2910,7 @@ else {
   const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
   const back='<div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div></div>';
   ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-pick-hint" id="drawHint">Scegli una carta</div><div class="draw-scene" id="drawScene">'+
-    [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" data-slot="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-title"></div><div class="draw-shine"></div></div><div class="draw-rarity"></div></div>').join('')+
+    [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" data-slot="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-title"></div></div><div class="draw-shine" aria-hidden="true"></div><div class="draw-rarity"></div></div>').join('')+
     '</div><button id="drawAgain" type="button">Mescola</button>';
   const dust=ov.querySelector('.draw-particles');
   let dustCount=-1;
@@ -2848,13 +2935,17 @@ else {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Rarita' dalla dimensione categoria; soglie regolabili in Carte
      (0 = automatica: piu' piccola = Leggendaria, piu' grande = Comune) */
-  function rarityOf(mine,vals,cat){
+  function rarityOf(mine,vals,cat,w){
     const cfg=carteCfg();
+    const manual=w&&cfg.rarityByWork[w.id];
+    if(manual==='legend')return{cls:'legend',label:'★★★ Leggendaria'};
+    if(manual==='rare')return{cls:'rare',label:'★★ Rara'};
+    if(manual==='common')return{cls:'common',label:'★ Comune'};
     const legendTh=cfg.legendMax>0?cfg.legendMax:(vals.length>1?Math.min(...vals):-1);
-    if(mine<=legendTh)return{cls:'legend',label:'★★★ Leggendaria · '+cat};
+    if(mine<=legendTh)return{cls:'legend',label:'★★★ Leggendaria'};
     const rareTh=cfg.rareMax>0?cfg.rareMax:(vals.length>1?Math.max(...vals)-1:-1);
-    if(mine<=rareTh)return{cls:'rare',label:'★★ Rara · '+cat};
-    return{cls:'common',label:'★ Comune · '+cat};
+    if(mine<=rareTh)return{cls:'rare',label:'★★ Rara'};
+    return{cls:'common',label:'★ Comune'};
   }
   let nextPicks=null,prepQueued=false,shuffleGen=0,shuffleAnims=[];
   const FAN_T=['translate(-118%,-50%) rotate(-11deg)','translate(-50%,-54%)','translate(18%,-50%) rotate(11deg)'];
@@ -2896,11 +2987,11 @@ else {
     const vals=Object.values(counts);
     cards.forEach((card,i)=>{
       const c=cand[i],w=c&&c.w;
-      card.classList.remove('flipped','picked','gone','landscape');
+      card.classList.remove('flipped','picked','gone','landscape','tilt-ready');
       card.style.visibility='';card.style.transform='';card.style.zIndex='';card.style.transition='';card.style.opacity='';
       card.removeAttribute('aria-hidden');card.tabIndex=0;
-      card.style.removeProperty('--tx');card.style.removeProperty('--ty');
-      card.style.removeProperty('--sx');card.style.removeProperty('--sy');
+      card.style.removeProperty('--tx');card.style.removeProperty('--ty');card.style.removeProperty('--sx');card.style.removeProperty('--sy');card.classList.remove('shine-on');
+      
       card.style.display=w?'':'none';if(!w)return;
       card.dataset.land=c.land?'1':'';
       if(card._img.getAttribute('src')!==c.thumb)card._img.src=c.thumb;
@@ -2908,7 +2999,7 @@ else {
       card._title.textContent=w.title||'';
       const mine=counts[workCategoryId(w)]||99;
       const cat=(categories.find(x=>x.id===workCategoryId(w))||{}).name||'';
-      const r=rarityOf(mine,vals,cat);
+      const r=rarityOf(mine,vals,cat,w);
       card._rarity.textContent=r.label;card.dataset.rarity=r.cls;
       card.setAttribute('aria-label','Carta '+(i+1));
     });
@@ -2934,6 +3025,17 @@ else {
      si vede che il mazzo si mescola e la cima cambia. */
   async function shuffleThenDeal(){
     if(busy||!works.length)return;busy=true;
+    try{await shuffleInner()}catch(e){
+      /* Qualsiasi errore a meta' Mescola: mai carte ferme a mazzo.
+         Cancella le animazioni e apri subito il ventaglio. */
+      shuffleAnims.forEach(a=>{try{a.cancel()}catch(_){}});shuffleAnims=[];
+      cards.forEach((c,i)=>{if(c.style.display!=='none'&&!c.dataset.slot)c.dataset.slot=i;
+        c.style.transform='';c.style.opacity='';c.style.visibility=''});
+      scene.classList.remove('shuffling','piled','dealing');ov.classList.remove('shuffling');
+      hint.textContent='Scegli una carta';busy=false;prepareNext();
+    }
+  }
+  async function shuffleInner(){
     if(reduced){applyDeal(takeNext());busy=false;prepareNext();return}
     const gen=++shuffleGen,cand=takeNext();
     const topIdx=chosen>=0?chosen:topCard;
@@ -2985,26 +3087,26 @@ else {
        nello slot sinistro senza mai risalire sopra. */
     const riffle=Math.min(900,Math.max(520,carteCfg().pileMs+180));
     const total=riffle+380,o1=riffle*.42/total,o2=riffle*.68/total,o3=riffle/total;
-    const SE='cubic-bezier(.45,0,.25,1)';
+    const SE='cubic-bezier(.45,0,.25,1)'; /* easing solo globale: per-keyframe puo' far fallire animate() su Safari */
     const top=cards[topIdx];
     shuffleAnims[topIdx]=top.animate([
-      {transform:PILE_T[slotOf[topIdx]],offset:0,easing:SE},
-      {transform:'translate(10%,6%) rotate(10deg) scale(.78)',offset:o1*.72,easing:SE},
-      {transform:'translate(8%,14%) rotate(12deg) scale(.72)',offset:o1,easing:SE},
-      {transform:'translate(-18%,20%) rotate(6deg) scale(.8)',offset:o2,easing:SE},
-      {transform:'translate(-54%,-48%) rotate(-4deg) scale(.92)',offset:o3,easing:SE},
+      {transform:PILE_T[slotOf[topIdx]],offset:0},
+      {transform:'translate(10%,6%) rotate(10deg) scale(.78)',offset:o1*.72},
+      {transform:'translate(8%,14%) rotate(12deg) scale(.72)',offset:o1},
+      {transform:'translate(-18%,20%) rotate(6deg) scale(.8)',offset:o2},
+      {transform:'translate(-54%,-48%) rotate(-4deg) scale(.92)',offset:o3},
       {transform:FAN_T[0],offset:1}],
-      {duration:total,fill:'forwards'});
+      {duration:total,easing:SE,fill:'forwards'});
     others.forEach((oi,k)=>{
       const sl=slotOf[oi];
       shuffleAnims[oi]=cards[oi].animate([
-        {transform:PILE_T[sl],offset:0,easing:SE},
-        {transform:'translate(-72%,-66%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1*.72,easing:SE},
-        {transform:'translate(-78%,-70%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1,easing:SE},
-        {transform:'translate(-62%,-62%) rotate('+(k?0:-4)+'deg) scale(.92)',offset:o2,easing:SE},
-        {transform:PILE_T[sl],offset:o3,easing:SE},
+        {transform:PILE_T[sl],offset:0},
+        {transform:'translate(-72%,-66%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1*.72},
+        {transform:'translate(-78%,-70%) rotate('+(k?-3:-8)+'deg) scale(.92)',offset:o1},
+        {transform:'translate(-62%,-62%) rotate('+(k?0:-4)+'deg) scale(.92)',offset:o2},
+        {transform:PILE_T[sl],offset:o3},
         {transform:FAN_T[sl],offset:1}],
-        {duration:total,fill:'forwards'});
+        {duration:total,easing:SE,fill:'forwards'});
     });
     /* cambio strato solo a carte separate (vedi geometria sopra) */
     const zTimer=setTimeout(()=>{if(gen!==shuffleGen)return;
@@ -3012,15 +3114,16 @@ else {
     },Math.round(riffle*.42));
     await waitAnims(shuffleAnims);clearTimeout(zTimer);if(gen!==shuffleGen)return;
     shuffleAnims.forEach(a=>a.cancel());shuffleAnims=[];
-    cards.forEach((c,i)=>{c.dataset.slot=slotOf[i];c.style.transform='';c.style.opacity='';
+    cards.forEach((c,i)=>{c.dataset.slot=slotOf[i];c.style.transform=FAN_T[slotOf[i]];c.style.opacity='';
       c.style.zIndex=slotOf[i]===1?3:(slotOf[i]===2?2:1)});
     topCard=others[0];
-    scene.classList.remove('shuffling');ov.classList.remove('shuffling');
+    scene.classList.remove('shuffling','piled');ov.classList.remove('shuffling');
+    setTimeout(()=>{if(!busy&&chosen<0)cards.forEach(c=>{c.style.transform=''})},700);
     hint.textContent='Scegli una carta';busy=false;prepareNext();
   }
   btn.addEventListener('pointerenter',prepareNext,{passive:true});btn.addEventListener('pointerdown',prepareNext,{passive:true});
   btn.onclick=()=>{if(!busy)deal();ov.classList.add('open');document.body.classList.add('fz-draw-open');document.body.style.overflow='hidden'};
-  const close=()=>{shuffleGen++;shuffleAnims.forEach(a=>a.cancel());shuffleAnims=[];busy=false;scene.classList.remove('shuffling','dealing');ov.classList.remove('shuffling');cards.forEach(c=>{c.style.transform='';c.style.zIndex='';c.style.opacity=''});ov.classList.remove('open');document.body.classList.remove('fz-draw-open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
+  const close=()=>{shuffleGen++;shuffleAnims.forEach(a=>a.cancel());shuffleAnims=[];busy=false;scene.classList.remove('shuffling','dealing');ov.classList.remove('shuffling');cards.forEach(c=>{c.style.transform='';c.style.zIndex='';c.style.opacity='';c.style.visibility='';c.classList.remove('tilt-ready','shine-on');c.style.removeProperty('--tx');c.style.removeProperty('--ty');c.style.removeProperty('--sx');c.style.removeProperty('--sy')});ov.classList.remove('open');document.body.classList.remove('fz-draw-open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
   ov.querySelector('#drawClose').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
@@ -3036,7 +3139,7 @@ else {
           setTimeout(()=>{if(c.classList.contains('gone'))c.style.visibility='hidden'},650)}});
         const wasLand=card.dataset.land==='1';card.classList.remove('landscape');
         card.classList.add('picked');scene.classList.add('revealed');
-        setTimeout(()=>{if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false},reduced?60:Math.round(carteCfg().flipMs*.8));
+        setTimeout(()=>{if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false;setTimeout(()=>{if(chosen===i&&card.classList.contains('flipped'))card.classList.add('tilt-ready')},reduced?0:carteCfg().flipMs)},reduced?60:Math.round(carteCfg().flipMs*.8));
         card.setAttribute('aria-label','Apri opera');prepareNext();
         return;
       }
@@ -3046,10 +3149,11 @@ else {
     };
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
   });
-  /* Tilt + luce che segue il dito sulla carta rivelata (solo transform/opacity) */
+  /* Tilt segue dito/mouse; la luce (shine) SOLO mouse/penna
+     (puntatore fine), mai in touch */
   let tiltRaf=0,tiltRect=null;
   scene.addEventListener('pointermove',e=>{
-    if(chosen<0||reduced)return;
+    if(chosen<0||reduced||!cards[chosen].classList.contains('tilt-ready'))return;
     const card=cards[chosen];if(!tiltRect)tiltRect=card.getBoundingClientRect();const r=tiltRect;
     const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
     if(Math.abs(px)>.7||Math.abs(py)>.7)return;
@@ -3058,11 +3162,15 @@ else {
       const t=carteCfg().tilt/100;
       card.style.setProperty('--tx',(px*-10*t)+'deg');
       card.style.setProperty('--ty',(px*12*t)+'deg');
-      card.style.setProperty('--sx',(px*r.width*.7*t)+'px');
-      card.style.setProperty('--sy',(py*r.height*.7*t)+'px');
+      if(e.pointerType==='touch'){card.classList.remove('shine-on')}
+      else{
+        card.style.setProperty('--sx',((px+.5)*100)+'%');
+        card.style.setProperty('--sy',((py+.5)*100)+'%');
+        card.classList.add('shine-on');
+      }
     });
   },{passive:true});
-  const resetTilt=()=>{tiltRect=null;if(chosen>=0){cards[chosen].style.removeProperty('--tx');cards[chosen].style.removeProperty('--ty');cards[chosen].style.removeProperty('--sx');cards[chosen].style.removeProperty('--sy')}};
+  const resetTilt=()=>{tiltRect=null;if(chosen>=0){const c=cards[chosen];c.style.removeProperty('--tx');c.style.removeProperty('--ty');c.style.removeProperty('--sx');c.style.removeProperty('--sy');c.classList.remove('shine-on');}};
   scene.addEventListener('pointerleave',resetTilt);
   scene.addEventListener('pointerup',()=>setTimeout(resetTilt,350));
   window.fzApplyCarte();

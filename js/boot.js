@@ -46,9 +46,21 @@
       !s.aboutText.startsWith('Scrivi qui una breve presentazione'));
     const hc=document.getElementById('heroContactBtn');
     if(hc&&hc.parentElement)hc.parentElement.hidden=!emailOk&&!igOk;
+    const wp=document.querySelector('.wl-prefix'),ww=document.querySelector('.wl .w');
+    if(wp&&typeof s.heroPrefix==='string'&&s.heroPrefix)wp.textContent=s.heroPrefix;
+    if(ww&&typeof s.heroWords==='string'){const w0=s.heroWords.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)[0];if(w0)ww.textContent=w0}
     if(applied)window.fzReady('fz-load-t');
     return applied;
   };
+  /* Preload miniature anteprima dalla cache opere: prime immagini subito */
+  try{
+    const c=JSON.parse(localStorage.getItem('fz.works.v1')||'null');
+    const thumbs=(s&&s.thumbs&&typeof s.thumbs==='object')?s.thumbs:{};
+    (c&&Array.isArray(c.w)?c.w:[]).filter(w=>w&&typeof w.src==='string'&&!/\.(mp4|webm|mov|m4v)(\?|$)/i.test(w.src)).slice(0,8).forEach(w=>{
+      const href=thumbs[w.id]||('https://images.weserv.nl/?url='+encodeURIComponent(w.src)+'&w=512&output=webp&q=80');
+      const l=document.createElement('link');l.rel='preload';l.as='image';l.href=href;l.fetchPriority='high';document.head.appendChild(l);
+    });
+  }catch(e){}
 })();
 /* Icona home screen iOS: genera PNG 180x180 dall'icona del sito */
 (function(){

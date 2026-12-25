@@ -91,7 +91,7 @@ function syncCta(){
 }
 
 let fanIds=[],featSig='';
-const siteTitleEl=$('#siteTitle'),fan=mk('div','fan','fan');fan.hidden=true;siteTitleEl?.after(fan);
+const siteTitleEl=$('#siteTitle'),fan=$('#fan')||mk('div','fan','fan');if(!fan.isConnected){fan.hidden=true;siteTitleEl?.after(fan)}
 
 /* Titolo cinetico: niente entrata a cascata; le lettere saltano solo quando
    dito/mouse le attraversa, con molla e alone oro, poi tornano a posto.
@@ -157,7 +157,7 @@ if(siteTitleEl&&!reduce){
 
 const DEF_WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
 const heroWordsList=()=>{const raw=typeof siteSettings!=='undefined'?siteSettings.heroWords:'';const list=String(raw||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,12);return list.length?list:DEF_WORDS};
-const wl=mk('div','wl','wl');wl.innerHTML='<span class="wl-prefix"></span><span class="w"></span>';fan.after(wl);
+const wl=$('#wl')||mk('div','wl','wl');if(!wl.querySelector('.w'))wl.innerHTML='<span class="wl-prefix">Disegno</span><span class="w">IMMAGINI</span>';if(!wl.isConnected)fan.after(wl);
 let wi=0;const ws=wl.querySelector('.w'),wlPrefix=wl.querySelector('.wl-prefix');
 window.fzSyncHeroWords=()=>{
   const words=heroWordsList();

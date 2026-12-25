@@ -1275,8 +1275,6 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 .draw-card.picked.landscape{width:min(520px,90vw);aspect-ratio:724/512;transition:transform .6s cubic-bezier(.22,.9,.28,1),opacity .4s}
 .draw-card.picked.landscape.flipped{animation:drawLandFlip .95s cubic-bezier(.22,.9,.28,1)}
 @keyframes drawLandFlip{0%{transform:translate(-50%,-50%) rotate(0) rotateY(0)}45%{transform:translate(-50%,-50%) rotate(-7deg) rotateY(95deg) scale(1.05)}100%{transform:translate(-50%,-50%) rotate(0) rotateY(180deg)}}
-.draw-shine{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,240,200,.34),transparent 46%);opacity:0;transition:opacity .3s;pointer-events:none}
-.draw-card.picked.flipped .draw-shine{opacity:1}
 .draw-rarity{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 13px;border-radius:999px;background:rgba(18,17,16,.82);border:1px solid rgba(216,178,90,.65);color:#ecd28e;font-size:11px;letter-spacing:.14em}
 .draw-card[data-rarity="legend"] .draw-face{border-color:#ffe9b0;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 64px rgba(255,220,140,.65),inset 0 0 0 1px rgba(255,233,176,.4)}
 .draw-card[data-rarity="rare"] .draw-face{box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 42px rgba(200,162,74,.45)}
@@ -1290,7 +1288,6 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 .draw-scene.revealed .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 26px rgba(200,162,74,.3)}
 .draw-card[data-rarity="legend"] .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 40px rgba(255,220,140,.5)}
 .draw-card[data-rarity="rare"] .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 28px rgba(200,162,74,.35)}
-.draw-shine{background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.3),transparent 46%);transform:translate(var(--sx,0px),var(--sy,0px));will-change:transform,opacity}
 .draw-particles i{will-change:transform,opacity}
 
 #anniBigYear{font-family:Anton,sans-serif;font-size:clamp(72px,16vw,150px);line-height:1;letter-spacing:.03em;color:var(--accent);text-align:center;margin:10px 0 0;min-height:1em}
@@ -1301,7 +1298,7 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 /* Mescola senza scatto ne' lampo: dorso sempre visibile e opaco,
    niente opacity:0 nel redeal, paint costosi spenti durante shuffle,
    will-change solo mentre le carte si muovono */
-.draw-card,.draw-shine,.draw-particles i{will-change:auto}
+.draw-card,.draw-particles i{will-change:auto}
 .draw-scene.shuffling .draw-card,.draw-scene.dealing .draw-card{will-change:transform}
 @keyframes drawDeal{from{translate:0 26px;opacity:1}to{translate:0 0;opacity:1}}
 .draw-scene.shuffling .draw-card,.draw-scene.shuffling .draw-card.gone,.draw-scene.shuffling .draw-card[data-i]:hover{transform:translate(-50%,-50%) rotate(0) rotateY(0) scale(.92);opacity:1!important;transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)}
@@ -1668,3 +1665,93 @@ html[data-theme=light] #lb .lb-processo-thumb.on span{color:#ffe9b0}
 .draw-card.flipped .draw-front{transition:visibility 0s linear calc(var(--fz-card-flip)*.42),box-shadow .18s ease calc(var(--fz-card-flip)*.85),border-color .18s ease calc(var(--fz-card-flip)*.85)}
 .draw-card.flipped .draw-front::after{animation:drawShine .8s ease calc(var(--fz-card-flip)*.9) 1}
 .draw-card.picked.landscape.flipped .draw-rarity{transition:visibility 0s linear calc(var(--fz-card-flip)*.78)}
+
+/* --- z32: Disegno font originale, anteprima home, ventaglio carte,
+   lightbox senza ingrandimento improvviso, chiaro senza gradiente --- */
+/* Disegno + parola: Anton pieno originale, mai contorno trasparente */
+.wl{font-family:"Anton","Impact","Haettenschweiler","Arial Narrow Bold",sans-serif;font-weight:400;letter-spacing:.005em;color:var(--muted);-webkit-text-stroke:0}
+.wl .w{color:var(--accent);-webkit-text-stroke:0;text-shadow:none}
+html[data-theme=light] .wl{color:#4d7370;-webkit-text-stroke:0}
+html[data-theme=light] .wl .w{color:var(--accent);-webkit-text-stroke:0;text-shadow:none}
+/* Anteprima sempre presente in home (nascosta solo in categoria/pagina/anni o ricerca) */
+body:not(.cat-view):not(.page-view):not(.anni-view) .showcase:not([hidden]){display:block}
+body:not(.cat-view):not(.page-view):not(.anni-view) .category-preview:not([hidden]){display:flex}
+/* Dopo Mescola le carte DEVONO aprirsi a ventaglio per scegliere */
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="0"]:not(.picked):not(.gone){transform:translate(-118%,-50%) rotate(-11deg)}
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="1"]:not(.picked):not(.gone){transform:translate(-50%,-54%)}
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="2"]:not(.picked):not(.gone){transform:translate(18%,-50%) rotate(11deg)}
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="0"]:not(.picked):not(.gone):hover{transform:translate(-118%,-58%) rotate(-13deg) scale(1.04)}
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="1"]:not(.picked):not(.gone):hover{transform:translate(-50%,-62%) scale(1.04)}
+.draw-scene:not(.shuffling):not(.revealed) .draw-card[data-slot="2"]:not(.picked):not(.gone):hover{transform:translate(18%,-58%) rotate(13deg) scale(1.04)}
+/* Lightbox: la scatola px esatta di JS non deve essere ri-compressa da
+   max-width/max-height (la vicina risultava piu' piccola e a
+   atterraggio l'immagine "si ingrandiva" di colpo). Niente transizione
+   su max-width/palco durante il cambio. */
+#lb #lbImg,#lb .lb-neighbor{max-width:none;max-height:none;transition:none}
+#lb.paging .lb-stage{transition:none;transform:none;animation:none}
+/* Tema chiaro: niente gradiente blu che appare di colpo tornando su.
+   Fondo piatto verde acqua pallido + solo retino; header trasparente. */
+html[data-theme=light] body{background-color:#d9ecec!important;background-image:none!important}
+html[data-theme=light] header{background:none;border-bottom:1px solid rgba(10,99,85,.28)}
+html[data-theme=light] header::after{background:none;-webkit-mask-image:none;mask-image:none}
+
+/* Carte: rarita' per singola opera (pannello Carte) */
+.carte-works{margin-top:18px;border-top:1px solid var(--line,rgba(216,178,90,.25));padding-top:14px}
+.carte-works-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;color:var(--ink)}
+.carte-work-count{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+#manager .carte-works input[type=search]{width:100%;min-height:44px;margin:10px 0}
+.carte-work-list{display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
+.carte-work-row{display:grid;grid-template-columns:52px 1fr minmax(132px,42%);gap:10px;align-items:center;padding:8px;border:1px solid rgba(216,178,90,.22);border-radius:12px;background:rgba(255,255,255,.025)}
+.carte-work-row[data-rarity=legend]{border-color:rgba(255,233,176,.75);box-shadow:0 0 14px rgba(255,220,140,.18)}
+.carte-work-row[data-rarity=rare]{border-color:rgba(200,162,74,.5)}
+.carte-work-row img{width:52px;height:64px;object-fit:cover;border-radius:8px;display:block;background:#171410}
+.carte-work-meta{min-width:0;display:grid;gap:3px}
+.carte-work-title{color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carte-work-sub{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#manager .carte-work-select{min-height:44px;width:100%}
+html[data-theme=light] .carte-work-row{background:rgba(255,255,255,.55);border-color:rgba(10,106,114,.28)}
+html[data-theme=light] .carte-work-row[data-rarity=legend]{border-color:rgba(154,117,24,.8);box-shadow:0 0 14px rgba(216,178,90,.28)}
+@media(max-width:560px){.carte-work-row{grid-template-columns:46px 1fr}.carte-work-select{grid-column:1/-1}.carte-work-row img{width:46px;height:56px}}
+
+/* Disegno + anteprima: subito, mai nascosti in attesa di DB/font */
+.wl,.fan,.showcase{animation:none!important}
+.fz-load-t .wl,.fz-load-t #showcaseHint,.fz-load-g .fan,.fz-load-g .showcase{opacity:1!important;pointer-events:auto!important}
+
+/* Luce che segue il puntatore sulla carta rivelata:
+   SOLO mouse/penna (puntatore fine), mai touch. */
+.draw-shine{position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(255,238,190,.38),rgba(232,196,106,.14) 42%,transparent 68%);
+  transform:rotateY(180deg) translateZ(2px)}
+.draw-card.picked.flipped.shine-on .draw-shine{opacity:1}
+.draw-scene.shuffling .draw-shine{opacity:0!important;transition:none}
+@media(hover:none) and (pointer:coarse){.draw-shine{display:none!important}}
+@media(prefers-reduced-motion:reduce){.draw-shine{display:none}}
+
+/* --- z32b: zero residuo fantasma (audit completo) ---
+   Residui rimasti: (1) visibility con ritardo anche in uscita:
+   togliendo .flipped (nuova pesca) fronte e badge restavano
+   visibili ~270ms a dorso in su = sagoma specchiata. Ora il
+   ritardo vale solo in entrata (meta' giro), in uscita subito.
+   (2) transizione box-shadow .45s sulle facce: cambiando
+   rarita' il glow svaniva lentamente = contorno residuo.
+   (3) tilt con transizione lunga quanto il flip: la carta
+   inseguiva il dito con ritardo (scia). Ora tilt attivo solo
+   a giro finito, con transizione breve. (4) ombra badge,
+   filter ornamento, alone scena a carta rivelata. */
+.draw-card{user-select:none;-webkit-user-select:none}
+.draw-card img{-webkit-user-drag:none}
+.draw-face{transition:none}
+.draw-card:not(.flipped) .draw-front{visibility:hidden;transition:none}
+.draw-card:not(.flipped) .draw-rarity{visibility:hidden;transition:none}
+.draw-card:not(.flipped) .draw-back .draw-orn,.draw-card:not(.flipped) .draw-back .draw-name{visibility:visible;transition:none}
+.draw-card.flipped .draw-front{visibility:visible;transition:visibility 0s linear calc(var(--fz-card-flip)*.42),box-shadow .18s ease calc(var(--fz-card-flip)*.85),border-color .18s ease calc(var(--fz-card-flip)*.85)}
+.draw-rarity{box-shadow:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.draw-shine{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .12s ease}
+.draw-back .draw-orn{filter:none}
+.draw-scene.revealed::before{opacity:calc(.35*var(--fz-card-glow))}
+.draw-scene.dealing::before{opacity:calc(.35*var(--fz-card-glow))}
+.draw-scene.dealing .draw-face{box-shadow:0 14px 34px rgba(0,0,0,.55);transition:none}
+.draw-scene:not(.shuffling) .draw-card.gone{transition:transform .5s cubic-bezier(.22,.9,.28,1),opacity .22s ease,visibility 0s linear .3s}
+.draw-card.gone .draw-rarity,.draw-card.gone .draw-shine{display:none!important}
+.draw-card.picked.flipped.tilt-ready{transition:transform .14s ease-out,opacity .35s,visibility 0s}
+@media(prefers-reduced-motion:reduce){.draw-card.flipped .draw-front{transition:none}}

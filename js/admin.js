@@ -49,6 +49,7 @@ function renderCarteSettings(){
     const k=o.dataset.carteOut;o.textContent=carteFmt[k]?carteFmt[k](cfg[k]):String(cfg[k]);
   });
   renderCartePreview(cfg);
+  renderCarteWorkRarity();
 }
 function scheduleCarteSave(){
   clearTimeout(carteSaveTimer);
@@ -74,9 +75,78 @@ document.querySelectorAll('[data-carte]').forEach(inp=>{
 document.getElementById('carteReset')?.addEventListener('click',()=>{
   if(!canEdit())return;
   if(!carteLastSaved)carteLastSaved=carteCfg();
-  siteSettings.carte={...defaultSiteSettings.carte};
+  siteSettings.carte={...defaultSiteSettings.carte,rarityByWork:{}};
   window.fzApplyCarte?.();renderCarteSettings();scheduleCarteSave();
 });
+
+/* --- Carte: rarita' per singola opera, dentro il pannello Carte.
+   Automatica = soglie categoria; scelta manuale salvata in
+   site_settings.carte.rarityByWork[workId] (merge-safe, debounce). --- */
+let carteWorkQuery='';
+function carteAutoRarity(w,cfg){
+  const counts={};works.forEach(x=>{const c=workCategoryId(x);counts[c]=(counts[c]||0)+1});
+  const vals=Object.values(counts),mine=counts[workCategoryId(w)]||99;
+  const legendTh=cfg.legendMax>0?cfg.legendMax:(vals.length>1?Math.min(...vals):-1);
+  if(mine<=legendTh)return'legend';
+  const rareTh=cfg.rareMax>0?cfg.rareMax:(vals.length>1?Math.max(...vals)-1:-1);
+  return mine<=rareTh?'rare':'common';
+}
+const CARTE_RARITY_LABEL={legend:'★★★ Leggendaria',rare:'★★ Rara',common:'★ Comune'};
+function renderCarteWorkRarity(){
+  const list=document.getElementById('carteWorkList');if(!list)return;
+  const cfg=carteCfg(),q=carteWorkQuery.trim().toLowerCase();
+  const pool=works.filter(w=>w&&w.id&&w.src&&!isVideoSrc(w.src));
+  const shown=q?pool.filter(w=>String(w.title||'').toLowerCase().includes(q)):pool;
+  const manualCount=pool.filter(w=>cfg.rarityByWork[w.id]).length;
+  const count=document.getElementById('carteWorkCount');
+  if(count)count.textContent=shown.length+' opere'+(manualCount?' · '+manualCount+' manuali':'');
+  list.replaceChildren();
+  if(!shown.length){const e=document.createElement('p');e.className='carte-note';
+    e.textContent=pool.length?'Nessuna opera trovata.':'Nessuna opera ancora.';list.appendChild(e);return}
+  shown.forEach(w=>{
+    const row=document.createElement('div');row.className='carte-work-row';
+    const img=document.createElement('img');img.src=thumbFor(w);img.alt='';img.loading='lazy';img.decoding='async';
+    const meta=document.createElement('div');meta.className='carte-work-meta';
+    const title=document.createElement('span');title.className='carte-work-title';title.textContent=w.title||'Senza titolo';
+    const cat=(categories.find(x=>x.id===workCategoryId(w))||{}).name||'';
+    const auto=carteAutoRarity(w,cfg),manual=cfg.rarityByWork[w.id]||'';
+    const sub=document.createElement('span');sub.className='carte-work-sub';
+    sub.textContent=(cat?cat+' · ':'')+(manual?'Manuale':'Automatica: '+CARTE_RARITY_LABEL[auto]);
+    meta.append(title,sub);
+    const sel=document.createElement('select');sel.className='carte-work-select';
+    sel.setAttribute('aria-label','Rarità di '+(w.title||'opera'));
+    [['','Automatica'],['legend','★★★ Leggendaria'],['rare','★★ Rara'],['common','★ Comune']]
+      .forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;sel.appendChild(o)});
+    sel.value=manual;row.dataset.rarity=manual||auto;
+    sel.addEventListener('change',()=>{
+      if(!canEdit())return;
+      if(!carteLastSaved)carteLastSaved=carteCfg();
+      const next=carteCfg();
+      if(sel.value)next.rarityByWork[w.id]=sel.value;else delete next.rarityByWork[w.id];
+      siteSettings.carte=cleanCarte(next);
+      window.fzApplyCarte?.();renderCarteWorkRarity();scheduleCarteSave();
+    });
+    row.append(img,meta,sel);list.appendChild(row);
+  });
+}
+(function buildCarteWorkRarity(){
+  const pane=document.querySelector('[data-site-subpane="carte"] .settings-group');if(!pane)return;
+  const wrap=document.createElement('div');wrap.className='carte-works';
+  const head=document.createElement('div');head.className='carte-works-head';
+  const h=document.createElement('span');h.textContent='Rarità per opera';
+  const count=document.createElement('span');count.id='carteWorkCount';count.className='carte-work-count';
+  head.append(h,count);
+  const note=document.createElement('p');note.className='carte-note';
+  note.textContent='Scegli la rarità di ogni foto. Automatica usa le soglie qui sopra; la scelta manuale vince sempre.';
+  const search=document.createElement('input');search.type='search';search.id='carteWorkSearch';
+  search.placeholder='Cerca un’opera…';search.setAttribute('aria-label','Cerca un’opera');
+  search.addEventListener('input',()=>{carteWorkQuery=search.value;renderCarteWorkRarity()});
+  const list=document.createElement('div');list.id='carteWorkList';list.className='carte-work-list';
+  wrap.append(head,note,search,list);
+  const bar=pane.querySelector('.settings-save-bar');
+  if(bar)pane.insertBefore(wrap,bar);else pane.appendChild(wrap);
+})();
+
 document.getElementById('carteTry')?.addEventListener('click',()=>{
   if(!canEdit())return;
   closeManagerPanel();document.getElementById('drawBtn')?.click();
@@ -1228,6 +1298,7 @@ document.querySelectorAll('[data-site-subtab]').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('[data-site-subtab]').forEach(t=>t.classList.toggle('active',t===b));
     document.querySelectorAll('[data-site-subpane]').forEach(p=>{p.hidden=p.dataset.siteSubpane!==b.dataset.siteSubtab});
+    if(b.dataset.siteSubtab==='carte')renderCarteSettings();
   };
 });
 
