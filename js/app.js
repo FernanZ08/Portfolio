@@ -639,6 +639,9 @@ function makeChipsDraggable(el,opts){
     down=true;locked=false;moved=false;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=el.scrollLeft;downT=performance.now();
     committed=el.querySelector('button.'+onClass);preview=null;
     if(st){st.px=e.clientX;const c=e.target.closest('button');if(c)st.tw=c.offsetWidth}
+    /* Tablet: cattura subito, altrimenti iOS puo' rubare il gesto
+       come scroll nativo e mandare pointercancel prima della soglia. */
+    if(opts&&opts.immediateCapture){try{el.setPointerCapture(pid)}catch{}}
   });
   el.addEventListener('pointermove',e=>{
     if(!down||e.pointerId!==pid)return;
@@ -671,6 +674,7 @@ function makeChipsDraggable(el,opts){
     if(!cancel&&!wasLocked&&Math.hypot(e.clientX-sx,e.clientY-sy)<12&&performance.now()-downT<700){
       let c=e.target&&e.target.closest?e.target.closest('button'):null;
       if(!c||!el.contains(c)){const hit=document.elementFromPoint(e.clientX,e.clientY);c=hit&&hit.closest?hit.closest('button'):null}
+      if(!c||!el.contains(c)){const r=el.getBoundingClientRect();c=nearest(e.clientX-r.left+el.scrollLeft)} /* cattura immediata: target=contenitore */
       if(c&&el.contains(c)){moved=false;c.click();suppressClick=true;setTimeout(()=>suppressClick=false,400);return}
     }
     if(select&&wasLocked){
@@ -2771,7 +2775,7 @@ function renderAnniWorks(year){
   });
   if(!any&&anniSelSection==='tutte'&&!admin){const p=document.createElement('p');p.className='anni-note';p.textContent='Nessuna opera in questo anno.';sec.appendChild(p)}
   pane.appendChild(sec);
-  makeChipsDraggable(seg,{select:true,onClass:'is-sel'}); /* goccia trascinabile come capsule categoria, commit al rilascio */
+  makeChipsDraggable(seg,{select:true,onClass:'is-sel',immediateCapture:true}); /* goccia trascinabile come capsule categoria, commit al rilascio */
 }
 function buildAnniTimeline(view,data){
   const years=anniYearsAsc(data);
@@ -4157,7 +4161,8 @@ else {
     cards.forEach((card,i)=>{
       const c=cand[i],w=c&&c.w;
       card.classList.remove('flipped','picked','gone','landscape');
-      card.style.visibility='';card.removeAttribute('aria-hidden');card.tabIndex=0;
+      card.style.visibility='';card.style.transform='';card.style.zIndex='';card.style.transition='';
+      card.removeAttribute('aria-hidden');card.tabIndex=0;
       card.style.removeProperty('--tx');card.style.removeProperty('--ty');
       card.style.display=w?'':'none';if(!w)return;
       const img=card.querySelector('img');img.decoding='async';
@@ -4194,21 +4199,47 @@ else {
     hint.textContent='Mescolo…';
     setTimeout(()=>{
       /* 2) a carte raccolte e coperte: swap contenuti invisibile,
-         poi un breve momento a mazzo impilato al centro (bordi
-         leggermente sfalsati, dorso sempre opaco: niente lampo).
-         La sosta copre anche il restringimento della carta
-         orizzontale: niente salto di larghezza. */
+         poi riffle vero: le carte si incrociano sopra/sotto e
+         la carta in cima CAMBIA (prima restava sempre la stessa
+         sopra, non sembrava mescolato). Ordine casuale a ogni
+         Mescola: una scivola fuori a destra e rientra sotto,
+         un'altra scivola fuori a sinistra e rientra sopra a
+         tutte, la terza si sposta e fa capolino in mezzo.
+         Dorso sempre opaco, niente lampo/contorno. */
       applyDeal(cand);hint.textContent='Mescolo…';
       scene.classList.add('piled');
+      const pats=[[2,0,1],[0,1,2]];
+      const pat=pats[Math.floor(Math.random()*pats.length)];
+      const pile=['translate(-55%,-51%) rotate(-5deg) scale(.92)',
+                  'translate(-50%,-53%) rotate(1deg) scale(.92)',
+                  'translate(-45%,-51%) rotate(5deg) scale(.92)'];
+      const dur=Math.max(720,carteCfg().pileMs+(wasLandscape?100:0));
+      cards.forEach(c=>{c.style.transition='transform .27s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)'});
+      const at=(f,fn)=>setTimeout(fn,Math.round(dur*f));
+      /* a) prima carta fuori a destra, sopra le altre */
+      at(.10,()=>{const c=cards[pat[0]];c.style.zIndex=6;
+        c.style.transform='translate(16%,-62%) rotate(10deg) scale(.92)'});
+      /* b) rientra SOTTO; seconda carta fuori a sinistra sopra */
+      at(.38,()=>{const a=cards[pat[0]],b=cards[pat[1]];
+        a.style.zIndex=1;a.style.transform=pile[pat[0]];
+        b.style.zIndex=7;b.style.transform='translate(-116%,-62%) rotate(-10deg) scale(.92)'});
+      /* c) seconda rientra SOPRA a tutte; terza fa capolino */
+      at(.66,()=>{const b=cards[pat[1]],d=cards[pat[2]];
+        b.style.transform='translate(-50%,-54%) rotate(-2deg) scale(.92)';
+        d.style.zIndex=4;d.style.transform='translate(-38%,-46%) rotate(7deg) scale(.92)'});
+      /* d) terza si riassesta in mezzo, cima = seconda carta */
+      at(.88,()=>{cards[pat[2]].style.transform=pile[pat[2]]});
       setTimeout(()=>{
-        /* 3) ridistribuisci a ventaglio con la transition transform */
+        /* 3) ridistribuisci a ventaglio: via transform inline,
+           z-index tenuto finche' le carte sono separate */
+        cards.forEach(c=>{c.style.transform='';c.style.transition=''});
         scene.classList.remove('shuffling','piled');
-        setTimeout(()=>{busy=false;prepareNext()},480);
-      },carteCfg().pileMs+(wasLandscape?100:0));
+        setTimeout(()=>{cards.forEach(c=>c.style.zIndex='');busy=false;prepareNext()},480);
+      },dur);
     },430);
   }
   btn.addEventListener('pointerenter',prepareNext,{passive:true});btn.addEventListener('pointerdown',prepareNext,{passive:true});
-  btn.onclick=()=>{deal();ov.classList.add('open');document.body.style.overflow='hidden'};
+  btn.onclick=()=>{if(!busy)deal();ov.classList.add('open');document.body.style.overflow='hidden'};
   const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
   ov.querySelector('#drawClose').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close()});

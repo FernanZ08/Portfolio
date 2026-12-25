@@ -1264,7 +1264,7 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 .draw-scene.dealing .draw-card[data-i="1"]{animation-delay:.09s}
 .draw-scene.dealing .draw-card[data-i="2"]{animation-delay:.18s}
 @keyframes drawDeal{from{translate:0 60px;opacity:0}to{translate:0 0;opacity:1}}
-.draw-scene.shuffling .draw-card{transform:translate(-50%,-50%) rotate(0) scale(.92)!important;opacity:.75;transition-duration:.45s}
+.draw-scene.shuffling .draw-card{transform:translate(-50%,-50%) rotate(0) scale(.92);opacity:.75;transition-duration:.45s}
 .draw-card.gone{opacity:0;pointer-events:none}
 .draw-card.gone[data-i="0"]{transform:translate(-190%,-42%) rotate(-24deg)}
 .draw-card.gone[data-i="1"]{transform:translate(-50%,-120%) scale(.9)}
@@ -1304,7 +1304,7 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 .draw-card,.draw-shine,.draw-particles i{will-change:auto}
 .draw-scene.shuffling .draw-card,.draw-scene.dealing .draw-card{will-change:transform}
 @keyframes drawDeal{from{translate:0 26px;opacity:1}to{translate:0 0;opacity:1}}
-.draw-scene.shuffling .draw-card,.draw-scene.shuffling .draw-card.gone{transform:translate(-50%,-50%) rotate(0) rotateY(0) scale(.92)!important;opacity:1!important;transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)}
+.draw-scene.shuffling .draw-card,.draw-scene.shuffling .draw-card.gone,.draw-scene.shuffling .draw-card[data-i]:hover{transform:translate(-50%,-50%) rotate(0) rotateY(0) scale(.92);opacity:1!important;transition:transform .42s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)}
 .draw-scene.shuffling::before{opacity:0;animation:none}
 #drawOv:has(.draw-scene.shuffling)::before{animation-play-state:paused}
 #drawOv:has(.draw-scene.shuffling) .draw-particles i,#drawOv:has(.draw-scene.shuffling) .draw-back .draw-orn{animation-play-state:paused}
@@ -1444,9 +1444,9 @@ html[data-theme=light] #drawAgain{color:#e3bc5e}
 .draw-scene.shuffling .draw-card.gone{visibility:visible}
 /* Mescola: breve mazzo impilato al centro prima di ridistribuire */
 .draw-scene.shuffling.piled .draw-card{transition:transform .3s cubic-bezier(.22,.9,.28,1),opacity .3s,width .36s cubic-bezier(.22,.9,.28,1)}
-.draw-scene.shuffling.piled .draw-card[data-i="0"]{transform:translate(-55%,-51%) rotate(-5deg) scale(.92)!important;z-index:1}
-.draw-scene.shuffling.piled .draw-card[data-i="1"]{transform:translate(-50%,-53%) rotate(1deg) scale(.92)!important;z-index:2}
-.draw-scene.shuffling.piled .draw-card[data-i="2"]{transform:translate(-45%,-51%) rotate(5deg) scale(.92)!important;z-index:3}
+.draw-scene.shuffling.piled .draw-card[data-i="0"]{transform:translate(-55%,-51%) rotate(-5deg) scale(.92);z-index:1}
+.draw-scene.shuffling.piled .draw-card[data-i="1"]{transform:translate(-50%,-53%) rotate(1deg) scale(.92);z-index:2}
+.draw-scene.shuffling.piled .draw-card[data-i="2"]{transform:translate(-45%,-51%) rotate(5deg) scale(.92);z-index:3}
 @media(prefers-reduced-motion:reduce){.draw-scene:not(.shuffling) .draw-card.gone{transition:none}}
 .draw-scene.shuffling .draw-card .draw-face{border-color:rgba(216,178,90,.7)!important;transition:none}
 
@@ -1482,3 +1482,88 @@ html[data-theme=light] #drawAgain{color:#e3bc5e}
 .carte-note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0}
 html[data-theme=light] #manager .carte-row input[type=range]{background:transparent;border:0}
 @media(prefers-reduced-motion:reduce){.carte-preview-card{transition:none}}
+
+/* --- Tema chiaro v2: carta verde acqua, non bianco piatto.
+   Base morbida calda+acqua, retino manga piu' presente, accenti
+   verde acqua ricchi, card con bordo/matita e ombra offset,
+   hero con carattere. Scuro invariato. --- */
+html[data-theme=light]{--bg:#e7efe6!important;--panel:#fdfbf1!important;--ink:#122a22!important;--muted:#3d564d!important;--line:#a3c2b4!important;--accent:#0a6355!important}
+html[data-theme=light] body{background-color:var(--bg)!important;background-image:radial-gradient(58% 34% at 12% -4%,rgba(45,212,191,.30),transparent 70%),radial-gradient(52% 30% at 92% 6%,rgba(234,197,120,.30),transparent 70%),radial-gradient(70% 42% at 50% 112%,rgba(13,148,136,.20),transparent 72%),linear-gradient(180deg,#eef3e7,#e3eee6 460px,#e9efe4)!important}
+html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(10,99,85,.17) 1.15px,transparent 1.6px),radial-gradient(circle,rgba(176,132,52,.13) .9px,transparent 1.3px),repeating-linear-gradient(45deg,rgba(10,99,85,.028) 0 1px,transparent 1px 7px);background-size:18px 18px,18px 18px,auto;background-position:0 0,9px 9px,0 0}
+/* Hero: inchiostro verde acqua su carta */
+html[data-theme=light] header{background:radial-gradient(62% 96% at 50% -6%,rgba(45,212,191,.38),rgba(45,212,191,.10) 52%,transparent 78%),radial-gradient(38% 60% at 88% 0%,rgba(234,197,120,.34),transparent 72%);border-bottom:2px solid rgba(10,99,85,.42)}
+html[data-theme=light] header::after{background:radial-gradient(circle,rgba(10,99,85,.14) 1px,transparent 1.5px);background-size:15px 15px;-webkit-mask-image:linear-gradient(180deg,transparent 46%,#000);mask-image:linear-gradient(180deg,transparent 46%,#000)}
+html[data-theme=light] h1{color:#0e2a22;text-shadow:3px 3px 0 rgba(45,212,191,.42),0 14px 34px rgba(10,99,85,.20)}
+html[data-theme=light] .kicker{background:linear-gradient(90deg,#0b6e63,#128a76);border-color:#0a6355;color:#f4fff9;box-shadow:3px 3px 0 rgba(10,99,85,.28)}
+html[data-theme=light] .kicker::before{color:#ffe3a1}
+html[data-theme=light] .sub{background:rgba(253,251,241,.82);border:1.5px solid rgba(10,99,85,.30);box-shadow:4px 4px 0 rgba(10,99,85,.14);color:#33544a}
+html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(10,99,85,.55)}
+html[data-theme=light] .wl .w{color:var(--accent);-webkit-text-stroke:0;text-shadow:2px 2px 0 rgba(234,197,120,.55)}
+/* Titoli sezione con sottolineatura pennello */
+html[data-theme=light] .category-gallery h2,html[data-theme=light] .category-preview h2{color:#0e2a22;text-shadow:2px 2px 0 rgba(45,212,191,.35)}
+html[data-theme=light] .category-gallery h2::after{content:"";display:block;width:78px;height:5px;margin:12px auto 0;border-radius:99px;background:linear-gradient(90deg,#14b8a6,#0a6355 62%,#d9a94e)}
+html[data-theme=light] .cat-intro{color:#33544a}
+/* Capsule su carta */
+html[data-theme=light] nav#filters button,html[data-theme=light] #pageNav button{background:rgba(253,251,241,.88);border:1.5px solid var(--line);color:var(--muted);box-shadow:2px 2px 0 rgba(10,99,85,.13)}
+html[data-theme=light] .fz-drop{background:linear-gradient(180deg,#d9f3ea,#b9e7da);border:1.5px solid rgba(10,99,85,.72);box-shadow:2px 3px 0 rgba(10,99,85,.20)}
+html[data-theme=light] #stk{background:rgba(248,247,236,.92);border:1.5px solid var(--line)}
+html[data-theme=light] .gallery-toolbar input,html[data-theme=light] .gallery-toolbar select{background:var(--panel);border:1.5px solid var(--line)}
+html[data-theme=light] .gallery-toolbar button{background:rgba(253,251,241,.88);border:1.5px solid var(--line)}
+/* Card: passepartout caldo, bordo matita, ombra offset */
+html[data-theme=light] .card{background:var(--panel);border:1.5px solid #93b8a8;box-shadow:6px 8px 0 rgba(10,99,85,.14),0 18px 38px rgba(13,84,74,.16)}
+html[data-theme=light] .card:hover{border-color:var(--accent);box-shadow:8px 11px 0 rgba(10,99,85,.18),0 26px 50px rgba(13,84,74,.22)}
+html[data-theme=light] .fan-card{border:3px solid #fdfbf1;outline:1.5px solid rgba(10,99,85,.45);box-shadow:7px 10px 0 rgba(10,99,85,.16),0 20px 40px rgba(13,84,74,.24)}
+html[data-theme=light] .float-card{background:var(--panel);border:1.5px solid #93b8a8;box-shadow:5px 7px 0 rgba(10,99,85,.15),0 14px 30px rgba(13,84,74,.18)}
+html[data-theme=light] .category-preview .float-card img{outline:1.5px solid rgba(10,99,85,.40);box-shadow:5px 7px 0 rgba(10,99,85,.15),0 14px 28px rgba(13,84,74,.20)}
+html[data-theme=light] .fi-in{outline:1.5px solid rgba(10,99,85,.38);box-shadow:6px 8px 0 rgba(10,99,85,.15),0 20px 42px rgba(13,84,74,.20)}
+html[data-theme=light] .feat-label{background:var(--panel);border:1.5px solid var(--line);box-shadow:3px 3px 0 rgba(10,99,85,.16)}
+html[data-theme=light] img.fz-img,html[data-theme=light] .percorso-card img,html[data-theme=light] .percorso-card video{background:#d8eadd}
+/* Icone fisse / FAB */
+html[data-theme=light] #top,html[data-theme=light] #thm,html[data-theme=light] .manage-toggle{background:var(--panel);border:1.5px solid var(--line);box-shadow:3px 4px 0 rgba(10,99,85,.18)}
+html[data-theme=light] #drawBtn,html[data-theme=light] .anni-toggle{background:var(--panel);border:1.5px solid rgba(10,99,85,.55);box-shadow:3px 4px 0 rgba(10,99,85,.20)}
+/* Anni su carta */
+html[data-theme=light] .anni-seg{background:rgba(253,251,241,.9);border:1.5px solid var(--line);box-shadow:3px 4px 0 rgba(10,99,85,.14)}
+html[data-theme=light] .anni-item-wrap,html[data-theme=light] .anni-pick-cell{background:var(--panel);border:1.5px solid var(--line);box-shadow:4px 5px 0 rgba(10,99,85,.12)}
+html[data-theme=light] #anniBigYear{color:var(--accent);text-shadow:3px 3px 0 rgba(45,212,191,.40)}
+html[data-theme=light] .anni-tl-handle{background:linear-gradient(180deg,#d9f3ea,#b9e7da);border-color:var(--accent);box-shadow:2px 3px 0 rgba(10,99,85,.24)}
+/* Admin: superfici carta, non bianco */
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#e7efe6!important;--panel:#fdfbf1!important;--ink:#122a22!important;--muted:#3d564d!important;--line:#a3c2b4!important;--accent:#0a6355!important;background:#f6f4e8;border:1.5px solid var(--line)}
+html[data-theme=light] #manager.fab-mode{background:#eef2e4}
+html[data-theme=light] #manager .nw-card,html[data-theme=light] #manager .settings-group,html[data-theme=light] #manager .block-card,html[data-theme=light] .nw-card,html[data-theme=light] .settings-group,html[data-theme=light] .block-card{background:#fdfbf1;border:1px solid var(--line)}
+html[data-theme=light] .admin-tile{background:#fdfbf1;border:1px solid var(--line)}
+html[data-theme=light] footer{border-top:2px solid rgba(10,99,85,.35);color:#3d564d}
+
+/* --- Anni Tutte/Scuola/Fuori: trascinabile col dito su tablet.
+   overflow-x:auto + pan-y faceva rubare il gesto orizzontale
+   dallo scroll nativo iOS (pointercancel): ora niente scroll
+   nativo e touch-action none su contenitore e bottoni. --- */
+.anni-seg{overflow:visible;touch-action:none}
+.anni-seg .anni-seg-btn{touch-action:none}
+@media(max-width:640px){.anni-seg .anni-seg-btn{padding:0 13px;font-size:13px}}
+
+/* Mescola riffle + niente contorno sopra la Leggendaria.
+   Il glow rarita' era su ENTRAMBE le facce: a dorso in su la
+   faccia frontale (di spalle) lasciava bordo/ombra luminosi
+   come contorno attorno/sopra la carta (WebKit non nasconde
+   sempre l'ombra con backface-visibility). Ora: dorso sempre
+   neutro, fronte invisibile finche' non gira, glow rarita'
+   solo sul fronte DOPO il flip (entra in dissolvenza), e
+   niente outline di focus sulla carta scelta. */
+.draw-face{transition:box-shadow .45s ease,border-color .45s ease}
+.draw-card[data-rarity] .draw-back{border-color:rgba(216,178,90,.7);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.draw-card:not(.flipped) .draw-front{visibility:hidden;border-color:rgba(216,178,90,.7);box-shadow:none}
+.draw-scene.revealed:not(.shuffling) .draw-card.flipped .draw-back{visibility:hidden;transition:visibility 0s linear calc(var(--fz-card-flip)*.5)}
+.draw-card[data-rarity="legend"].flipped .draw-front{border-color:#ffe9b0;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 calc(40px*var(--fz-card-glow)) rgba(255,220,140,calc(.5*var(--fz-card-glow))),inset 0 0 0 1px rgba(255,233,176,.35)}
+.draw-card[data-rarity="rare"].flipped .draw-front{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 calc(28px*var(--fz-card-glow)) rgba(200,162,74,calc(.35*var(--fz-card-glow)))}
+.draw-card.picked,.draw-card.picked:focus,.draw-card.picked:focus-visible{outline:none!important}
+.draw-scene.shuffling .draw-face{box-shadow:none}
+
+/* Sole/luna: stessa scatola di carta/calendario (46px, raggio
+   14, fondo scuro, bordo oro sottile, icona lineare 23px) */
+#thm{width:46px;height:46px;border-radius:14px;border:1px solid rgba(200,162,74,.5);background:rgba(18,17,16,.88);color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.5);place-items:center;transition:transform .18s,filter .18s,border-color .18s}
+body.can-edit:not(.ve) #thm{display:grid}
+#thm:hover{transform:translateY(-1px);filter:brightness(1.1);border-color:rgba(200,162,74,.5);color:var(--accent)}
+#thm svg{width:23px;height:23px;display:block}
+html[data-theme=light] #thm{background:var(--panel);border:1.5px solid rgba(10,99,85,.55);color:var(--accent);box-shadow:3px 4px 0 rgba(10,99,85,.20)}
+@media(max-width:640px){#thm{left:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:42px;height:42px}}
+.draw-scene.revealed:not(.shuffling) .draw-card.flipped.landscape .draw-back{transition:visibility 0s linear calc(var(--fz-card-flip)*.78)}

@@ -12,8 +12,14 @@ body.append(pg,topb,thm,stk);
 
 function setTheme(t,save){
   if(t==='light')root.dataset.theme='light';else delete root.dataset.theme;
-  thm.textContent=t==='light'?'☾':'☀';thm.setAttribute('aria-label',t==='light'?'Tema scuro':'Tema chiaro');
-  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f2faf8':'#121110');
+  /* Icone sole/luna nello stesso set lineare delle altre icone
+     del sito (fz-ic) (griglia 24, stroke 1.8, currentColor) */
+  const ic=(d)=>'<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  thm.innerHTML=t==='light'
+    ?ic('<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/>')
+    :ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>');
+  thm.setAttribute('aria-label',t==='light'?'Tema scuro':'Tema chiaro');thm.title=t==='light'?'Tema scuro':'Tema chiaro';
+  $('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#e7efe6':'#121110');
   if(save){try{localStorage.setItem('theme',t)}catch{}}
 }
 let saved=null;try{saved=localStorage.getItem('theme')}catch{}
