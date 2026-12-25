@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225z25"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225z25">
+<script src="js/boot.js?v=20261225z26"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225z26">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -45,13 +45,7 @@ Sketch Works</h1>
 </div></header>
 <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager" aria-label="Accedi" title="Accedi"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg><span class="manage-dot" aria-hidden="true"></span></button>
 
-<button class="manage-toggle anni-toggle" id="anniToggle" type="button" aria-expanded="false" aria-controls="anniPanel" aria-label="Anni" title="Anni"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h.01M12 14h.01M17 14h.01M7 17.5h.01M12 17.5h.01"/></svg></button>
-<div id="anniPanel" hidden role="dialog" aria-label="Opere per anno">
-  <div class="anni-head"><h2>Anni</h2><button type="button" id="anniClose" aria-label="Chiudi anni"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="anni-note">Una raccolta indipendente, anno per anno: tocca un anno per vederlo in linea del tempo.</p>
-  <div id="anniAdmin" hidden></div>
-  <div id="anniList"></div>
-</div>
+<button class="manage-toggle anni-toggle" id="anniToggle" type="button" aria-controls="anniView" aria-label="Apri anni" title="Anni"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h.01M12 14h.01M17 14h.01M7 17.5h.01M12 17.5h.01"/></svg></button>
 <div id="fabCluster" hidden><button id="fabToggle" type="button" title="Opere" aria-label="Apri schermata opere" aria-expanded="false"><span class="fab-icon" aria-hidden="true">+</span></button></div>
 
 <main id="main" tabindex="-1"><div class="wrap">
@@ -376,7 +370,13 @@ Sketch Works</h1>
   <div id="pageView" hidden></div>
   <div id="fzProgress" hidden><div id="fzProgressBar"></div><span id="fzProgressLabel" role="status" aria-live="polite"></span></div><div id="fzToast" role="status" aria-live="polite" hidden></div>
   <div id="loadNotice" class="load-notice" role="alert" hidden><span id="loadNoticeText"></span><button type="button" class="editor-button" id="loadRetryBtn">Riprova</button></div>
-    <section id="anniView" hidden aria-label="Linea del tempo per anno"></section>
+    <div id="anniViewBar" hidden><button class="admin-back" type="button" id="anniBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="anniViewTitle">Anni</span></div>
+  <section id="anniView" hidden aria-label="Linea del tempo per anno">
+    <div class="anni-page-head"><p class="kicker anni-kicker">Linea del tempo</p><h2 class="anni-page-title">Anni</h2><p class="anni-note">Una raccolta indipendente, anno per anno: trascina lungo la linea per cambiare anno.</p></div>
+    <div id="anniAdmin" hidden></div>
+    <div id="anniTimeline"></div>
+    <div id="anniList"></div>
+  </section>
     <section id="percorso" hidden aria-label="Il mio percorso"></section>
     <div id="grid"><div class="fz-skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
 </div></main>
@@ -437,9 +437,9 @@ Sketch Works</h1>
 </div>
 <script>window.fzApplyCachedTexts&&fzApplyCachedTexts()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225z25"></script>
+<script src="js/app.js?v=20261225z26"></script>
 
 
-<script src="js/ui-effects.js?v=20261225z25" defer></script>
+<script src="js/ui-effects.js?v=20261225z26" defer></script>
 </body>
 </html>

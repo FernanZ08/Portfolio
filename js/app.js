@@ -167,8 +167,8 @@ function fzDomWatch(el,w){
 }
 window.fzDomWatch=fzDomWatch;window.fzDomColor=fzDomColor;
 /* Orizzontali: marca la card appena note le dimensioni reali */
-document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);if(land)host.style.setProperty('--ar',Math.min(2.4,t.naturalWidth/t.naturalHeight).toFixed(3))}},true);
-document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);if(land)host.style.setProperty('--ar',Math.min(2.4,t.videoWidth/t.videoHeight).toFixed(3))}},true);
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.naturalWidth/t.naturalHeight).toFixed(3))}}},true);
+document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.videoWidth/t.videoHeight).toFixed(3))}}},true);
 /* Elemento anteprima opera: poster img, oppure <video> muto col primo frame */
 function fzMediaEl(w){
   if(isVideoSrc(w.src)&&!posterFor(w)){
@@ -441,13 +441,17 @@ function syncGalleryTagFilter(){
   if(tags.includes(curVal))sel.value=curVal;
 }
 
-let currentCatView=null,currentPageView=null;
+let currentCatView=null,currentPageView=null,currentAnniView=false;
 function catFromHash(){const m=location.hash.match(/^#categoria\/(.+)$/);if(!m)return null;const id=decodeURIComponent(m[1]);return categories.some(c=>c.id===id)?id:null}
 function operaFromHash(){const m=location.hash.match(/^#opera\/(.+)$/);return m?decodeURIComponent(m[1]):null}
 function pageFromHash(){const m=location.hash.match(/^#pagina\/(.+)$/);if(!m)return null;const id=decodeURIComponent(m[1]);return (siteSettings.blocks||[]).some(b=>b.page&&b.id===id&&b.visible!==false)?id:null}
+function anniFromHash(){const m=location.hash.match(/^#anni(?:\/(.+))?$/);if(!m)return false;if(m[1]){try{anniSelYear=decodeURIComponent(m[1])}catch(e){}}return true}
 function applyCatView(){
   document.body.classList.toggle('cat-view',Boolean(currentCatView));
   document.body.classList.toggle('page-view',Boolean(currentPageView));
+  document.body.classList.toggle('anni-view',Boolean(currentAnniView));
+  const abar=document.getElementById('anniViewBar');if(abar)abar.hidden=!currentAnniView;
+  const aview=document.getElementById('anniView');if(aview)aview.hidden=!currentAnniView;
   const bar=document.getElementById('catViewBar');
   if(bar){bar.hidden=!currentCatView;const c=categories.find(x=>x.id===currentCatView);document.getElementById('catViewTitle').textContent=c?c.name:''}
   const pbar=document.getElementById('pageViewBar');
@@ -456,13 +460,13 @@ function applyCatView(){
   document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.dataset.f===(currentCatView||'all')));
   document.querySelectorAll('#pageNav button').forEach(x=>x.classList.toggle('on',x.dataset.page===currentPageView));
   applyCategoryFilter();
-  const chipKey=(currentCatView||currentPageView||'all');
+  const chipKey=(currentCatView||currentPageView||(currentAnniView?'anni':null)||'all');
   if(applyCatView._chip&&chipKey!==applyCatView._chip){applyCatView._chip=chipKey;
     if(!document.body.classList.contains('ve'))document.querySelector('#filters button.on,#pageNav button.on')?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
   if(!applyCatView._chip)applyCatView._chip=chipKey;
 }
 let homeScrollY=0,catDeepLinkScrolled=false;
-function scrollToCatView(){const bar=document.getElementById(currentPageView?'pageViewBar':'catViewBar');if(bar&&!document.body.classList.contains('ve'))requestAnimationFrame(()=>bar.scrollIntoView({block:'start',behavior:'instant'}))}
+function scrollToCatView(){const bar=document.getElementById(currentAnniView?'anniViewBar':currentPageView?'pageViewBar':'catViewBar');if(bar&&!document.body.classList.contains('ve'))requestAnimationFrame(()=>bar.scrollIntoView({block:'start',behavior:'instant'}))}
 let fzCatSwapGen=0,fzCatSwapPending=null;
 function syncCatViewFromHash(){
   if(operaFromHash()){
@@ -471,14 +475,14 @@ function syncCatViewFromHash(){
     if(fzCatSwapPending){fzCatSwapGen++;const apply=fzCatSwapPending;fzCatSwapPending=null;document.querySelector('.fz-curtain')?.remove();apply()}
     syncOperaFromHash();return;
   }
-  const prev=currentCatView||currentPageView;
-  const nextCat=catFromHash(),nextPage=nextCat?null:pageFromHash();
-  const now=nextCat||nextPage;
+  const prev=currentCatView||currentPageView||(currentAnniView?'anni':null);
+  const nextCat=catFromHash(),nextPage=nextCat?null:pageFromHash(),nextAnni=!nextCat&&!nextPage&&anniFromHash();
+  const now=nextCat||nextPage||(nextAnni?'anni':null);
   if(now&&!prev)homeScrollY=window.scrollY;
   const apply=withCurtain=>{
     fzCatSwapPending=null;
-    currentCatView=nextCat;currentPageView=nextPage;
-    renderBlockPreview();applyCatView();
+    currentCatView=nextCat;currentPageView=nextPage;currentAnniView=nextAnni;
+    renderBlockPreview();applyCatView();if(nextAnni)renderAnni();
     if(!withCurtain&&prev!==now&&!document.body.classList.contains('ve')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
       const pi=categories.findIndex(c=>c.id===prev),ni=categories.findIndex(c=>c.id===now);
       const dir=!now?-1:!prev?1:(ni>=0&&pi>=0?(ni>pi?1:-1):1);
@@ -680,7 +684,7 @@ function applyCategoryFilter(){
     sec.hidden=!anyVisible;
   });
 
-  const percEl=document.getElementById('percorso');if(percEl)percEl.hidden=hasSearchOrTag||Boolean(currentCatView)||Boolean(currentPageView)||!percEl.dataset.hasYears;
+  const percEl=document.getElementById('percorso');if(percEl)percEl.hidden=hasSearchOrTag||Boolean(currentCatView)||Boolean(currentPageView)||Boolean(currentAnniView)||!percEl.dataset.hasYears;
   let emptyEl=document.getElementById('emptyFilterMsg');
   if(!visibleCards&&works.length){
     if(!emptyEl){
@@ -782,9 +786,9 @@ function renderGallery(){
     });
     grid.appendChild(gallery);
   });
-  if(!operaFromHash()){currentCatView=catFromHash();currentPageView=currentCatView?null:pageFromHash()}
+  if(!operaFromHash()){currentCatView=catFromHash();currentPageView=currentCatView?null:pageFromHash();currentAnniView=!currentCatView&&!currentPageView&&anniFromHash()}
   applyCatView();
-  if((currentCatView||currentPageView)&&!catDeepLinkScrolled){catDeepLinkScrolled=true;scrollToCatView()}
+  if((currentCatView||currentPageView||currentAnniView)&&!catDeepLinkScrolled){catDeepLinkScrolled=true;scrollToCatView()}
   renderPercorso();renderAnni();
   if(canEdit())renderFeaturedEditor();
   window.applyDomOverrides?.();
@@ -793,11 +797,12 @@ function renderGallery(){
 document.getElementById('filters').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(document.body.classList.contains('ve')){document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');applyCategoryFilter();return}
-  if(b.dataset.f==='all'){if(currentCatView||currentPageView){goHome()}else{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');applyCategoryFilter()}}
+  if(b.dataset.f==='all'){if(currentCatView||currentPageView||currentAnniView){goHome()}else{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');applyCategoryFilter()}}
   else location.hash='#categoria/'+encodeURIComponent(b.dataset.f);
 };
 document.getElementById('catBackBtn').onclick=goHome;
 document.getElementById('pageBackBtn').onclick=goHome;
+document.getElementById('anniBackBtn').onclick=goHome;
 makeChipsDraggable(document.getElementById('filters'),{select:true});
 makeChipsDraggable(document.getElementById('pageNav'));
 document.getElementById('gallerySearch')?.addEventListener('input',applyCategoryFilter);
@@ -2432,7 +2437,7 @@ function renderPercorso(){
     });
     g.appendChild(row);sec.appendChild(g);
   });
-  sec.hidden=Boolean(currentCatView)||Boolean(currentPageView);
+  sec.hidden=Boolean(currentCatView)||Boolean(currentPageView)||Boolean(currentAnniView);
 }
 
 /* --- Anni: raccolta INDIPENDENTE e manuale (pulsante calendario vicino ad Accedi).
@@ -2502,9 +2507,10 @@ function anniSelectYear(year,updateWorks=true){
   const view=document.getElementById('anniView');if(!view)return;
   const years=anniYearsAsc(anniData()),i=Math.max(0,years.indexOf(year));
   const frac=years.length>1?i/(years.length-1):0;
-  const handle=view.querySelector('.anni-tl-handle'),fill=view.querySelector('.anni-tl-fill');
-  if(handle){handle.style.left=`calc(30px + (100% - 60px) * ${frac})`;handle.setAttribute('aria-valuenow',String(i));handle.setAttribute('aria-valuetext',year)}
-  if(fill)fill.style.width=`calc((100% - 60px) * ${frac})`;
+  const handle=view.querySelector('.anni-tl-handle'),fill=view.querySelector('.anni-tl-fill'),track=view.querySelector('.anni-tl-track');
+  if(handle){handle.setAttribute('aria-valuenow',String(i));handle.setAttribute('aria-valuetext',year)}
+  if(track&&track._anniDropTo)track._anniDropTo(frac);
+  else{if(handle)handle.style.left=`calc(30px + (100% - 60px) * ${frac})`;if(fill)fill.style.width=`calc((100% - 60px) * ${frac})`}
   view.querySelectorAll('.anni-tl-node').forEach(n=>{const on=n.dataset.year===year;n.classList.toggle('is-sel',on);n.setAttribute('aria-pressed',String(on))});
   if(updateWorks)renderAnniWorks(year);
 }
@@ -2573,7 +2579,7 @@ function buildAnniTimeline(view,data){
     node.innerHTML='<span class="anni-tl-dot"></span><span class="anni-tl-label"></span>';
     node.querySelector('.anni-tl-label').textContent=year;
     node.setAttribute('aria-label','Anno '+year);
-    node.onclick=()=>{track.classList.add('is-snap');anniSelectYear(year)};
+    node.onclick=()=>anniSelectYear(year);
     track.appendChild(node);
   });
   const handle=document.createElement('div');handle.className='anni-tl-handle';handle.tabIndex=0;
@@ -2583,26 +2589,67 @@ function buildAnniTimeline(view,data){
   const hint=document.createElement('p');hint.className='anni-note anni-tl-hint';hint.textContent='Trascina lungo la linea per cambiare anno.';tl.appendChild(hint);
   view.appendChild(tl);
   const pane=document.createElement('div');pane.id='anniWorksPane';view.appendChild(pane);
-  /* drag scrub: handle follows finger (transform/left only), nearest year live, snap on release */
+  /* Goccia come le capsule categoria (fzLiquid): molla con overshoot,
+     stretch in base alla velocita', ingrandimento 1.07 in drag,
+     segue il dito con ritardo elastico e si aggancia (snap) al nodo
+     al rilascio. Stile piatto: carbone scuro + sottile bordo oro. */
   let drag=null;
-  const fracAt=x=>{const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(x-r.left-30)/Math.max(1,r.width-60)))};
-  const paint=f=>{handle.style.left=`calc(30px + (100% - 60px) * ${f})`;fill.style.width=`calc((100% - 60px) * ${f})`};
+  const drop={x:null,vx:0,tx:null,drag:false,raf:0};
+  const innerW=()=>Math.max(1,track.clientWidth-60);
+  const nodeX=frac=>30+innerW()*frac;
+  const fracAt=x=>{const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(x-r.left-30)/innerW()))};
+  const paintDrop=(stretch,mag)=>{
+    handle.style.left=drop.x+'px';
+    fill.style.width=Math.max(0,drop.x-30)+'px';
+    handle.style.transform=`translate(-50%,-50%) scale(${mag*(1+stretch)},${mag*(1-stretch*.45)})`;
+  };
+  const settleDrop=()=>{
+    const i=Math.max(0,years.indexOf(anniSelYear)),frac=years.length>1?i/(years.length-1):0;
+    drop.x=nodeX(frac);drop.tx=drop.x;drop.vx=0;
+    handle.style.left=`calc(30px + (100% - 60px) * ${frac})`;
+    fill.style.width=`calc((100% - 60px) * ${frac})`;
+    handle.style.transform='translate(-50%,-50%)';
+  };
+  const dropFrame=()=>{
+    drop.raf=0;
+    if(!track.isConnected)return;
+    if(fzReduceMotion()){drop.x=drop.tx;drop.vx=0;paintDrop(0,1);if(!drop.drag)settleDrop();return}
+    /* stessa molla delle capsule */
+    drop.vx+=(drop.tx-drop.x)*.16;drop.vx*=.72;drop.x+=drop.vx;
+    const stretch=drop.drag?Math.min(.38,Math.abs(drop.vx)*.012):Math.min(.18,Math.abs(drop.vx)*.006);
+    paintDrop(stretch,drop.drag?1.07:1);
+    if(drop.drag||Math.abs(drop.tx-drop.x)>.15||Math.abs(drop.vx)>.15)drop.raf=requestAnimationFrame(dropFrame);
+    else settleDrop();
+  };
+  const dropStart=()=>{if(!drop.raf)drop.raf=requestAnimationFrame(dropFrame)};
+  track._anniDropTo=frac=>{
+    if(drop.drag)return; /* in drag comanda il dito */
+    drop.tx=nodeX(frac);
+    if(drop.x===null||fzReduceMotion()){drop.x=drop.tx;settleDrop();return}
+    dropStart();
+  };
+  const dragTo=clientX=>{
+    const f=fracAt(clientX);drop.tx=nodeX(f);dropStart();
+    const idx=Math.round(f*(years.length-1));
+    if(years[idx]!==anniSelYear)anniSelectYear(years[idx]);
+  };
   track.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
-    drag={id:e.pointerId};track.setPointerCapture?.(e.pointerId);track.classList.remove('is-snap');track.classList.add('is-drag');
-    const f=fracAt(e.clientX);paint(f);
-    const idx=Math.round(f*(years.length-1));if(years[idx]!==anniSelYear){anniSelYear=years[idx];anniSelectYear(years[idx]);paint(f)}
+    drag={id:e.pointerId};track.setPointerCapture?.(e.pointerId);track.classList.add('is-drag');
+    if(drop.x===null)drop.x=nodeX(years.length>1?Math.max(0,years.indexOf(anniSelYear))/(years.length-1):0);
+    drop.drag=true;dragTo(e.clientX);
     e.preventDefault();
   });
   track.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.id)return;
-    const f=fracAt(e.clientX);paint(f);
-    const idx=Math.round(f*(years.length-1));
-    if(years[idx]!==anniSelYear){anniSelYear=years[idx];anniSelectYear(years[idx]);paint(f)}
+    dragTo(e.clientX);
   });
   const end=e=>{
-    if(!drag||e.pointerId!==drag.id)return;drag=null;track.classList.remove('is-drag');track.classList.add('is-snap');
-    anniSelectYear(anniSelYear);
+    if(!drag||e.pointerId!==drag.id)return;drag=null;track.classList.remove('is-drag');
+    drop.drag=false;
+    const i=Math.max(0,years.indexOf(anniSelYear));
+    drop.tx=nodeX(years.length>1?i/(years.length-1):0); /* snap al nodo */
+    dropStart();
   };
   track.addEventListener('pointerup',end);track.addEventListener('pointercancel',end);
   handle.addEventListener('keydown',e=>{
@@ -2610,7 +2657,7 @@ function buildAnniTimeline(view,data){
     if(e.key==='ArrowRight'||e.key==='ArrowUp')j=Math.min(years.length-1,i+1);
     if(e.key==='ArrowLeft'||e.key==='ArrowDown')j=Math.max(0,i-1);
     if(e.key==='Home')j=0;if(e.key==='End')j=years.length-1;
-    if(j!==null){e.preventDefault();track.classList.add('is-snap');anniSelectYear(years[j])}
+    if(j!==null){e.preventDefault();anniSelectYear(years[j])}
   });
   /* swipe orizzontale nell'area opere: cambia anno, sincronizzato con lo scrubber */
   let sw=null;
@@ -2638,7 +2685,7 @@ function buildAnniTimeline(view,data){
     if(!locked||Math.abs(dx)<56)return;
     const i=years.indexOf(anniSelYear);
     const j=dx<0?Math.min(years.length-1,i+1):Math.max(0,i-1);
-    if(j!==i){track.classList.add('is-snap');anniSelectYear(years[j]);
+    if(j!==i){anniSelectYear(years[j]);
       /* sopprimi il click sulla card dopo uno swipe */
       pane.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()},{capture:true,once:true});
     }
@@ -2647,7 +2694,7 @@ function buildAnniTimeline(view,data){
   anniSelectYear(anniSelYear);
 }
 function renderAnni(){
-  const list=document.getElementById('anniList'),view=document.getElementById('anniView'),adminBox=document.getElementById('anniAdmin');
+  const list=document.getElementById('anniList'),view=document.getElementById('anniTimeline'),adminBox=document.getElementById('anniAdmin');
   if(!list||!view)return;
   const data=anniData(),years=anniYears(data),admin=canEdit();
   const keepInput=document.getElementById('anniNewYear')?.value||'';
@@ -2673,7 +2720,7 @@ function renderAnni(){
   if(!years.length){
     const p=document.createElement('p');p.className='anni-note';
     p.textContent=admin?'Nessun anno ancora. Crea il primo anno qui sopra, poi aggiungi le opere.':'Nessun anno ancora.';
-    list.appendChild(p);view.hidden=true;return;
+    list.appendChild(p);return;
   }
   const h=document.createElement('h2');h.className='anni-view-title';h.textContent='Linea del tempo';view.appendChild(h);buildAnniTimeline(view,data);
   years.forEach(year=>{
@@ -2742,23 +2789,13 @@ function renderAnni(){
     list.appendChild(wrap);
   });
 }
-function fzCloseAnni(){const p=document.getElementById('anniPanel'),t=document.getElementById('anniToggle');if(p)p.hidden=true;if(t)t.setAttribute('aria-expanded','false')}
 function fzGoYear(year){
-  fzCloseAnni();anniSelYear=year;renderAnni();
-  const view=document.getElementById('anniView');if(!view)return;
-  view.hidden=false;anniSelectYear(year);
-  const sec=view;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  requestAnimationFrame(()=>(sec||view).scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'}));
+  anniSelYear=year;
+  if(!currentAnniView){location.hash='#anni/'+encodeURIComponent(year);return}
+  renderAnni();anniSelectYear(year);
 }
-document.getElementById('anniToggle')?.addEventListener('click',e=>{
-  e.stopPropagation();
-  const p=document.getElementById('anniPanel'),t=document.getElementById('anniToggle');if(!p)return;
-  const open=p.hidden;if(open)renderAnni();p.hidden=!open;t.setAttribute('aria-expanded',String(open));
-});
-document.getElementById('anniClose')?.addEventListener('click',fzCloseAnni);
-document.addEventListener('click',e=>{const p=document.getElementById('anniPanel');if(p&&!p.hidden&&!e.target.closest('#anniPanel,#anniToggle'))fzCloseAnni()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')fzCloseAnni()});
+document.getElementById('anniToggle')?.addEventListener('click',()=>{location.hash='#anni'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&currentAnniView&&!document.getElementById('lb')?.classList.contains('open'))goHome()});
 
 /* Lightbox: riflessione + processo */
 let lbProcessIdx=-1;
@@ -3819,37 +3856,93 @@ else {
   lbStage.addEventListener('pointercancel',lensEnd);
 })();
 
-/* Pesca una carta: opera a caso, dorso -> gira per rivelare */
+/* Pesca una carta: ventaglio di 3, scegli -> gira e rivela */
 (function(){
   const btn=document.createElement('button');btn.id='drawBtn';btn.type='button';
   btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.6L16 11l-2.8.4L12 14l-1.2-2.6L8 11l2.8-.4Z"/></svg>';
   const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
-  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
-  /* Particelle dorate che salgono lente dietro la carta */
+  const back='<div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div></div>';
+  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-pick-hint" id="drawHint">Scegli una carta</div><div class="draw-scene" id="drawScene">'+
+    [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-rarity"></div><div class="draw-title"></div><div class="draw-shine"></div></div></div>').join('')+
+    '</div><button id="drawAgain" type="button">Mescola e pesca</button>';
   const dust=ov.querySelector('.draw-particles');
   for(let i=0;i<18;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
   document.body.append(btn,ov);
-  const card=ov.querySelector('#drawCard'),img=ov.querySelector('#drawImg'),title=ov.querySelector('#drawTitle');
-  let curWork=null,flipped=false;
-  function draw(){
+  const scene=ov.querySelector('#drawScene'),hint=ov.querySelector('#drawHint');
+  const cards=[...ov.querySelectorAll('.draw-card')];
+  let picks=[],chosen=-1,busy=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rarity(w){
+    const counts={};works.forEach(x=>{const c=workCategoryId(x);counts[c]=(counts[c]||0)+1});
+    const mine=counts[workCategoryId(w)]||99,vals=Object.values(counts);
+    const cat=(categories.find(c=>c.id===workCategoryId(w))||{}).name||'';
+    if(mine===Math.min(...vals)&&vals.length>1)return{cls:'legend',label:'★★★ Leggendaria · '+cat};
+    if(mine===Math.max(...vals))return{cls:'common',label:'★ Comune · '+cat};
+    return{cls:'rare',label:'★★ Rara · '+cat};
+  }
+  function deal(){
     const pool=works.filter(w=>w&&w.src&&!isVideoSrc(w.src));
     if(!pool.length)return;
-    let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&curWork&&w.id===curWork.id);
-    curWork=w;const wasFlipped=flipped;flipped=false;card.classList.remove('flipped');
-    const paint=()=>{img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||''};
-    if(wasFlipped)setTimeout(paint,460);else paint();
+    const shuffled=[...pool].sort(()=>Math.random()-.5);
+    picks=shuffled.slice(0,Math.min(3,shuffled.length));
+    chosen=-1;scene.classList.remove('revealed');hint.textContent='Scegli una carta';
+    cards.forEach((card,i)=>{
+      card.classList.remove('flipped','picked','gone');card.style.removeProperty('--tx');card.style.removeProperty('--ty');
+      const w=picks[i];card.style.display=w?'':'none';if(!w)return;
+      const img=card.querySelector('img');card.classList.remove('landscape');img.onload=()=>{if(img.naturalWidth>img.naturalHeight)card.classList.add('landscape')};img.src=thumbFor(w);img.alt=w.title||'';
+      card.querySelector('.draw-title').textContent=w.title||'';
+      const r=rarity(w),badge=card.querySelector('.draw-rarity');
+      badge.textContent=r.label;card.dataset.rarity=r.cls;
+      card.setAttribute('aria-label','Carta '+(i+1));
+    });
+    /* Distribuzione a ventaglio con piccolo stagger */
+    scene.classList.remove('dealing');void scene.offsetWidth;scene.classList.add('dealing');
   }
-  btn.onclick=()=>{draw();ov.classList.add('open');document.body.style.overflow='hidden'};
+  function shuffleThenDeal(){
+    if(busy)return;busy=true;
+    scene.classList.add('shuffling');
+    setTimeout(()=>{scene.classList.remove('shuffling');deal();busy=false},reduced?60:520);
+  }
+  btn.onclick=()=>{deal();ov.classList.add('open');document.body.style.overflow='hidden'};
   const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
   ov.querySelector('#drawClose').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
-  ov.querySelector('#drawAgain').onclick=draw;
-  card.onclick=()=>{
-    if(!flipped){flipped=true;card.classList.add('flipped');return}
-    const i=works.findIndex(w=>curWork&&w.id===curWork.id);
-    if(i>=0){close();openLb(i)}
-  };
-  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+  ov.querySelector('#drawAgain').onclick=shuffleThenDeal;
+  cards.forEach((card,i)=>{
+    card.onclick=()=>{
+      if(busy)return;
+      if(chosen<0){
+        chosen=i;busy=true;hint.textContent='';
+        cards.forEach((c,j)=>{if(j!==i)c.classList.add('gone')});
+        card.classList.add('picked');scene.classList.add('revealed');
+        setTimeout(()=>{card.classList.add('flipped');busy=false},reduced?60:480);
+        card.setAttribute('aria-label','Apri opera');
+        return;
+      }
+      if(i!==chosen)return;
+      const idx=works.findIndex(w=>picks[i]&&w.id===picks[i].id);
+      if(idx>=0){close();openLb(idx)}
+    };
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+  });
+  /* Tilt + luce che segue il dito sulla carta rivelata (solo transform/opacity) */
+  let tiltRaf=0;
+  scene.addEventListener('pointermove',e=>{
+    if(chosen<0||reduced)return;
+    const card=cards[chosen],r=card.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+    if(Math.abs(px)>.7||Math.abs(py)>.7)return;
+    cancelAnimationFrame(tiltRaf);
+    tiltRaf=requestAnimationFrame(()=>{
+      card.style.setProperty('--tx',(px*-10)+'deg');
+      card.style.setProperty('--ty',(px*12)+'deg');
+      card.style.setProperty('--mx',((px+.5)*100)+'%');
+      card.style.setProperty('--my',((py+.5)*100)+'%');
+    });
+  },{passive:true});
+  const resetTilt=()=>{if(chosen>=0){cards[chosen].style.removeProperty('--tx');cards[chosen].style.removeProperty('--ty')}};
+  scene.addEventListener('pointerleave',resetTilt);
+  scene.addEventListener('pointerup',()=>setTimeout(resetTilt,350));
 })();
