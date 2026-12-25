@@ -85,13 +85,21 @@ function syncCta(){
 
 let fanSig='',featSig='';
 const siteTitleEl=$('#siteTitle'),fan=mk('div','fan','fan');fan.hidden=true;siteTitleEl?.after(fan);
-const WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
-const wl=mk('div','wl','wl');wl.setAttribute('aria-hidden','true');wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span>';fan.after(wl);
-let wi=0;const ws=wl.querySelector('.w');
+const DEF_WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
+const heroWordsList=()=>{const raw=typeof siteSettings!=='undefined'?siteSettings.heroWords:'';const list=String(raw||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,12);return list.length?list:DEF_WORDS};
+const wl=mk('div','wl','wl');wl.innerHTML='<span class="wl-prefix"></span><span class="w"></span>';fan.after(wl);
+let wi=0;const ws=wl.querySelector('.w'),wlPrefix=wl.querySelector('.wl-prefix');
+window.fzSyncHeroWords=()=>{
+  const words=heroWordsList();
+  if(wlPrefix)wlPrefix.textContent=(typeof siteSettings!=='undefined'&&siteSettings.heroPrefix)||'Disegno';
+  if(ws&&!words.includes(ws.textContent))ws.textContent=words[0];
+};
+window.fzSyncHeroWords();
 if(!reduce&&ws)setInterval(()=>{
-  if(!ws.animate||document.hidden)return;wi=(wi+1)%WORDS.length;
+  if(!ws.animate||document.hidden||body.classList.contains('ve'))return;
+  const words=heroWordsList();wi=(wi+1)%words.length;
   const o={duration:420,easing:'cubic-bezier(.7,0,.3,1)'};
-  ws.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-90%)',opacity:0}],o).onfinish=()=>{ws.textContent=WORDS[wi];ws.animate([{transform:'translateY(90%)',opacity:0},{transform:'translateY(0)',opacity:1}],o)};
+  ws.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-90%)',opacity:0}],o).onfinish=()=>{ws.textContent=words[wi];ws.animate([{transform:'translateY(90%)',opacity:0},{transform:'translateY(0)',opacity:1}],o)};
 },2400);
 
 const ROT=[-9,-4,1,6,-6],TY=[16,-4,8,-2,12],DEP=[.7,1.1,1.5,1.1,.7];
