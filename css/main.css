@@ -819,7 +819,8 @@ body.cat-view:not(.ve) header{padding:28px 0 14px}
 body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-view:not(.ve) .category-preview,body.cat-view:not(.ve) .showcase-hint{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
 
 /* --- Effetti visivi 2026-12-25: FLIP, processo a colonna, sipario, annotazioni, lente --- */
-.fz-flip{position:fixed;z-index:80;object-fit:cover;pointer-events:none;transform-origin:0 0;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.fz-flip{position:fixed;z-index:80;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;contain:strict;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+body.fz-flipping .fan-card,body.fz-flipping .float-card,body.fz-flipping .draw-scene,body.fz-flipping .draw-scene::before{animation-play-state:paused}
 /* Respiro: la card sale e si assesta, l'immagine si sgonfia da 1.10, alone oro breve */
 .card.fz-rise,.percorso-card.fz-rise{opacity:0;transform:translateY(12px) scale(.96)}
 .percorso-card.fz-rise{overflow:hidden;border-radius:14px}
@@ -867,10 +868,23 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 /* Lightbox zoom: a ingrandimento attivo nascondi miniature e Condividi
    (restano zoom -/%/+ e Ripristina); tornano a zoom 100%.
    Lo spazio resta riservato: niente salto di layout dell'immagine. */
-#lbThumbs,.lb-actions #lbShare,.lb-actions #lbDownload{transition:opacity .25s ease,visibility .25s}
-#lb.zoomed #lbThumbs{opacity:0;visibility:hidden;pointer-events:none}
-#lb.zoomed .lb-actions{justify-content:center}
+#lbThumbs{max-height:120px;transition:opacity .3s ease,visibility .3s,max-height .45s cubic-bezier(.22,.68,.24,1),margin .45s ease,padding .45s ease}
+.lb-actions #lbShare,.lb-actions #lbDownload{transition:opacity .25s ease,visibility .25s}
+#lb{transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s linear .42s,padding .45s cubic-bezier(.22,.68,.24,1)}
+#lb.open{transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s,padding .45s cubic-bezier(.22,.68,.24,1)}
+#lb .bar,.lb-actions{transition:margin .45s cubic-bezier(.22,.68,.24,1)}
+#lb img{transition:max-width .45s cubic-bezier(.22,.68,.24,1)}
+/* Zoom attivo: miniature collassate (spazio recuperato), testi secondari
+   nascosti, barra titolo e controlli zoom spinti al bordo inferiore:
+   il palco immagine si espande a quasi tutto lo schermo. */
+#lb.zoomed{padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+#lb.zoomed img{max-width:100%}
+#lb.zoomed #lbThumbs{opacity:0;visibility:hidden;pointer-events:none;max-height:0;margin-top:0;padding-top:0;padding-bottom:0}
+#lb.zoomed .bar{margin-top:4px}
+#lb.zoomed .lb-actions{justify-content:center;margin-top:4px}
+#lb.zoomed .lb-badges,#lb.zoomed #count,#lb.zoomed .description,#lb.zoomed #lbMetaExtra{display:none}
 #lb.zoomed .lb-actions #lbShare,#lb.zoomed .lb-actions #lbDownload{display:none}
+@media(prefers-reduced-motion:reduce){#lb,#lb.open,#lbThumbs,#lb .bar,.lb-actions,#lb img{transition:none}}
 
 /* Pesca una carta: icona in alto a sinistra, sempre la piu' a sinistra;
    Editor visuale si sposta a destra quando presente. */
@@ -879,22 +893,42 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 #drawBtn svg{width:23px;height:23px}
 body:has(#drawBtn) #ve-tg{left:78px}
 @media(max-width:640px){#drawBtn{top:10px;left:10px;width:42px;height:42px}body:has(#drawBtn) #ve-tg{left:62px}}
-#drawOv{position:fixed;inset:0;z-index:65;background:rgba(8,7,6,.9);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+#drawOv{position:fixed;inset:0;z-index:65;background:radial-gradient(circle at 50% 46%,rgba(200,162,74,.16),transparent 46%),rgba(8,7,6,.93);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;overflow:hidden}
 #drawOv.open{display:flex}
-.draw-scene{perspective:1200px;width:min(300px,78vw);aspect-ratio:512/724;max-height:68dvh}
-.draw-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+/* Raggi sacri dietro la carta: conic-gradient mascherato, rotazione lentissima */
+#drawOv::before{content:"";position:absolute;left:50%;top:46%;width:min(150vmin,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(216,178,90,.13) 0deg 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);pointer-events:none}
+#drawOv.open::before{animation:drawRays 70s linear infinite}
+@keyframes drawRays{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.draw-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.draw-particles i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe9b0,rgba(216,178,90,.55) 55%,transparent 72%);opacity:0;animation:drawRise linear infinite}
+@keyframes drawRise{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.85}55%{opacity:.5}100%{transform:translateY(-92dvh) translateX(24px);opacity:0}}
+.draw-scene{position:relative;perspective:1400px;width:min(300px,78vw);aspect-ratio:512/724;max-height:68dvh;animation:drawFloat 5.5s ease-in-out infinite}
+@keyframes drawFloat{0%,100%{transform:translateY(5px)}50%{transform:translateY(-7px)}}
+/* Alone dorato pulsante dietro la carta */
+.draw-scene::before{content:"";position:absolute;inset:-16% -22%;background:radial-gradient(circle at 50% 48%,rgba(232,196,106,.42),rgba(200,162,74,.14) 46%,transparent 70%);filter:blur(14px);pointer-events:none;animation:drawHalo 3.6s ease-in-out infinite}
+@keyframes drawHalo{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}
+.draw-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .92s cubic-bezier(.22,.68,.24,1);cursor:pointer}
 .draw-card.flipped{transform:rotateY(180deg)}
-.draw-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(200,162,74,.55);box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.draw-back{background:radial-gradient(circle at 50% 38%,rgba(200,162,74,.28),transparent 55%),repeating-linear-gradient(45deg,#171410 0 14px,#1d1913 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--accent)}
-.draw-back .draw-mono{font-family:Anton,sans-serif;font-size:64px;line-height:1}
-.draw-back .draw-name{letter-spacing:.35em;font-size:13px;text-transform:uppercase}
+.draw-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(216,178,90,.7);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(200,162,74,.28),inset 0 0 0 1px rgba(255,233,176,.14)}
+.draw-back{background:radial-gradient(circle at 50% 42%,rgba(216,178,90,.34),transparent 58%),repeating-linear-gradient(45deg,#171410 0 14px,#1e1a13 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--accent);animation:drawGlow 3.6s ease-in-out infinite}
+@keyframes drawGlow{0%,100%{box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 22px rgba(200,162,74,.22),inset 0 0 0 1px rgba(255,233,176,.12)}50%{box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 52px rgba(216,178,90,.5),inset 0 0 0 1px rgba(255,233,176,.3)}}
+/* Doppia cornice dorata sul dorso, senza monogramma */
+.draw-back::before{content:"";position:absolute;inset:14px;border:1px solid rgba(216,178,90,.55);border-radius:12px;pointer-events:none}
+.draw-back::after{content:"";position:absolute;inset:20px;border:1px solid rgba(216,178,90,.28);border-radius:9px;pointer-events:none}
+.draw-back .draw-orn{width:54px;height:54px;color:#e8c46a;filter:drop-shadow(0 0 10px rgba(232,196,106,.75));animation:drawOrn 3.6s ease-in-out infinite}
+@keyframes drawOrn{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.09);opacity:1}}
+.draw-back .draw-name{letter-spacing:.42em;text-indent:.42em;font-size:13px;text-transform:uppercase;color:#ecd28e}
 .draw-back .draw-hint{color:var(--muted);font-size:12px;letter-spacing:.08em}
 .draw-front{transform:rotateY(180deg);background:#121110}
 .draw-front img{width:100%;height:100%;object-fit:cover;display:block}
 .draw-front .draw-title{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:16px;text-align:center}
-#drawAgain{border:1px solid rgba(200,162,74,.55);background:rgba(18,17,16,.9);color:var(--accent);border-radius:999px;padding:10px 22px;font:inherit;cursor:pointer}
+/* Fascio di luce che attraversa la carta rivelata */
+.draw-front::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,238,190,.5) 50%,transparent 58%);transform:translateX(-70%);opacity:0;pointer-events:none}
+.draw-card.flipped .draw-front::after{animation:drawShine 1.05s ease .38s 1}
+@keyframes drawShine{0%{transform:translateX(-70%);opacity:0}18%{opacity:1}100%{transform:translateX(70%);opacity:0}}
+#drawAgain{position:relative;border:1px solid rgba(200,162,74,.55);background:rgba(18,17,16,.9);color:var(--accent);border-radius:999px;padding:10px 22px;font:inherit;cursor:pointer;box-shadow:0 0 18px rgba(200,162,74,.18)}
 #drawClose{position:fixed;top:16px;right:20px;background:none;border:none;color:var(--muted);font-size:30px;cursor:pointer;z-index:66}
-@media(prefers-reduced-motion:reduce){.draw-card{transition:opacity .2s}.draw-card.flipped{transform:none}.draw-face{transition:opacity .2s}.draw-front{transform:none;opacity:0}.draw-card.flipped .draw-front{opacity:1}.draw-card.flipped .draw-back{opacity:0}}
+@media(prefers-reduced-motion:reduce){#drawOv.open::before,.draw-scene,.draw-scene::before,.draw-back,.draw-back .draw-orn,.draw-particles i,.draw-card.flipped .draw-front::after{animation:none}.draw-particles{display:none}.draw-card{transition:opacity .2s}.draw-card.flipped{transform:none}.draw-face{transition:opacity .2s}.draw-front{transform:none;opacity:0}.draw-card.flipped .draw-front{opacity:1}.draw-card.flipped .draw-back{opacity:0}}
 
 /* --- Mobile re-optimized (<=640px): niente affollamento, titoli leggibili ---
    Anteprima categoria impilata: titolo a tutta larghezza SOPRA le immagini

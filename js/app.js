@@ -2389,7 +2389,16 @@ function showLb(dir=0){
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
   lbImg.onload=()=>{lbMeasure();lbPaint()};
-  lbImg.src=w.src;lbImg.alt=w.title||'';
+  /* Apertura con FLIP: prima la miniatura (gia' decodificata), l'originale
+     si pre-decodifica in sottofondo e si scambia a animazione finita,
+     cosi' il decode pesante non fa scattare il volo. */
+  const flipThumb=window.__fzOpening&&window.fzFlipThumb?window.fzFlipThumb():'';
+  lbImg.src=flipThumb||w.src;lbImg.alt=w.title||'';
+  if(flipThumb&&flipThumb!==w.src){
+    const pre=new Image();pre.decoding='async';pre.fetchPriority='low';pre.src=w.src;pre.decode?.().catch(()=>{});
+    clearTimeout(showLb._swap);const wid=w.id;
+    showLb._swap=setTimeout(()=>{if(lb.classList.contains('open')&&works[cur]&&works[cur].id===wid&&lbImg.src!==w.src)lbImg.src=w.src},500);
+  }
   if(lbImg.complete&&lbImg.naturalWidth){lbMeasure();lbPaint()}
   lbTitle.textContent=w.title||'';
   lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
@@ -2414,7 +2423,9 @@ function openLb(i,opts={}){
     else lbPushed=false;
   }
   const wasOpen=lb.classList.contains('open');
+  window.__fzOpening=!wasOpen;
   lb.classList.add('open');lb.removeAttribute('aria-hidden');document.body.style.overflow='hidden';showLb();
+  window.__fzOpening=false;
   if(!wasOpen)window.fzFlipIn?.(w);
 }
 function closeLbVisual(){window.fzFlipOut?.();resetLbImageScale();lb.classList.remove('open');lb.setAttribute('aria-hidden','true');setTimeout(()=>{if(!lb.classList.contains('open'))document.body.style.overflow=''},220)}
@@ -2613,21 +2624,29 @@ else {
     const r=img.getBoundingClientRect();
     if(r.width>20)flipSrc={el:img,rect:r,src:img.currentSrc||img.src,t:Date.now()};
   },true);
+  window.fzFlipThumb=()=>(flipSrc&&Date.now()-flipSrc.t<1500)?flipSrc.src:'';
   function flipClone(src,from,to,dur,fromR,toR,done){
-    const c=document.createElement('img');c.src=src;c.alt='';c.className='fz-flip';
+    const c=document.createElement('img');c.decoding='async';c.fetchPriority='high';c.src=src;c.alt='';c.className='fz-flip';
     c.style.left=from.left+'px';c.style.top=from.top+'px';c.style.width=from.width+'px';c.style.height=from.height+'px';
     document.body.appendChild(c);
     const dx=to.left-from.left,dy=to.top-from.top,sx=to.width/from.width,sy=to.height/from.height;
     /* raggio compensato per la scala: il raggio visivo passa con continuita'
        da fromR (card 16px) a toR (lightbox 6px), anche al contrario in chiusura */
     const sAvg=(sx+sy)/2,midS=(1+sAvg)/2,midR=((fromR+toR)/2)/midS;
-    let finished=false;const fin=()=>{if(finished)return;finished=true;c.remove();done&&done()};
-    const anim=c.animate([
-      {transform:'translate(0,0) scale(1,1)',borderRadius:fromR+'px',offset:0},
-      {transform:`translate(${dx*.72}px,${dy*.72}px) scale(${1+(sx-1)*.72},${1+(sy-1)*.72})`,borderRadius:midR+'px',offset:.55},
-      {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:(toR/sAvg)+'px',offset:1}
-    ],{duration:dur,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
-    anim.onfinish=fin;setTimeout(fin,dur+150);
+    document.body.classList.add('fz-flipping');
+    let finished=false;const fin=()=>{if(finished)return;finished=true;document.body.classList.remove('fz-flipping');c.remove();done&&done()};
+    /* Doppio rAF: il clone viene composto prima di partire, niente
+       scatto sul primo frame; solo transform (+ raggio) animati. */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(finished)return;
+      const anim=c.animate([
+        {transform:'translate3d(0,0,0) scale(1,1)',borderRadius:fromR+'px',offset:0},
+        {transform:`translate3d(${dx*.72}px,${dy*.72}px,0) scale(${1+(sx-1)*.72},${1+(sy-1)*.72})`,borderRadius:midR+'px',offset:.55},
+        {transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:(toR/sAvg)+'px',offset:1}
+      ],{duration:dur,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+      anim.onfinish=fin;
+    }));
+    setTimeout(fin,dur+320);
   }
   window.fzFlipIn=w=>{
     if(reduce()||!flipSrc||Date.now()-flipSrc.t>1500)return;
@@ -2761,7 +2780,10 @@ else {
   btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.6L16 11l-2.8.4L12 14l-1.2-2.6L8 11l2.8-.4Z"/></svg>';
   const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
-  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><div class="draw-mono">F</div><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  /* Particelle dorate che salgono lente dietro la carta */
+  const dust=ov.querySelector('.draw-particles');
+  for(let i=0;i<18;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
   document.body.append(btn,ov);
   const card=ov.querySelector('#drawCard'),img=ov.querySelector('#drawImg'),title=ov.querySelector('#drawTitle');
   let curWork=null,flipped=false;
@@ -2769,8 +2791,9 @@ else {
     const pool=works.filter(w=>w&&w.src&&!/\.mp4($|\?)/i.test(w.src));
     if(!pool.length)return;
     let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&curWork&&w.id===curWork.id);
-    curWork=w;flipped=false;card.classList.remove('flipped');
-    img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||'';
+    curWork=w;const wasFlipped=flipped;flipped=false;card.classList.remove('flipped');
+    const paint=()=>{img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||''};
+    if(wasFlipped)setTimeout(paint,460);else paint();
   }
   btn.onclick=()=>{draw();ov.classList.add('open');document.body.style.overflow='hidden'};
   const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
