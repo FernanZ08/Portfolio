@@ -123,7 +123,7 @@ hd?.addEventListener('pointermove',e=>{const r=hd.getBoundingClientRect();fan.st
 hd?.addEventListener('pointerleave',()=>{fan.style.setProperty('--mx',0);fan.style.setProperty('--my',0)});
 
 const feat=mk('section','feat','feat');feat.hidden=true;
-feat.innerHTML='<h2 class="big">Opere in evidenza</h2><p class="feat-sub" role="img" aria-label="Una selezione di lavori"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></p><div class="feat-track" id="featTrack" tabindex="0"></div><button type="button" class="feat-label" id="featLabel"></button><div class="feat-dots" id="featDots" aria-hidden="true"></div>';
+feat.innerHTML='<h2 class="big">Opere in evidenza</h2><div class="feat-track" id="featTrack" tabindex="0"></div><button type="button" class="feat-label" id="featLabel"></button><div class="feat-dots" id="featDots" aria-hidden="true"></div>';
 $('main .wrap')?.prepend(feat);
 if($('#filters')&&feat.parentNode)feat.after($('#filters'));
 const track=$('#featTrack'),label=$('#featLabel'),dots=$('#featDots');let active=null,moved=0,labelTimer=0;
