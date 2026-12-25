@@ -365,7 +365,7 @@ const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
-const fabAddWork=document.getElementById('fabAddWork');
+const fabCluster=document.getElementById('fabCluster');const fabAddWork=document.getElementById('fabAddWork');const fabEditWorks=document.getElementById('fabEditWorks');
 const setEditorStatus=m=>{editorStatus.textContent=m};
 let fabPanelOpen=false;
 
@@ -380,10 +380,7 @@ function syncFabState(){
   const open=fabPanelOpen&&!manager.hidden&&canEdit();
   fabPanelOpen=open;
   manager.classList.toggle('fab-mode',open);
-  fabAddWork.classList.toggle('is-open',open);
-  fabAddWork.textContent=open?'×':'+';
-  fabAddWork.setAttribute('aria-expanded',String(open));
-  fabAddWork.title=open?'Chiudi schermata opere':'Aggiungi e gestisci opere';
+  fabCluster.classList.toggle('is-open',open);
 }
 
 function closeManagerPanel(){
@@ -441,9 +438,13 @@ document.getElementById('manageToggle').onclick=e=>{
 
 fabAddWork.onclick=()=>{
   if(!canEdit())return;
-  if(fabPanelOpen&&!manager.hidden){closeManagerPanel();return}
   openManagerOnTab('images',true);
-  setTimeout(()=>document.getElementById('newImage')?.focus(),60);
+  setTimeout(()=>{document.getElementById('newImage')?.scrollIntoView({block:'center'});document.getElementById('newImage')?.focus()},60);
+};
+fabEditWorks.onclick=()=>{
+  if(!canEdit())return;
+  openManagerOnTab('images',true);
+  setTimeout(()=>document.getElementById('workList')?.scrollIntoView({block:'start'}),60);
 };
 
 function setEditorAccess(user,role=null){
@@ -453,7 +454,7 @@ function setEditorAccess(user,role=null){
   logoutButton.hidden=!user;
   const editOk=canEdit();
   editorTools.hidden=!editOk;
-  fabAddWork.hidden=!editOk;
+  fabCluster.hidden=!editOk;
   if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
   managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione opere e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=true;
@@ -1070,7 +1071,7 @@ function buildWorkRow(work,index,itemsBox){
   /* Riga livello compatta stile Procreate: anteprima + info + azioni rapide + pulsante ⚙ */
   const layerRow=document.createElement('div');layerRow.className='nw-layer-row';
 
-  const dragGrip=document.createElement('span');dragGrip.className='row-drag-grip';dragGrip.textContent='⠿';dragGrip.title='Trascina per riordinare';
+  const dragGrip=document.createElement('span');dragGrip.className='row-drag-grip';dragGrip.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/></svg>';dragGrip.title='Trascina per riordinare';
   attachWorkRowDrag(dragGrip,card,itemsBox);
 
   const selChk=document.createElement('input');selChk.type='checkbox';selChk.className='work-select-chk';
@@ -1091,13 +1092,13 @@ function buildWorkRow(work,index,itemsBox){
   info.append(titleEl,subEl);
 
   const actions=document.createElement('div');actions.className='nw-layer-actions';
-  const upBtn=document.createElement('button');upBtn.type='button';upBtn.className='editor-button';upBtn.textContent='↑';upBtn.title='Sposta su';upBtn.disabled=index===0;upBtn.onclick=()=>moveWork(index,-1);
-  const dnBtn=document.createElement('button');dnBtn.type='button';dnBtn.className='editor-button';dnBtn.textContent='↓';dnBtn.title='Sposta giù';dnBtn.disabled=index===works.length-1;dnBtn.onclick=()=>moveWork(index,1);
+  const upBtn=document.createElement('button');upBtn.type='button';upBtn.className='editor-button';upBtn.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>';upBtn.title='Sposta su';upBtn.disabled=index===0;upBtn.onclick=()=>moveWork(index,-1);
+  const dnBtn=document.createElement('button');dnBtn.type='button';dnBtn.className='editor-button';dnBtn.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';dnBtn.title='Sposta giù';dnBtn.disabled=index===works.length-1;dnBtn.onclick=()=>moveWork(index,1);
 
   const gearBtn=document.createElement('button');
   gearBtn.type='button';
   gearBtn.className=`editor-button nw-gear-btn${isOpen?' is-active':''}`;
-  gearBtn.textContent='⚙';
+  gearBtn.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
   gearBtn.title='Impostazioni e modifica opera';
   gearBtn.setAttribute('aria-label',`Impostazioni per ${work.title}`);
   gearBtn.setAttribute('aria-expanded',String(isOpen));
@@ -1250,11 +1251,11 @@ function renderFeaturedEditor(){
     const row=document.createElement('div');row.className='featured-row';
     const im=document.createElement('img');im.src=w.src;im.alt='';
     const t=document.createElement('span');t.textContent=w.title||'Opera';
-    const mk=(label,title,fn,dis)=>{const b=document.createElement('button');b.type='button';b.className='editor-button';b.textContent=label;b.title=title;b.disabled=Boolean(dis);b.onclick=fn;return b};
+    const mk=(label,title,fn,dis)=>{const b=document.createElement('button');b.type='button';b.className='editor-button';b.innerHTML=label;b.title=title;b.disabled=Boolean(dis);b.onclick=fn;return b};
     row.append(im,t,
-      mk('↑','Sposta su',()=>{const ids=[...curIds];[ids[i-1],ids[i]]=[ids[i],ids[i-1]];saveFeatured(ids)},i===0),
-      mk('↓','Sposta giù',()=>{const ids=[...curIds];[ids[i+1],ids[i]]=[ids[i],ids[i+1]];saveFeatured(ids)},i===cur.length-1),
-      mk('✕','Togli dall\'evidenza',()=>saveFeatured(curIds.filter(id=>id!==w.id))));
+      mk('<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>','Sposta su',()=>{const ids=[...curIds];[ids[i-1],ids[i]]=[ids[i],ids[i-1]];saveFeatured(ids)},i===0),
+      mk('<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>','Sposta giù',()=>{const ids=[...curIds];[ids[i+1],ids[i]]=[ids[i],ids[i+1]];saveFeatured(ids)},i===cur.length-1),
+      mk('<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>','Togli dall\'evidenza',()=>saveFeatured(curIds.filter(id=>id!==w.id))));
     list.appendChild(row);
   });
   sel.replaceChildren();
@@ -1575,7 +1576,7 @@ function buildLbThumbs(){
     });
   }
   strip.querySelectorAll('.lb-thumb').forEach((t,i)=>t.classList.toggle('on',i===cur));
-  strip.querySelector('.lb-thumb.on')?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:'smooth'});
 }
 function showLb(){
   const w=works[cur];if(!w)return;
@@ -1689,11 +1690,13 @@ editOpenedWork.onclick=()=>{
   row.scrollIntoView({block:'center'});row.querySelector('input[type="file"]')?.focus();
   setTimeout(()=>row.classList.remove('editing'),2500);
 };
-(function(){const strip=document.getElementById('lbThumbs');if(!strip)return;let down=false,sx=0,sl=0,moved=false;
-strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=strip.scrollLeft});
-addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5){moved=true;strip.scrollLeft=sl-dx}});
-addEventListener('pointerup',()=>{down=false;if(moved)setTimeout(()=>moved=false,50)});
-strip.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);})();
+(function(){const strip=document.getElementById('lbThumbs');if(!strip)return;let pid=null,sx=0,sl=0,moved=false,suppressUntil=0;
+strip.addEventListener('pointerdown',e=>{pid=e.pointerId;sx=e.clientX;sl=strip.scrollLeft;moved=false;strip.dataset.dragging='1';try{strip.setPointerCapture(pid)}catch(_){}});
+strip.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx;if(Math.abs(dx)>4)moved=true;if(moved){strip.scrollLeft=sl-dx;e.preventDefault()}});
+const end=e=>{if(e.pointerId!==pid)return;pid=null;delete strip.dataset.dragging;if(moved)suppressUntil=Date.now()+250;moved=false};
+strip.addEventListener('pointerup',end);strip.addEventListener('pointercancel',end);
+strip.addEventListener('dragstart',e=>e.preventDefault());
+strip.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.preventDefault();e.stopPropagation()}},true);})();
 document.getElementById('prev').onclick=e=>{e.stopPropagation();lbStep(-1)};
 document.getElementById('next').onclick=e=>{e.stopPropagation();lbStep(1)};
 document.querySelector('#lb .close').onclick=closeLb;

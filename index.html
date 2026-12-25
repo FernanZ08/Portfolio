@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225e"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225e">
+<script src="js/boot.js?v=20261225f"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225f">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -31,7 +31,7 @@ Sketch Works</h1>
   <button class="manage-toggle" id="manageToggle" type="button" aria-expanded="false" aria-controls="manager">Accedi</button>
 </div></header>
 
-<button id="fabAddWork" type="button" title="Aggiungi e gestisci opere" aria-label="Apri o chiudi schermata aggiunta opere" aria-expanded="false">+</button>
+<div id="fabCluster" hidden><button id="fabAddWork" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi opera</span></button><button id="fabEditWorks" type="button"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/></svg><span>Modifica opere</span></button></div>
 
 <main id="main" tabindex="-1"><div class="wrap">
   <nav id="filters" aria-label="Categorie opere">
@@ -104,13 +104,13 @@ Sketch Works</h1>
         </div>
       </div>
       <div id="adminBackBar" hidden>
-        <button class="admin-back" type="button" id="adminBackBtn">‹ Tutte le funzioni</button>
+        <button class="admin-back" type="button" id="adminBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Tutte le funzioni</span></button>
         <span id="adminSectionTitle"></span>
       </div>
 
       <nav class="admin-tabs" aria-label="Aree amministrative">
-        <button class="admin-tab active" type="button" data-admin-tab="site"><span aria-hidden="true">⌘</span><span>Modifica sito</span></button>
-        <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><span aria-hidden="true">◉</span><span>Gestisci utenti</span></button>
+        <button class="admin-tab active" type="button" data-admin-tab="site"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span>Modifica sito</span></button>
+        <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.9c1.6.8 2.5 2.4 2.5 5.1"/></svg><span>Gestisci utenti</span></button>
       </nav>
 
       <!-- Schermata opere: 1 colonna stile livelli Procreate + pulsante impostazioni per opera -->
@@ -333,8 +333,8 @@ Sketch Works</h1>
     </div>
   </section>
 
-  <div id="catViewBar" hidden><button class="admin-back" type="button" id="catBackBtn">‹ Home</button><span id="catViewTitle"></span></div>
-  <div id="pageViewBar" hidden><button class="admin-back" type="button" id="pageBackBtn">‹ Home</button><span id="pageViewTitle"></span></div>
+  <div id="catViewBar" hidden><button class="admin-back" type="button" id="catBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="catViewTitle"></span></div>
+  <div id="pageViewBar" hidden><button class="admin-back" type="button" id="pageBackBtn"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Home</span></button><span id="pageViewTitle"></span></div>
   <div id="pageView" hidden></div>
   <div id="grid"></div>
 </div></main>
@@ -350,13 +350,13 @@ Sketch Works</h1>
 </div></footer>
 
 <div id="lb" role="dialog" aria-modal="true">
-  <button class="close" aria-label="Chiudi">×</button>
+  <button class="close" aria-label="Chiudi"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="lb-stage">
     <img id="lbImg" src="" alt="">
     <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
   </div>
   <div class="bar">
-    <button id="prev" aria-label="Precedente">‹</button>
+    <button id="prev" aria-label="Precedente"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
     <div>
       <span id="lbTitle"></span>
       <div class="lb-badges">
@@ -365,22 +365,22 @@ Sketch Works</h1>
       </div>
       <br><span id="count"></span><br><span id="lbDescription" class="description"></span>
     </div>
-    <button id="next" aria-label="Successiva">›</button>
+    <button id="next" aria-label="Successiva"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
   </div>
   <div class="lb-actions" id="lbActionsBar">
-    <button id="lbZoomOut" class="editor-button lb-zoom-step" type="button" aria-label="Riduci zoom" title="Riduci zoom (-)">−</button>
+    <button id="lbZoomOut" class="editor-button lb-zoom-step" type="button" aria-label="Riduci zoom" title="Riduci zoom (-)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button id="lbZoomBtn" class="editor-button" type="button" title="Ingrandisci / ripristina">100%</button>
-    <button id="lbZoomIn" class="editor-button lb-zoom-step" type="button" aria-label="Aumenta zoom" title="Aumenta zoom (+)">+</button>
+    <button id="lbZoomIn" class="editor-button lb-zoom-step" type="button" aria-label="Aumenta zoom" title="Aumenta zoom (+)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button id="lbZoomReset" class="editor-button" type="button" title="Ripristina vista (0)">Ripristina</button>
   </div>
   <div id="lbThumbs" aria-label="Miniature opere"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225e"></script>
+<script src="js/app.js?v=20261225f"></script>
 
-<script src="js/visual-editor.js?v=20261225e"></script>
+<script src="js/visual-editor.js?v=20261225f"></script>
 
-<script src="js/ui-effects.js?v=20261225e"></script>
+<script src="js/ui-effects.js?v=20261225f"></script>
 </body>
 </html>

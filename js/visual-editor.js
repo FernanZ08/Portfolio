@@ -59,14 +59,14 @@ const K=()=>document.documentElement.clientWidth/W;
 const layer=document.createElement('div');layer.id='cv';document.body.append(layer);
 const guides=document.createElement('div');guides.id='ve-guides';guides.innerHTML='<div class="ve-guide-x"></div><div class="ve-guide-y"></div>';
 const dock=document.createElement('div');dock.id='ve-dock';dock.hidden=true;
-dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip">⋮⋮</span><button class="ve-b " data-a="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Testo</span></button><button class="ve-b " data-a="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span>Logo</span></button><button class="ve-b " data-a="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span>Immagine</span></button><button class="ve-b " data-a="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Video</span></button><button class="ve-b " data-a="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="13" height="13" rx="2"/><circle cx="16.5" cy="16.5" r="4.5"/></svg><span>Forma</span></button><button class="ve-b " data-a="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg><span>Cerchio</span></button><button class="ve-b " data-a="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h8"/></svg><span>Pulsante</span></button><button class="ve-b " data-a="pagebg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16c3-4 6-4 9 0s6 4 9 0"/></svg><span>Sfondo</span></button><button class="ve-b " data-a="undo" title="Annulla (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 4 10l4 4M4 10h9a6 6 0 0 1 0 12h-3"/></svg><span>Annulla</span></button><span id="ve-msg"></span><button class="ve-b pri" data-a="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v14H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span>Salva</span></button><button class="ve-b " data-a="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M11 8l-4 4 4 4M7 12h10"/></svg><span>Esci</span></button>';
+dock.innerHTML='<span class="ve-dock-grip" id="veDockGrip"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span><button class="ve-b " data-a="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Testo</span></button><button class="ve-b " data-a="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span>Logo</span></button><button class="ve-b " data-a="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span>Immagine</span></button><button class="ve-b " data-a="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Video</span></button><button class="ve-b " data-a="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="13" height="13" rx="2"/><circle cx="16.5" cy="16.5" r="4.5"/></svg><span>Forma</span></button><button class="ve-b " data-a="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg><span>Cerchio</span></button><button class="ve-b " data-a="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h8"/></svg><span>Pulsante</span></button><button class="ve-b " data-a="pagebg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16c3-4 6-4 9 0s6 4 9 0"/></svg><span>Sfondo</span></button><button class="ve-b " data-a="undo" title="Annulla (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 4 10l4 4M4 10h9a6 6 0 0 1 0 12h-3"/></svg><span>Annulla</span></button><span id="ve-msg"></span><button class="ve-b pri" data-a="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v14H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span>Salva</span></button><button class="ve-b " data-a="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M11 8l-4 4 4 4M7 12h10"/></svg><span>Esci</span></button>';
 const ins=document.createElement('div');ins.id='ve-ins';ins.hidden=true;
 const layersPanel=document.createElement('aside');layersPanel.id='ve-layers';layersPanel.hidden=true;layersPanel.setAttribute('aria-label','Elementi e sovrapposizione');
 const tg=document.createElement('button');tg.id='ve-tg';tg.type='button';tg.hidden=true;tg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 9.5-9.5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7ZM19 11l.5 1.2 1.2.5-1.2.5L19 14.4l-.5-1.2-1.2-.5 1.2-.5Z"/></svg><span>Editor visuale</span>';
 const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';file.hidden=true;
 const videoFile=document.createElement('input');videoFile.type='file';videoFile.accept='video/mp4,video/webm,video/ogg';videoFile.hidden=true;
 const handles=document.createElement('div');handles.id='ve-handles';handles.hidden=true;
-handles.innerHTML='<button type="button" class="ve-move-handle" title="Trascina per spostare" aria-label="Sposta elemento">✥</button><button type="button" class="ve-resize-handle" title="Trascina per ridimensionare" aria-label="Ridimensiona elemento">⤡</button>';
+handles.innerHTML='<button type="button" class="ve-move-handle" title="Trascina per spostare" aria-label="Sposta elemento"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg></button><button type="button" class="ve-resize-handle" title="Trascina per ridimensionare" aria-label="Ridimensiona elemento"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>';
 document.body.append(guides,dock,ins,layersPanel,tg,file,videoFile,handles);
 
 const msg=t=>{dock.querySelector('#ve-msg').textContent=t};
@@ -114,7 +114,7 @@ function attachPanelResizer(panel,panelId){
   if(!panel)return;
   let grip=panel.querySelector(':scope > .fz-resize-grip');
   if(!grip){
-    grip=document.createElement('span');grip.className='fz-resize-grip';grip.textContent='⤡';
+    grip=document.createElement('span');grip.className='fz-resize-grip';grip.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
     grip.title='Trascina per ridimensionare · Doppio clic per ripristinare';panel.appendChild(grip);
   }
   grip.ondblclick=e=>{e.stopPropagation();resetPanelPos(panelId)};
@@ -327,7 +327,7 @@ function buildLayersPanel(){
   if(!editing){layersPanel.hidden=true;return}
   layersPanel.hidden=false;applySavedPanelPos('ve-layers');
   const head=document.createElement('div');head.className='ve-layer-head';head.title='Trascina pannello · Doppio clic per ripristinare';
-  const tag=document.createElement('div');tag.className='ve-tag';tag.textContent='⋮⋮ Livelli & sovrapposizione';
+  const tag=document.createElement('div');tag.className='ve-tag';tag.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/></svg><span>Livelli &amp; sovrapposizione</span>';
   head.append(tag);makePanelDraggable(layersPanel,head,'ve-layers');
   const list=document.createElement('div');list.className='ve-layer-list';
   const st=getCombinedStack();
@@ -335,14 +335,14 @@ function buildLayersPanel(){
     const row=document.createElement('div');
     const isSel=(entry.kind==='canvas'&&sel===entry.id)||(entry.kind==='dom'&&domSel===entry.key);
     row.className='ve-layer-item'+(isSel?' sel':'')+(entry.hidden?' hidden-el':'');
-    const grip=document.createElement('span');grip.className='ve-layer-grip';grip.textContent='⠿';grip.title='Trascina qui per riordinare';
+    const grip=document.createElement('span');grip.className='ve-layer-grip';grip.innerHTML='<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1" fill="currentColor" stroke="none"/></svg>';grip.title='Trascina qui per riordinare';
     const thumb=document.createElement('button');thumb.type='button';thumb.className='ve-layer-thumb';thumb.title='Seleziona e vai all’elemento';
     const onPick=e=>{e.stopPropagation();entry.kind==='canvas'?selectCanvas(entry.id,true):selectDom(entry.key,true)};
     if(entry.thumb){const im=new Image();im.src=entry.thumb;im.alt=entry.label;thumb.appendChild(im)}else thumb.textContent=entry.badgeText||'•';
     thumb.onclick=onPick;
     const pick=document.createElement('button');pick.type='button';pick.className='ve-layer-pick';
     pick.innerHTML=`<span>${entry.label}</span><span class="ve-layer-meta">${entry.group} · z:${entry.z}</span>`;pick.onclick=onPick;
-    const mkBtn=(t,title,dis,fn)=>{const b=document.createElement('button');b.type='button';b.className='ve-layer-btn';b.textContent=t;b.title=title;b.disabled=dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
+    const mkBtn=(t,title,dis,fn)=>{const b=document.createElement('button');b.type='button';b.className='ve-layer-btn';b.innerHTML=t;b.title=title;b.disabled=dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
     const toggleHidden=()=>{snap();
       if(entry.kind==='dom'){const ov=overrides()[entry.key]||(overrides()[entry.key]={dx:0,dy:0,hidden:false});ov.hidden=!ov.hidden;tagExistingDomElements()}
       else entry.obj.hidden=!entry.obj.hidden;
@@ -351,9 +351,9 @@ function buildLayersPanel(){
       if(entry.kind==='dom'){const ov=overrides()[entry.key]||(overrides()[entry.key]={dx:0,dy:0,hidden:false});ov.locked=!ov.locked;tagExistingDomElements()}
       else entry.obj.locked=!entry.obj.locked;
       render();buildInsp();buildLayersPanel();markDirty()};
-    const vis=mkBtn(entry.hidden?'◉':'◎',entry.hidden?'Mostra elemento':'Nascondi elemento',false,toggleHidden);
-    const lock=mkBtn(entry.locked?'🔒':'🔓',entry.locked?'Sblocca elemento':'Blocca elemento (non si sposta)',false,toggleLock);
-    row.append(grip,thumb,pick,mkBtn('↑','Porta sopra di un livello',i===0||entry.locked,()=>moveStackEntry(entry,-1)),mkBtn('↓','Porta sotto di un livello',i===st.length-1||entry.locked,()=>moveStackEntry(entry,1)),vis,lock);
+    const vis=mkBtn(entry.hidden?'<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.5 9.5 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.7M6 8.5A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/></svg>':'<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',entry.hidden?'Mostra elemento':'Nascondi elemento',false,toggleHidden);
+    const lock=mkBtn(entry.locked?'<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg>':'<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/><circle cx="12" cy="15.5" r="1.3"/></svg>',entry.locked?'Sblocca elemento':'Blocca elemento (non si sposta)',false,toggleLock);
+    row.append(grip,thumb,pick,mkBtn('<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>','Porta sopra di un livello',i===0||entry.locked,()=>moveStackEntry(entry,-1)),mkBtn('<svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>','Porta sotto di un livello',i===st.length-1||entry.locked,()=>moveStackEntry(entry,1)),vis,lock);
     attachGripOnlyDrag(grip,row,list);list.append(row);
   });
   layersPanel.append(head,list);attachPanelResizer(layersPanel,'ve-layers');
@@ -540,7 +540,7 @@ function buildInsp(){
     const zInp=bind(inp('number',ov.zIndex??'',()=>{},{min:-50,max:200,placeholder:'Auto'}),v=>{ov.zIndex=v===''?undefined:num(v,0,-50,200)});
     row('Priorità sovrapposizione (z-index)',zInp);
     const a=document.createElement('div');a.className='acts';
-    [['Vai all’elemento',()=>scrollToTargetElement(targetEl)],['↑ Sopra',()=>moveStackEntry({kind:'dom',key:domSel},-1)],['↓ Sotto',()=>moveStackEntry({kind:'dom',key:domSel},1)],['Centra X',()=>{snap();ov.dx=0;tagExistingDomElements();buildInsp();markDirty()}],[ov.hidden?'Mostra':'Nascondi',()=>{snap();ov.hidden=!ov.hidden;tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}],[ov.locked?'🔓 Sblocca':'🔒 Blocca',()=>{snap();ov.locked=!ov.locked;tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}],['Ripristina',()=>{snap();delete overrides()[domSel];tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}]].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=fn;a.append(b)});
+    [['Vai all’elemento',()=>scrollToTargetElement(targetEl)],['Sopra',()=>moveStackEntry({kind:'dom',key:domSel},-1)],['Sotto',()=>moveStackEntry({kind:'dom',key:domSel},1)],['Centra X',()=>{snap();ov.dx=0;tagExistingDomElements();buildInsp();markDirty()}],[ov.hidden?'Mostra':'Nascondi',()=>{snap();ov.hidden=!ov.hidden;tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}],[ov.locked?'Sblocca':'Blocca',()=>{snap();ov.locked=!ov.locked;tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}],['Ripristina',()=>{snap();delete overrides()[domSel];tagExistingDomElements();buildInsp();buildLayersPanel();markDirty()}]].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=fn;a.append(b)});
     ins.append(a);attachPanelResizer(ins,'ve-ins');return;
   }
 
@@ -561,7 +561,7 @@ function buildInsp(){
   row('Rotazione',bindCv(inp('range',o.r,()=>{}),v=>o.r=+v));
   row('Opacità',bindCv(inp('range',o.o,()=>{}),v=>o.o=+v));
   const a=document.createElement('div');a.className='acts';
-  [['Vai all’elemento',()=>{const cvEl=el(o);if(cvEl)scrollToTargetElement(cvEl)}],['Centra X',()=>{o.x=Math.round((W-o.w)/2);render();buildInsp()}],['Duplica',()=>{const c={...o,id:uid(),x:o.x+24,y:o.y+24};items().push(c);sel=c.id;render();buildInsp()}],['↑ Sopra',()=>{const l=items(),i=idx(o);if(i<l.length-1){[l[i],l[i+1]]=[l[i+1],l[i]];render()}}],['↓ Sotto',()=>{const l=items(),i=idx(o);if(i>0){[l[i],l[i-1]]=[l[i-1],l[i]];render()}}],[o.hidden?'Mostra':'Nascondi',()=>{o.hidden=!o.hidden;render();buildInsp();buildLayersPanel()}],[o.locked?'🔓 Sblocca':'🔒 Blocca',()=>{o.locked=!o.locked;render();buildInsp();buildLayersPanel()}],['Elimina',()=>{items().splice(idx(o),1);sel=null;render();buildInsp()}]].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=()=>{snap();fn();markDirty()};a.append(b)});
+  [['Vai all’elemento',()=>{const cvEl=el(o);if(cvEl)scrollToTargetElement(cvEl)}],['Centra X',()=>{o.x=Math.round((W-o.w)/2);render();buildInsp()}],['Duplica',()=>{const c={...o,id:uid(),x:o.x+24,y:o.y+24};items().push(c);sel=c.id;render();buildInsp()}],['Sopra',()=>{const l=items(),i=idx(o);if(i<l.length-1){[l[i],l[i+1]]=[l[i+1],l[i]];render()}}],['Sotto',()=>{const l=items(),i=idx(o);if(i>0){[l[i],l[i-1]]=[l[i-1],l[i]];render()}}],[o.hidden?'Mostra':'Nascondi',()=>{o.hidden=!o.hidden;render();buildInsp();buildLayersPanel()}],[o.locked?'Sblocca':'Blocca',()=>{o.locked=!o.locked;render();buildInsp();buildLayersPanel()}],['Elimina',()=>{items().splice(idx(o),1);sel=null;render();buildInsp()}]].forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.className='ve-b';b.textContent=t;b.onclick=()=>{snap();fn();markDirty()};a.append(b)});
   ins.append(a);attachPanelResizer(ins,'ve-ins');
 }
 
@@ -591,13 +591,13 @@ layer.onpointerdown=ev=>{
   if(!editing)return;const e=ev.target.closest('.ci');if(!e)return;
   const o=get(e.dataset.id);if(!o)return;
   if(sel!==o.id)selectCanvas(o.id);
-  if(o.locked)msg('Elemento bloccato 🔒');
+  if(o.locked)msg('Elemento bloccato');
   /* Spostamento solo con la maniglia ✥ (anti tocchi accidentali) */
 };
 
 layer.ondblclick=ev=>{
   if(!editing)return;const tx=ev.target.closest('.tx');if(!tx)return;
-  const o=get(tx.parentNode.dataset.id);if(o?.locked){msg('Elemento bloccato 🔒');return}snap();
+  const o=get(tx.parentNode.dataset.id);if(o?.locked){msg('Elemento bloccato');return}snap();
   tx.contentEditable='true';tx.focus();getSelection().selectAllChildren(tx);
   tx.onblur=()=>{tx.contentEditable='false';o.text=tx.innerText.replace(/\n$/,'');buildLayersPanel();markDirty();buildInsp()};
   tx.onkeydown=k=>{if(k.key==='Escape')tx.blur();k.stopPropagation()};
@@ -608,7 +608,7 @@ document.addEventListener('pointerdown',e=>{
   const domTarget=e.target.closest('[data-ve-item]');
   if(domTarget){
     const key=domTarget.dataset.veItem;selectDom(key);
-    if(overrides()[key]?.locked)msg('Elemento bloccato 🔒');
+    if(overrides()[key]?.locked)msg('Elemento bloccato');
     /* Spostamento solo con la maniglia ✥ (anti tocchi accidentali) */
     if(domTarget.tagName==='A')e.preventDefault();return;
   }
@@ -627,10 +627,10 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo();return}
   if(domSel){
     const ov=overrides()[domSel]||(overrides()[domSel]={dx:0,dy:0,hidden:false}),tEl=document.querySelector(`[data-ve-item="${CSS.escape(domSel)}"]`);
-    if(e.key.startsWith('Arrow')){e.preventDefault();if(ov.locked){msg('Elemento bloccato 🔒');return}const s=e.shiftKey?GRID:1;snap();if(e.key==='ArrowLeft')ov.dx=(ov.dx||0)-s;if(e.key==='ArrowRight')ov.dx=(ov.dx||0)+s;if(e.key==='ArrowUp')ov.dy=(ov.dy||0)-s;if(e.key==='ArrowDown')ov.dy=(ov.dy||0)+s;applySingleDomOverride(tEl,domSel,tEl?.tagName==='A');buildInsp();markDirty();return}
+    if(e.key.startsWith('Arrow')){e.preventDefault();if(ov.locked){msg('Elemento bloccato');return}const s=e.shiftKey?GRID:1;snap();if(e.key==='ArrowLeft')ov.dx=(ov.dx||0)-s;if(e.key==='ArrowRight')ov.dx=(ov.dx||0)+s;if(e.key==='ArrowUp')ov.dy=(ov.dy||0)-s;if(e.key==='ArrowDown')ov.dy=(ov.dy||0)+s;applySingleDomOverride(tEl,domSel,tEl?.tagName==='A');buildInsp();markDirty();return}
   }
   const o=get(sel);if(!o)return;
-  if(o.locked&&(e.key.startsWith('Arrow')||e.key==='Delete'||e.key==='Backspace')){msg('Elemento bloccato 🔒');return}
+  if(o.locked&&(e.key.startsWith('Arrow')||e.key==='Delete'||e.key==='Backspace')){msg('Elemento bloccato');return}
   if(e.key==='Delete'||e.key==='Backspace'){snap();items().splice(idx(o),1);sel=null;render();buildInsp();markDirty()}
   else if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();snap();const c={...o,id:uid(),x:o.x+24,y:o.y+24};items().push(c);selectCanvas(c.id);markDirty()}
   else if(e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?GRID:1;snap();if(e.key==='ArrowLeft')o.x-=s;if(e.key==='ArrowRight')o.x+=s;if(e.key==='ArrowUp')o.y=Math.max(0,o.y-s);if(e.key==='ArrowDown')o.y+=s;refresh(o)}
@@ -678,5 +678,5 @@ addEventListener('beforeunload',e=>{if(editing&&dirty){e.preventDefault();e.retu
 
 const _apply=applySiteSettings;applySiteSettings=function(){_apply();render()};
 const _acc=setEditorAccess;setEditorAccess=function(...a){_acc.apply(this,a);const ok=canEdit();if(!ok&&editing)exit(true);else if(!editing)tg.hidden=!ok};
-tg.hidden=!canEdit();render();
+tg.hidden=true;render();
 })();
