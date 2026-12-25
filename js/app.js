@@ -2340,7 +2340,7 @@ function renderLbMeta(w){
         b.onclick=e=>{e.stopPropagation();
           rail.querySelectorAll('.lb-processo-thumb').forEach(x=>x.classList.remove('on'));b.classList.add('on');
           lbProcessIdx=i===all.length-1?-1:i;
-          resetLbImageScale();showLbMedia(s.src);
+          window.fzFlipCancel?.();resetLbImageScale();showLbMedia(s.src);
           cap.hidden=!s.label;cap.textContent=s.label;
           b.scrollIntoView({block:'nearest',behavior:'smooth'});
         };
@@ -2468,8 +2468,20 @@ const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lb
 const lbStage=lb.querySelector('.lb-stage');
 const lbVideo=document.getElementById('lbVideo');
 let lbMediaSrc='';
+/* Token di generazione: ogni cambio media (navigazione, fase processo,
+   chiusura) lo incrementa; ogni callback asincrono (swap originale in
+   idle, decode, crossfade, preload, colore dominante) lo ricontrolla
+   prima di scrivere nel DOM. Cosi' un lavoro lento dell'opera precedente
+   non puo' mai sovrascrivere quella corrente. */
+let lbGen=0;
+function lbCancelPending(){
+  lbGen++;
+  clearTimeout(showLb._swap);clearTimeout(showLb._pre);
+  document.querySelectorAll('.lb-swap-ov').forEach(o=>o.remove());
+}
 /* Media lightbox: immagine (con zoom) o video (controlli nativi, autoplay muto) */
 function showLbMedia(src,opts={}){
+  lbCancelPending();const gen=lbGen;
   lbMediaSrc=src;
   const w=works[cur];
   if(isVideoSrc(src)){
@@ -2485,29 +2497,38 @@ function showLbMedia(src,opts={}){
   }
   lb.classList.remove('lb-video');lbImg.hidden=false;
   if(lbVideo){lbVideo.pause?.();lbVideo.hidden=true;lbVideo.removeAttribute('src');lbVideo.load?.()}
-  lbImg.onload=()=>{lbMeasure();lbPaint()};
+  lbImg.onload=()=>{if(gen!==lbGen)return;lbMeasure();lbPaint()};
   const flipThumb=opts.flip&&window.__fzOpening&&window.fzFlipThumb?window.fzFlipThumb():'';
-  lbImg.src=flipThumb||src;lbImg.alt=(w&&w.title)||'';
-  if(flipThumb&&flipThumb!==src){
+  /* Mai l'originale diretto in navigazione: finche' non e' scaricato il
+     browser continua a mostrare l'immagine PRECEDENTE mentre titolo e
+     miniature sono gia' cambiati (il bug "resta sulla foto prima").
+     Subito la miniatura della nuova opera (di solito in cache da
+     galleria/strip), poi l'originale in crossfade quando decodificato. */
+  const immediate=flipThumb||thumbSrc(src);
+  lbImg.onerror=()=>{if(gen===lbGen&&lbImg.getAttribute('src')!==src)lbImg.src=src};
+  lbImg.src=immediate;lbImg.alt=(w&&w.title)||'';
+  if(immediate!==src){
     /* Originale: pre-decodifica, poi crossfade (mai swap secco) */
-    const pre=new Image();pre.decoding='async';pre.fetchPriority='low';pre.src=src;
-    clearTimeout(showLb._swap);const wid=w&&w.id;
+    const pre=new Image();pre.decoding='async';pre.fetchPriority='high';pre.src=src;
     const swap=()=>{
-      if(!lb.classList.contains('open')||lbMediaSrc!==src||lbImg.src===src)return;
+      if(gen!==lbGen||!lb.classList.contains('open')||lbMediaSrc!==src||lbImg.src===src)return;
       const r=lbImg.getBoundingClientRect(),ov=document.createElement('img');
       ov.src=src;ov.alt='';ov.className='lb-swap-ov';
       ov.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       document.body.appendChild(ov);
-      requestAnimationFrame(()=>{ov.style.opacity='1'});
-      setTimeout(()=>{if(lbMediaSrc===src)lbImg.src=src;ov.remove()},200);
+      requestAnimationFrame(()=>{if(gen===lbGen)ov.style.opacity='1';else ov.remove()});
+      setTimeout(()=>{if(gen===lbGen&&lbMediaSrc===src)lbImg.src=src;ov.remove()},200);
     };
-    /* Swap originale solo a chrome assestata e in idle: mai sul fotogramma
-       di atterraggio del FLIP (era il micro-scattino finale). */
-    showLb._swap=setTimeout(()=>{
-      const go=()=>{const run=()=>requestAnimationFrame(swap);
-        if(pre.decode)pre.decode().then(run).catch(run);else run()};
-      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:700});else go();
-    },980);
+    const go=()=>{const run=()=>{if(gen===lbGen)requestAnimationFrame(swap)};
+      if(pre.decode)pre.decode().then(run).catch(run);else run()};
+    if(flipThumb){
+      /* Apertura FLIP: swap originale solo a chrome assestata e in idle:
+         mai sul fotogramma di atterraggio (micro-scattino finale). */
+      showLb._swap=setTimeout(()=>{
+        if(gen!==lbGen)return;
+        if(window.requestIdleCallback)requestIdleCallback(()=>{if(gen===lbGen)go()},{timeout:700});else go();
+      },980);
+    }else go(); /* navigazione/fase: appena decodificato, token permettendo */
   }
   if(lbImg.complete&&lbImg.naturalWidth){lbMeasure();lbPaint()}
 }
@@ -2576,12 +2597,15 @@ function buildLbThumbs(instant){
 }
 function showLb(dir=0){
   const w=works[cur];if(!w)return;
-  if(dir&&lb.classList.contains('open')){lb.classList.remove('lb-in-next','lb-in-prev');void lb.offsetWidth;lb.classList.add(dir>0?'lb-in-next':'lb-in-prev');setTimeout(()=>lb.classList.remove('lb-in-next','lb-in-prev'),220)}
-  clearTimeout(showLb._pre);showLb._pre=setTimeout(()=>{[cur-1,cur+1].forEach(i=>{const n=works[(i+works.length)%works.length];if(n&&n!==w){if(isVideoSrc(n.src))return;const p=new Image();p.fetchPriority='low';p.decoding='async';p.src=n.src}})},700);
+  if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.();lb.classList.remove('lb-in-next','lb-in-prev');void lb.offsetWidth;lb.classList.add(dir>0?'lb-in-next':'lb-in-prev');setTimeout(()=>lb.classList.remove('lb-in-next','lb-in-prev'),220)}
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
   showLbMedia(w.src,{flip:true});
-  fzDomColor(w,col=>{if(works[cur]!==w)return;const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))});
+  const gen=lbGen;
+  /* Precarica solo le MINIATURE vicine (quelle mostrate subito al cambio):
+     precaricare gli originali rubava banda all'opera corrente. */
+  clearTimeout(showLb._pre);showLb._pre=setTimeout(()=>{if(gen!==lbGen)return;[cur-1,cur+1].forEach(i=>{const n=works[(i+works.length)%works.length];if(n&&n!==w&&!isVideoSrc(n.src)){const p=new Image();p.fetchPriority='low';p.decoding='async';p.src=thumbSrc(n.src)}})},700);
+  fzDomColor(w,col=>{if(gen!==lbGen||works[cur]!==w)return;const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))});
   lbTitle.textContent=w.title||'';
   lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
   const metaParts=[metaFor(w).anno,w.tag,w.note_tag||''].filter(Boolean);
@@ -2614,7 +2638,7 @@ function openLb(i,opts={}){
   window.__fzOpening=false;
   if(!wasOpen)window.fzFlipIn?.(w);
 }
-function closeLbVisual(){const flipping=window.fzFlipOut?.();resetLbImageScale();lb.classList.remove('open');lb.setAttribute('aria-hidden','true');setTimeout(()=>{if(!lb.classList.contains('open'))document.body.style.overflow=''},flipping?500:220)}
+function closeLbVisual(){lbCancelPending();const flipping=window.fzFlipOut?.();resetLbImageScale();lb.classList.remove('open');lb.setAttribute('aria-hidden','true');setTimeout(()=>{if(!lb.classList.contains('open'))document.body.style.overflow=''},flipping?500:220)}
 function closeLb(opts={}){
   if(!lb.classList.contains('open'))return;
   if(lbPushed&&!opts.immediate&&operaFromHash()){history.back();return} /* hashchange chiude */
@@ -2821,7 +2845,12 @@ else {
      distorsione); il ritaglio cover della card si interpola con clip-path
      inset fino a zero in lightbox (e viceversa in chiusura). Raggio dentro
      clip-path round, compensato per la scala finale. */
-  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd){
+  let flipGen=0,flipCancelFn=null;
+  /* Navigazione/chiusura durante il volo: il clone della vecchia opera
+     sparisce subito (con ripristino opacita'), non resta sopra la nuova. */
+  window.fzFlipCancel=()=>{flipGen++;if(flipCancelFn){const f=flipCancelFn;flipCancelFn=null;f()}};
+  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd,onCancel){
+    const gen=++flipGen;
     const uncropped=rect=>{
       const s=Math.max(rect.width/ratio,rect.height); /* h = w/ratio */
       const w=ratio*s,h=s;
@@ -2839,11 +2868,14 @@ else {
     document.body.appendChild(c);
     document.body.classList.add('fz-flipping');
     let finished=false;
-    const fin=()=>{if(finished)return;finished=true;document.body.classList.remove('fz-flipping');
+    const fin=()=>{if(finished||gen!==flipGen)return;finished=true;flipCancelFn=null;document.body.classList.remove('fz-flipping');
       done&&done();requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove()))};
+    flipCancelFn=()=>{if(finished)return;finished=true;c.remove();
+      document.body.classList.remove('fz-flipping');lb.classList.remove('fz-flip-chrome');
+      onCancel&&onCancel()};
     /* Chrome in dissolvenza gia' nell'ultimo ~30% del volo: niente
        comparsa a scatto dopo l'atterraggio. */
-    if(nearEnd)setTimeout(()=>{if(!finished)nearEnd()},Math.max(0,dur-150));
+    if(nearEnd)setTimeout(()=>{if(!finished&&gen===flipGen)nearEnd()},Math.max(0,dur-150));
     const anim=c.animate([
       {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR)},
       {transform:`translate3d(${U1.left-U0.left}px,${U1.top-U0.top}px,0) scale(${k})`,clipPath:clip(i1,toR/k)}
@@ -2874,10 +2906,13 @@ else {
     flipClone(flipSrc.src,from,to,ratio,16,6,460,()=>{
       target.style.opacity='1'; /* sotto il clone, poi il clone sparisce */
       setTimeout(()=>{target.style.transition='';target.style.opacity='';if(el)el.style.opacity=''},60);
-    },()=>lb.classList.remove('fz-flip-chrome'));
+    },()=>lb.classList.remove('fz-flip-chrome'),()=>{
+      target.style.transition='';target.style.opacity='';if(el)el.style.opacity='';
+    });
     return true;
   };
   window.fzFlipOut=()=>{
+    window.fzFlipCancel();
     if(reduce())return false;
     const w=works[cur];if(!w)return false;
     const mediaSrc=lbMediaSrc||w.src;
@@ -2906,6 +2941,8 @@ else {
       el.style.transition='none';el.style.opacity='1'; /* sotto il clone */
       lb.classList.remove('fz-flip-chrome');
       setTimeout(()=>{el.style.transition='';el.style.opacity='';target.style.transition='';target.style.opacity=''},60);
+    },null,()=>{
+      el.style.transition='';el.style.opacity='';target.style.transition='';target.style.opacity='';
     });
     return true;
   };
