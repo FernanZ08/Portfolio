@@ -109,7 +109,7 @@ function buildFan(list){
   list.forEach((w,i)=>{
     const b=mk('button','fan-card');b.type='button';b.setAttribute('aria-label',w.title||'Opera');b.dataset.workId=w.id;
     b.style.cssText=`--r:${ROT[i%5]}deg;--ty:${TY[i%5]}px;--d:${DEP[i%5]};--i:${i};z-index:${5-Math.abs(i-2)}`;
-    const im=new Image();im.src=w.src;im.alt=w.title||'';im.decoding='async';im.draggable=false;b.append(im);
+    const im=new Image();im.src=(window.fzThumbFor?window.fzThumbFor(w):w.src);im.onerror=()=>{if(im.src!==w.src)im.src=w.src};im.alt=w.title||'';im.decoding='async';im.draggable=false;b.append(im);
     b.onclick=()=>{if(body.classList.contains('ve'))return;const ri=works.findIndex(x=>x.id===b.dataset.workId);if(ri>=0)openLb(ri)};
     fan.append(b);
   });
@@ -149,7 +149,7 @@ function buildFeat(list){
   if(!track)return;track.textContent='';feat.hidden=!list.length;active=null;
   list.forEach(w=>{
     const idx=works.indexOf(w),b=mk('button','fi');b.type='button';b.dataset.i=idx;b.setAttribute('aria-label',w.title||'Opera');
-    const inr=mk('span','fi-in'),im=new Image();im.src=w.src;im.alt=w.title||'';im.decoding='async';im.loading='lazy';inr.append(im);b.append(inr);
+    const inr=mk('span','fi-in'),im=new Image();im.src=(window.fzThumbFor?window.fzThumbFor(w):w.src);im.onerror=()=>{if(im.src!==w.src)im.src=w.src};im.alt=w.title||'';im.decoding='async';im.loading='lazy';inr.append(im);b.append(inr);
     b.onclick=()=>{if(!moved&&!body.classList.contains('ve'))openLb(idx)};track.append(b);
   });
   requestAnimationFrame(()=>{if(track.children.length){const m=track.children[Math.floor(track.children.length/2)];track.scrollLeft=Math.max(0,m.offsetLeft+m.offsetWidth/2-track.clientWidth/2)}featFx()});
@@ -178,4 +178,39 @@ function sync(){
 const g=$('#grid');if(g)new MutationObserver(sync).observe(g,{childList:true});
 const _ap=window.applySiteSettings;if(typeof _ap==='function')window.applySiteSettings=function(){_ap.apply(this,arguments);syncAbout();syncCta();sync()};
 sync();
+})();
+
+/* --- Unsaved dot + autodraft + aria sweep --- */
+(function(){
+  const KEY='fz.draft.v1';
+  let saved=null,asked=false;
+  const snap=()=>{try{return JSON.stringify(siteSettings)}catch{return null}};
+  const dot=document.createElement('span');dot.className='fz-unsaved-dot';dot.hidden=true;dot.title='Modifiche non salvate';
+  document.getElementById('manageToggle')?.appendChild(dot);
+  function setDirty(d){dot.hidden=!d;document.querySelectorAll('.ve-b.pri').forEach(b=>b.classList.toggle('fz-dirty',d))}
+  setTimeout(()=>{saved=snap()},2500);
+  setInterval(()=>{
+    if(typeof canEdit!=='function'||!canEdit()||saved===null)return;
+    const cur=snap();if(!cur)return;
+    if(cur!==saved){setDirty(true);try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:JSON.parse(cur)}))}catch{}}
+  },1200);
+  const clear=()=>{saved=snap();setDirty(false);try{localStorage.removeItem(KEY)}catch{}};
+  const obs=new MutationObserver(()=>{
+    const t=[document.getElementById('editorStatus')?.textContent||'',document.getElementById('ve-msg')?.textContent||''].join(' ');
+    if(/salvat|aggiornat/i.test(t)&&!/non riuscit|ricordati/i.test(t))clear();
+  });
+  ['editorStatus','ve-msg'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,characterData:true,subtree:true})});
+  setInterval(()=>{
+    if(asked||typeof canEdit!=='function'||!canEdit())return;
+    let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+    if(!d||!d.s)return;
+    asked=true;
+    if(JSON.stringify(d.s)===snap()){localStorage.removeItem(KEY);return}
+    if(confirm('È stata trovata una bozza non salvata. Vuoi ripristinarla?')){
+      window.fzHydrateSettings?.(d.s);saved=null;setTimeout(()=>{saved='__draft__';setDirty(true)},300);
+    }else localStorage.removeItem(KEY);
+  },2000);
+  document.querySelectorAll('button:not([aria-label])').forEach(b=>{
+    const t=(b.textContent||'').trim();if(!t&&b.title)b.setAttribute('aria-label',b.title);
+  });
 })();
