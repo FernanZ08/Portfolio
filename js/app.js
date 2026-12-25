@@ -2722,7 +2722,7 @@ function lbSampleWork(w){
   const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.fetchPriority='low';
   im.onload=()=>{
     try{
-      const cols=42,rows=Math.max(8,Math.min(58,Math.round(cols*im.naturalHeight/im.naturalWidth)));
+      const cols=64,rows=Math.max(10,Math.min(84,Math.round(cols*im.naturalHeight/im.naturalWidth)));
       const cv=document.createElement('canvas');cv.width=cols;cv.height=rows;
       const cx=cv.getContext('2d',{willReadFrequently:true});
       cx.drawImage(im,0,0,cols,rows);
@@ -2737,6 +2737,32 @@ function lbPreSample(){
   if(!works.length)return;
   [cur-1,cur,cur+1].forEach(i=>lbSampleWork(works[(i+works.length)%works.length]));
 }
+/* Sprite di polvere pre-renderizzati (punto morbido o scia orizzontale),
+   tinta quantizzata e riusata: drawImage costa molto meno di arc+fill
+   per granello e niente shadowBlur, cosi' resta fluido anche su mobile. */
+const lbSpriteCache=new Map();
+function lbDustSprite(R,G,B,shape){
+  const key=((R>>4)<<8)|((G>>4)<<4)|(B>>4)|((shape?1:0)<<12);
+  let spr=lbSpriteCache.get(key);
+  if(spr)return spr;
+  if(lbSpriteCache.size>600)lbSpriteCache.clear();
+  spr=document.createElement('canvas');spr.width=spr.height=32;spr._k=key;
+  const cx=spr.getContext('2d');
+  cx.translate(16,16);
+  if(shape)cx.scale(1,.36); /* scia allungata nel verso del volo */
+  const gr=cx.createRadialGradient(0,0,0,0,0,16);
+  const c=`${(R&0xf0)+8},${(G&0xf0)+8},${(B&0xf0)+8}`;
+  gr.addColorStop(0,`rgba(${c},1)`);
+  gr.addColorStop(.55,`rgba(${c},.55)`);
+  gr.addColorStop(1,`rgba(${c},0)`);
+  cx.fillStyle=gr;
+  cx.beginPath();cx.arc(0,0,16,0,6.283);cx.fill();
+  lbSpriteCache.set(key,spr);
+  return spr;
+}
+/* Granelli di polvere fini e irregolari: posizioni casuali (niente
+   griglia), raggi e alfa molto variabili, qualche scia allungata.
+   I colori restano quelli reali dell'opera campionata. */
 function lbParticlesFor(w,rect,cap){
   const s=lbSampleCache.get(w.src);
   let cols,rows,get;
@@ -2744,26 +2770,34 @@ function lbParticlesFor(w,rect,cap){
     cols=s.cols;rows=s.rows;
     get=(c,r)=>{const i=(r*cols+c)*4;return[s.data[i],s.data[i+1],s.data[i+2],s.data[i+3]/255]};
   }else{
-    /* Fallback: variazioni del colore dominante dell'opera */
     const base=fzDomCache[w.src]||[200,162,74];
-    cols=34;rows=Math.max(10,Math.min(52,Math.round(cols*rect.height/Math.max(1,rect.width))));
+    cols=48;rows=Math.max(12,Math.min(72,Math.round(cols*rect.height/Math.max(1,rect.width))));
     get=(c,r)=>{
       const t=((c*7+r*13+c*r)%11)/10,f=.45+t*.85;
       return[Math.min(255,base[0]*f+36*t),Math.min(255,base[1]*f+30*t),Math.min(255,base[2]*f+22*t),1];
     };
   }
-  const stride=Math.max(1,Math.ceil(Math.sqrt(cols*rows/cap)));
-  const cell=Math.max(rect.width/cols,rect.height/rows)*stride;
+  const k=Math.min(1.25,Math.max(.65,rect.width/430));
   const parts=[];
-  for(let r=0;r<rows;r+=stride)for(let c=0;c<cols;c+=stride){
-    const[R,G,B,A]=get(c,r);
+  for(let n=0,tries=0;n<cap&&tries<cap*3;tries++){
+    const u=Math.random(),v=Math.random();
+    const[R,G,B,A]=get(Math.min(cols-1,u*cols|0),Math.min(rows-1,v*rows|0));
     if(A<.15)continue;
+    /* Quasi nero su fondo scuro: quasi invisibile, diradalo */
+    if(R*.3+G*.59+B*.11<20&&Math.random()<.72)continue;
+    const shape=Math.random()<.3?1:0;
     parts.push({
-      x:rect.left+(c+.5)/cols*rect.width,
-      y:rect.top+(r+.5)/rows*rect.height,
-      col:`rgb(${R|0},${G|0},${B|0})`,a:A,cell,u:c/cols,seed:Math.random()
+      x:rect.left+u*rect.width,
+      y:rect.top+v*rect.height,
+      spr:lbDustSprite(R,G,B,shape),shape,
+      a:A*(.38+.62*Math.random()),
+      rad:(.5+Math.pow(Math.random(),2.4)*2.1)*k,
+      u,seed:Math.random()
     });
+    n++;
   }
+  /* Raggruppa per sprite: meno cambi di sorgente a ogni fotogramma */
+  parts.sort((a,b)=>a.spr===b.spr?0:(a.spr._k||0)-(b.spr._k||0));
   return parts;
 }
 function lbPageEls(){
@@ -2839,14 +2873,16 @@ function lbStartDissolve(oldWork,oldRect,dir,newRect,oldSolid){
   lbDissolveCancel();
   const{cv}=lbPageEls();
   const stageW=lbStage.clientWidth||innerWidth,stageH=lbStage.clientHeight||innerHeight;
-  const dpr=Math.min(1.5,devicePixelRatio||1);
+  const dpr=innerWidth<640?1:Math.min(1.25,devicePixelRatio||1);
   cv.width=stageW*dpr;cv.height=stageH*dpr;cv.hidden=false;
-  const cap=innerWidth<640?620:850;
+  const cap=innerWidth<640?460:720;
   const wave=p=>(dir>0?p.u:1-p.u);
   const oldP=lbParticlesFor(oldWork,oldRect,cap).map(p=>({...p,
-    delay:wave(p)*240,dist:90+p.seed*180,rise:6+Math.random()*30}));
+    delay:wave(p)*200+Math.random()*140,dist:70+p.seed*240,
+    rise:(Math.random()-.35)*76,swirl:2+Math.random()*7,freq:.008+Math.random()*.02}));
   const newP=lbParticlesFor(works[cur],newRect,cap).map(p=>({...p,
-    delay:150+wave(p)*220,ox:dir*(55+Math.random()*140),oy:(Math.random()-.5)*80}));
+    delay:120+wave(p)*180+Math.random()*140,
+    ox:dir*(40+Math.random()*175),oy:(Math.random()-.5)*115}));
   lbImg.style.opacity='0';
   document.body.classList.add('fz-dissolving');
   const D={cv,ctx:cv.getContext('2d'),dpr,oldP,newP,dir,oldSolid,t0:performance.now(),raf:0};
@@ -2858,35 +2894,32 @@ function lbStartDissolve(oldWork,oldRect,dir,newRect,oldSolid){
     const el=t-D.t0,{ctx}=D;
     ctx.setTransform(D.dpr,0,0,D.dpr,0,0);
     ctx.clearRect(0,0,stageW,stageH);
-    /* Nuova opera: granelli che convergono e crescono fino a coprire */
-    const outFade=1-smooth((el-680)/200);
+    /* Nuova opera: polvere che converge e cresce fino a ricomporsi */
+    const outFade=1-smooth((el-700)/180);
     if(outFade>0)for(const p of D.newP){
-      const k=clamp01((el-p.delay)/620);if(k<=0)continue;
+      const k=clamp01((el-p.delay)/560);if(k<=0)continue;
       const e=1-Math.pow(1-k,3);
-      ctx.globalAlpha=p.a*Math.min(1,k*2.4)*outFade;
-      ctx.fillStyle=p.col;
-      ctx.beginPath();
-      ctx.arc(p.x+p.ox*(1-e),p.y+p.oy*(1-e),Math.max(.1,p.cell*.68*(.22+.78*e)),0,6.283);
-      ctx.fill();
+      const r=p.rad*2.3*(.3+.7*e),w=p.shape?r*2.6:r*2;
+      ctx.globalAlpha=p.a*Math.min(1,k*2.6)*outFade;
+      ctx.drawImage(p.spr,p.x+p.ox*(1-e)-w/2,p.y+p.oy*(1-e)-r,w,r*2);
     }
-    /* Vecchia opera: granelli che volano via, sempre piu' piccoli */
+    /* Vecchia opera: polvere che vola via, sempre piu' fine e rada */
     const inFade=smooth(el/170);
     for(const p of D.oldP){
-      const k=clamp01((el-p.delay)/600);if(k>=1)continue;
+      const k=clamp01((el-p.delay)/620);if(k>=1)continue;
       const e=k*k;
+      const r=Math.max(.12,p.rad*2.3*Math.pow(1-k,.8)),w=p.shape?r*2.6:r*2;
       ctx.globalAlpha=p.a*(1-k*k)*inFade;
-      ctx.fillStyle=p.col;
-      ctx.beginPath();
-      ctx.arc(p.x-D.dir*p.dist*e,
-        p.y-p.rise*e+Math.sin(el/90+p.seed*6.28)*3*k,
-        Math.max(.1,p.cell*.68*Math.pow(1-k,.75)),0,6.283);
-      ctx.fill();
+      ctx.drawImage(p.spr,
+        p.x-D.dir*p.dist*e-w/2,
+        p.y-p.rise*e+Math.sin(el*p.freq+p.seed*6.28)*p.swirl*k-r,
+        w,r*2);
     }
     ctx.globalAlpha=1;
     /* Foto vecchia solida svanisce mentre i granelli prendono il suo
        posto; foto nuova solida emerge quando i suoi granelli coprono */
     if(D.oldSolid)D.oldSolid.style.opacity=String(1-smooth(el/230));
-    lbImg.style.opacity=String(smooth((el-650)/210));
+    lbImg.style.opacity=String(smooth((el-540)/240));
     if(el<900)D.raf=requestAnimationFrame(tick);
     else lbDissolveCancel();
   };
