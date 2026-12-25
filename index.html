@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225z5"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225z5">
+<script src="js/boot.js?v=20261225z6"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225z6">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -151,7 +151,7 @@ Sketch Works</h1>
                   <div class="nw-dropzone-top">
                     <button class="nw-dropzone-pick" type="button" data-pick-file="newImage" title="Seleziona o trascina immagini (JPG, PNG, WebP, GIF · max 50 MB)" aria-label="Seleziona o trascina immagini (JPG, PNG, WebP, GIF, max 50 MB)"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button>
                   </div>
-                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-required="true" hidden>
+                  <input id="newImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.mov,.m4v" multiple aria-required="true" hidden>
                   <div class="upload-preview" id="uploadPreview" aria-label="Anteprima file selezionati"></div>
                 </div>
 
@@ -212,7 +212,7 @@ Sketch Works</h1>
               <button class="editor-button" type="button" id="featuredAddBtn">Aggiungi</button>
             </div>
             <div class="nw-toolbar">
-              <button class="nw-dropzone-pick" type="button" data-pick-file="featuredUploadInput" title="Seleziona immagini per evidenza" aria-label="Seleziona immagini per evidenza"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button><input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza" hidden>
+              <button class="nw-dropzone-pick" type="button" data-pick-file="featuredUploadInput" title="Seleziona immagini per evidenza" aria-label="Seleziona immagini per evidenza"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button><input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.mov,.m4v" multiple aria-label="Carica nuove opere in evidenza" hidden>
               <button class="editor-button primary" type="button" id="featuredUploadBtn">Carica in evidenza</button>
             </div>
             <p class="editor-status" id="featuredStatus" role="status" aria-live="polite"></p>
@@ -388,6 +388,7 @@ Sketch Works</h1>
   <div id="lbProcessRail" class="lb-processo-rail" hidden aria-label="Processo"></div>
   <div class="lb-stage">
     <img id="lbImg" src="" alt="">
+    <video id="lbVideo" controls playsinline preload="metadata" hidden></video>
     <button id="editOpenedWork" class="editor-button" type="button" hidden>Modifica immagine</button>
   </div>
   <div class="bar">
@@ -415,6 +416,7 @@ Sketch Works</h1>
 
 <div id="pres" hidden role="dialog" aria-modal="true" aria-label="Presentazione">
   <img id="presImg" src="" alt="">
+  <video id="presVideo" controls playsinline preload="metadata" hidden></video>
   <div id="presCaption"></div>
   <div class="pres-bar">
     <button type="button" id="presPrev" aria-label="Precedente">‹</button>
@@ -425,9 +427,9 @@ Sketch Works</h1>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225z5"></script>
+<script src="js/app.js?v=20261225z6"></script>
 
 
-<script src="js/ui-effects.js?v=20261225z5" defer></script>
+<script src="js/ui-effects.js?v=20261225z6" defer></script>
 </body>
 </html>
