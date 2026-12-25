@@ -119,8 +119,8 @@ function buildFan(list){
 /* Ventaglio stabile: niente rimescolamento periodico (faceva saltare le cinque anteprime in alto e ripartire fanIn). Resta solo il galleggiamento fanFloat. */
 
 const hd=$('header');
-hd?.addEventListener('pointermove',e=>{const r=hd.getBoundingClientRect();fan.style.setProperty('--mx',(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));fan.style.setProperty('--my',(((e.clientY-r.top)/r.height-.5)*2).toFixed(2))});
-hd?.addEventListener('pointerleave',()=>{fan.style.setProperty('--mx',0);fan.style.setProperty('--my',0)});
+hd?.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hd.getBoundingClientRect();fan.style.setProperty('--mx',(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));fan.style.setProperty('--my',(((e.clientY-r.top)/r.height-.5)*2).toFixed(2))});
+hd?.addEventListener('pointerleave',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;fan.style.setProperty('--mx',0);fan.style.setProperty('--my',0)});
 
 const feat=mk('section','feat','feat');feat.hidden=true;
 feat.innerHTML='<h2 class="big">Opere in evidenza</h2><div class="feat-track" id="featTrack" tabindex="0"></div><button type="button" class="feat-label" id="featLabel"></button><div class="feat-dots" id="featDots" aria-hidden="true"></div>';
