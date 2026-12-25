@@ -2171,3 +2171,29 @@ html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
 #lb .bar{margin-top:8px}
 #lb .bar #prev,#lb .bar #next{top:15px}
 @media(max-width:640px){#lbTitle{font-size:17px;min-height:27px}#lb .bar #prev,#lb .bar #next{top:13.5px}}
+
+/* z45 locale: jelly slide-down reveal per sezione.
+   Ogni area entra dall'alto scivolando giu' con squash/stretch
+   elastico (果冻), una volta sola, quando entra in vista scorrendo.
+   Solo transform/opacity; #grid (altissimo) usa variante morbida
+   per non comprimere migliaia di px. Reduced-motion: boot non
+   aggiunge .fz-jelly, tutto visibile subito. Editor: mai nascosto. */
+html.fz-jelly :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView):not(.fz-jelly-in){opacity:0!important;transform:translate3d(0,-42px,0) scale(1.015,.92);transform-origin:50% 0}
+.fz-jelly-in{transform-origin:50% 0;animation:fzJellyIn .85s cubic-bezier(.22,1.4,.36,1) var(--fz-jd,0ms) both;will-change:transform,opacity}
+#grid.fz-jelly-in{animation-name:fzJellySoft}
+.fz-jelly-done{animation:none;will-change:auto;opacity:1;transform:none}
+@keyframes fzJellyIn{
+ 0%{opacity:0;transform:translate3d(0,-42px,0) scale(1.015,.92)}
+ 45%{opacity:1;transform:translate3d(0,7px,0) scale(.992,1.035)}
+ 65%{transform:translate3d(0,-4px,0) scale(1.005,.985)}
+ 82%{transform:translate3d(0,2px,0) scale(.998,1.012)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1,1)}}
+@keyframes fzJellySoft{
+ 0%{opacity:0;transform:translate3d(0,-30px,0) scale(1.004,.996)}
+ 50%{opacity:1;transform:translate3d(0,5px,0) scale(.999,1.004)}
+ 75%{transform:translate3d(0,-2px,0) scale(1,1)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1,1)}}
+body.ve :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView){opacity:1!important;transform:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ html.fz-jelly :is(header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView){opacity:1!important;transform:none!important}
+ .fz-jelly-in{animation:none}}

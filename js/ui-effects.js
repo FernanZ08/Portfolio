@@ -344,8 +344,29 @@ const motionIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.
 function watchMotion(){if(!motionIO)return;document.querySelectorAll('.fan,.showcase,.category-preview').forEach(el=>{if(!el.dataset.fzWatched){el.dataset.fzWatched='1';motionIO.observe(el)}})}
 function markScrollable(){[track,$('#filters'),$('#pageNav'),stk].forEach(el=>{if(el)el.classList.toggle('fz-scrollable',el.scrollWidth>el.clientWidth+8)})}
 addEventListener('resize',markScrollable);
+
+/* Jelly slide-down per sezione: osserva le aree, rivela una volta
+   quando entrano in vista (anche quelle gia' visibili al load,
+   con piccolo stagger). Nascoste (anni/percorso/pagina) partono
+   quando vengono mostrate. */
+window.__fzJelly=1;
+const jellyIO=(!reduce&&'IntersectionObserver' in window)?new IntersectionObserver(es=>{
+  let n=0;
+  es.forEach(e=>{if(!e.isIntersecting)return;jellyIO.unobserve(e.target);
+    e.target.style.setProperty('--fz-jd',Math.min(n++*70,350)+'ms');
+    e.target.classList.add('fz-jelly-in');
+    setTimeout(()=>e.target.classList.add('fz-jelly-done'),1400)});
+},{rootMargin:'0px 0px -8% 0px',threshold:0}):null;
+function jelly(){
+  const els=document.querySelectorAll('header .wrap,#feat,#filters,.gallery-toolbar,.showcase,.block-preview-list,#percorso,#grid,#about,#cta,footer .wrap,#anniView,#pageView');
+  els.forEach(el=>{
+    if(el.dataset.fzJelly)return;el.dataset.fzJelly='1';
+    if(reduce||!jellyIO){el.classList.add('fz-jelly-in','fz-jelly-done');return}
+    jellyIO.observe(el);
+  });
+}
 function sync(){
-  meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
+  meta();syncAbout();syncCta();jelly();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
   if(body.classList.contains('cat-view')&&!body.classList.contains('ve'))return
   const fanCur=fanIds.map(id=>works.find(w=>w.id===id)).filter(Boolean);
   if(fanCur.length<Math.min(5,works.length)&&!fanDrag){

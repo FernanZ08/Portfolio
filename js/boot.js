@@ -4,6 +4,10 @@
      (fz-load-t/fz-load-g in CSS) finche' non sono applicati quelli veri:
      subito dalla cache locale, oppure dal DB alla prima visita. */
   d.classList.add('fz-load-t','fz-load-g');
+  /* Jelly reveal sezioni: stato iniziale da CSS fin dal primo frame
+     (niente flash), ui-effects osserva e rivela scorrendo. Se
+     ui-effects non parte entro 4s, rimuovi e mostra tutto. */
+  try{if(!matchMedia('(prefers-reduced-motion:reduce)').matches){d.classList.add('fz-jelly');setTimeout(()=>{if(!window.__fzJelly)d.classList.remove('fz-jelly')},4000)}}catch(e){}
   window.fzReady=k=>d.classList.remove(k);
   setTimeout(()=>{window.fzReady('fz-load-t');window.fzReady('fz-load-g')},4000);
   let s=null;
