@@ -507,7 +507,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z36';
+    sc.src='js/visual-editor.js?v=20261225z39';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -616,7 +616,7 @@ function applyCatView(){
   if(!applyCatView._chip)applyCatView._chip=chipKey;
 }
 let homeScrollY=0,catDeepLinkScrolled=false;
-function scrollToCatView(){const bar=document.getElementById(currentAnniView?'anniViewBar':currentPageView?'pageViewBar':'catViewBar');if(bar&&!document.body.classList.contains('ve'))requestAnimationFrame(()=>bar.scrollIntoView({block:'start',behavior:'instant'}))}
+function scrollToCatView(){if(document.body.classList.contains('ve'))return;requestAnimationFrame(()=>{if(currentPageView){const bar=document.getElementById('pageViewBar');if(bar)bar.scrollIntoView({block:'start',behavior:'instant'})}else window.scrollTo({top:0,behavior:'instant'})})} /* anni/categoria: titolo FernanZ visibile in alto */
 let fzCatSwapGen=0,fzCatSwapPending=null;
 function syncCatViewFromHash(){
   if(operaFromHash()){
@@ -1145,7 +1145,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z36';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z39';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1983,7 +1983,7 @@ function renderLbMeta(w){
         b.onclick=e=>{e.stopPropagation();
           rail.querySelectorAll('.lb-processo-thumb').forEach(x=>x.classList.remove('on'));b.classList.add('on');
           lbProcessIdx=i===all.length-1?-1:i;
-          lbPageAbort();window.fzFlipCancel?.();resetLbImageScale();showLbMedia(s.src);
+          lbSizeLock=null;lbPageAbort();window.fzFlipCancel?.();resetLbImageScale();showLbMedia(s.src);
           cap.hidden=!s.label;cap.textContent=s.label;
           b.scrollIntoView({block:'nearest',behavior:'smooth'});
         };
@@ -2148,6 +2148,7 @@ function pauseLbVideo(){if(lbVideo&&!lbVideo.hidden)lbVideo.pause?.()}
 let cur=0;
 const LB_MIN=1,LB_MAX=6;
 let lbScale=1,lbTx=0,lbTy=0,lbBaseW=0,lbBaseH=0;
+let lbSizeLock=null; /* {id,w,h} rettangolo di atterraggio paging: niente salto */
 const lbPointers=new Map();
 let lbGesture=null,lbLastTap={t:0,x:0,y:0};
 
@@ -2160,6 +2161,12 @@ function lbMeasure(){
      rettangolo stage-fit, cosi' lo scambio non fa saltare la dimensione */
   const k=Math.min(sw*.96/nw,sh/nh);
   lbBaseW=nw*k;lbBaseH=nh*k;
+  if(lbSizeLock&&works[cur]&&works[cur].id===lbSizeLock.id){
+    /* Atterraggio paging: stessa misura della vicina in arrivo.
+       Solo riduci se il nuovo palco e' piu' basso (niente crop). */
+    const cap=Math.min(1,sw*.96/lbSizeLock.w,sh/lbSizeLock.h);
+    lbBaseW=lbSizeLock.w*cap;lbBaseH=lbSizeLock.h*cap;
+  }
   /* Alone stessa forma dell'immagine: verticale per i ritratti,
      orizzontale per le orizzontali (raggi ellisse in CSS). */
   if(lbImg.naturalWidth){lbImg.style.width=lbBaseW+'px';lbImg.style.height=lbBaseH+'px'}
@@ -2216,6 +2223,16 @@ function showLb(dir=0,opts={}){
   if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.();lb.classList.remove('lb-fade-in');void lb.offsetWidth;lb.classList.add('lb-fade-in');setTimeout(()=>lb.classList.remove('lb-fade-in'),240)}
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
+  /* Chrome PRIMA della misura immagine: titolo/descrizione/meta
+     cambiano l'altezza del palco; misurare prima e aggiornare dopo
+     faceva ingrandire l'immagine di colpo allo swap originale. */
+  lbTitle.textContent=w.title||'';
+  lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
+  const metaParts=[metaFor(w).anno,w.tag,w.note_tag||''].filter(Boolean);
+  if(lbTagMeta){lbTagMeta.hidden=!metaParts.length;lbTagMeta.textContent=metaParts.join(' · ')}
+  countEl.textContent=`${lbPos()+1} / ${lbList().length}`;
+  lbDescription.textContent=w.description||'';
+  renderLbMeta(w);
   showLbMedia(w.src,{flip:true,fromPage:opts.fromPage});
   const gen=lbGen;
   /* Vicini precaricati+decodificati in idle (1600w poi originale,
@@ -2225,13 +2242,7 @@ function showLb(dir=0,opts={}){
     const run=()=>{if(gen===lbGen)lbPreloadNeighbors()};
     if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else run();
   },250);
-  lbTitle.textContent=w.title||'';
-  lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
-  const metaParts=[metaFor(w).anno,w.tag,w.note_tag||''].filter(Boolean);
-  if(lbTagMeta){lbTagMeta.hidden=!metaParts.length;lbTagMeta.textContent=metaParts.join(' · ')}
-  countEl.textContent=`${lbPos()+1} / ${lbList().length}`;
-  lbDescription.textContent=w.description||'';
-  renderLbMeta(w);if(!isVideoSrc(w.src))window.fzHotspots?.(w);
+  if(!isVideoSrc(w.src))window.fzHotspots?.(w);
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
     history.replaceState(null,'','#opera/'+encodeURIComponent(w.id));
@@ -2268,6 +2279,7 @@ function openLb(i,opts={}){
     if(!opts.fromHash){history.pushState(null,'','#opera/'+encodeURIComponent(w.id));lbPushed=true}
     else lbPushed=false;
   }
+  if(!lb.classList.contains('open'))lbSizeLock=null;
   const wasOpen=lb.classList.contains('open');
   window.__fzOpening=!wasOpen;
   lb.classList.add('open');lb.removeAttribute('aria-hidden');document.body.style.overflow='hidden';showLb();
@@ -2336,6 +2348,7 @@ function lbPageStart(dir,target){
   const size=()=>{
     if(!lbPage||lbPage.img!==img||!img.naturalWidth)return;
     const f=lbFitSize(img.naturalWidth,img.naturalHeight);
+    if(lbPage)lbPage.fit=f;
     img.style.width=f.w+'px';img.style.height=f.h+'px';
     img.style.left=((stageW-f.w)/2+cx)+'px';img.style.top=((stageH-f.h)/2+cy)+'px';
     img.style.visibility='visible';
@@ -2406,7 +2419,9 @@ function lbPageCommit(vel=0){
   lbPageAnimateTo(-dir*pageW,dur,()=>{
     if(lbPage!==P)return;
     cur=target;
+    const fit=P.fit;
     lbPageCleanup();
+    lbSizeLock=fit&&works[target]?{id:works[target].id,w:fit.w,h:fit.h}:null;
     showLb(0,{instantThumbs:true,fromPage:true});
     resetLbImageScale();
   });
@@ -2433,7 +2448,7 @@ function lbGoTo(target){
     if(target===cur)return;
   }
   const dir=lbList().indexOf(target)>lbPos()?1:-1; /* direzione nell'ambito (Anni puo' differire dalla galleria) */
-  if(!lbCanPage(target)){cur=target;showLb(dir);return}
+  if(!lbCanPage(target)){lbSizeLock=null;cur=target;showLb(dir);return}
   window.fzFlipCancel?.();
   if(lbPageStart(dir,target))lbPageCommit();
   else{cur=target;showLb(dir)}
@@ -2577,7 +2592,7 @@ function lbPointerEnd(e){
 lbStage.addEventListener('pointerup',lbPointerEnd);
 lbStage.addEventListener('pointercancel',lbPointerEnd);
 lbImg.addEventListener('click',e=>e.stopPropagation());
-addEventListener('resize',()=>{if(lb.classList.contains('open')){lbMeasure();lbPaint()}});
+addEventListener('resize',()=>{if(lb.classList.contains('open')){lbSizeLock=null;lbMeasure();lbPaint()}});
 
 editOpenedWork.onclick=()=>{
   const i=works.findIndex(w=>w.id===editOpenedWork.dataset.workId);
@@ -2926,7 +2941,7 @@ else {
   lbStage.addEventListener('pointercancel',lensEnd);
 })();
 
-/* Pesca una carta — riscritta da zero (z36).
+/* Pesca una carta — riscritta da zero (z36, Mescola pesca nuove z37).
    Un solo stato, solo transizioni CSS transform/opacity:
    chiuso -> ventaglio -> Mescola -> ventaglio -> scelta -> rivelata.
    Niente WAAPI, niente fill, niente decorazioni animate:
@@ -2989,15 +3004,20 @@ else {
   }
 
   /* --- Scelta opere + pre-decodifica in idle --- */
-  function pickThree(){
+  function pickThree(exclude){
+    /* Mescola/Pesca devono pescare 3 opere NUOVE: escludi quelle
+       gia' sul tavolo (se il mazzo basta), altrimenti riempi. */
     const pool=works.filter(w=>w&&w.src&&!isVideoSrc(w.src));
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-    return pool.slice(0,3).map(w=>({w,thumb:thumbFor(w),land:false}));
+    const ex=new Set(exclude||[]),fresh=pool.filter(w=>!ex.has(w.id));
+    const chosen=(fresh.length>=3?fresh:pool).slice(0,3);
+    return chosen.map(w=>({w,thumb:thumbFor(w),land:false}));
   }
+  const currentIds=()=>picks.map(w=>w&&w.id).filter(Boolean);
   function prepareNext(){
     if(next||preparing||!works.length)return;preparing=true;
     const go=()=>{
-      const cand=pickThree();
+      const cand=pickThree(currentIds());
       Promise.all(cand.map(c=>new Promise(res=>{
         const im=new Image();im.decoding='async';
         const done=()=>{c.land=im.naturalWidth>im.naturalHeight;res()};
@@ -3009,7 +3029,13 @@ else {
   }
   function takeNext(){
     const cand=next;next=null;
-    return cand&&cand.length&&cand.every(c=>works.some(w=>w.id===c.w.id&&w.src===c.w.src))?cand:pickThree();
+    const cur=new Set(currentIds());
+    const poolN=works.filter(w=>w&&w.src&&!isVideoSrc(w.src)).length;
+    const valid=cand&&cand.length&&cand.every(c=>works.some(w=>w.id===c.w.id&&w.src===c.w.src));
+    /* se la mano preparata ripete carte gia' sul tavolo e il mazzo
+       permette 3 nuove, scartala e pesca davvero nuove */
+    if(valid&&!(poolN-cur.size>=3&&cand.some(c=>cur.has(c.w.id))))return cand;
+    return pickThree(currentIds());
   }
 
   /* --- Contenuti sulle carte (sempre a dorso in su) --- */
@@ -3052,7 +3078,10 @@ else {
     loadDeal(takeNext());setFan([0,1,2]);
     stage.classList.remove('is-revealed');stage.classList.add('is-pile');
     if(instant){void stage.offsetWidth;stage.classList.remove('is-pile');state='fan'}
-    else{await wait(340);if(my!==run)return;stage.classList.remove('is-pile');state='fan'}
+    else{await wait(340);if(my!==run)return;
+      stage.classList.add('is-dealing');stage.classList.remove('is-pile');
+      await wait(620);if(my!==run)return;
+      stage.classList.remove('is-dealing');state='fan'}
     prepareNext();
   }
 
@@ -3075,7 +3104,13 @@ else {
     cards[top].classList.remove('is-under');
     await wait(300+carteCfg().pileMs/2);if(my!==run)return;
     const slots=[];slots[top]=0;slots[others[0]]=1;slots[others[1]]=2;
-    setFan(slots);toFan();
+    /* distribuzione scaglionata dal mazzo: si vede che sono
+       3 carte nuove pescate, non le stesse riordinate */
+    stage.classList.add('is-dealing');
+    setFan(slots);stage.classList.remove('is-pile');
+    await wait(620);if(my!==run)return;
+    stage.classList.remove('is-dealing');
+    toFan();
     prepareNext();
   }
 
@@ -3108,7 +3143,7 @@ else {
   function close(){
     run++;state='closed';
     ov.hidden=true;document.body.classList.remove('fzc-open');
-    stage.classList.remove('is-pile','is-revealed');
+    stage.classList.remove('is-pile','is-revealed','is-dealing');
     cards.forEach((c,i)=>{c.className='fzc';c.dataset.slot=i;c.style.zIndex=''});
     hint.textContent='Scegli una carta';again.textContent='Mescola';
     if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow='';
