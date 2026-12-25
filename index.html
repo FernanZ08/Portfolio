@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"FernanZ","email":"Fernandozhiyu.zhu@gmail.com","description":"Portfolio personale di illustrazioni e sketch di FernanZ"}</script>
-<script src="js/boot.js?v=20261225c"></script>
-<link rel="stylesheet" href="css/main.css?v=20261225c">
+<script src="js/boot.js?v=20261225d"></script>
+<link rel="stylesheet" href="css/main.css?v=20261225d">
 </head>
 <body>
 <a class="skip" href="#main">Vai alla galleria</a>
@@ -72,7 +72,40 @@ Sketch Works</h1>
     <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
 
     <div id="editorTools" hidden>
-      <p class="manager-note" id="roleNote"></p>
+      <p class="manager-note" id="roleNote" hidden></p>
+      <div id="adminHome" aria-label="Funzioni di gestione">
+        <p class="admin-group-title">Contenuti</p>
+        <div class="admin-grid">
+          <button class="admin-tile " type="button" data-admin-go="images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span>Opere</span></button>
+          <button class="admin-tile " type="button" data-admin-go="images" data-admin-scroll=".nw-cat-stack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l9 9-7 7-9-9Z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg><span>Categorie</span></button>
+          <button class="admin-tile " type="button" data-admin-go="site" data-admin-sub="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Testi &amp; Contatti</span></button>
+          <button class="admin-tile" type="button" data-admin-go="images" data-admin-scroll="#featuredCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg><span>Evidenza</span></button>
+          <button class="admin-tile " type="button" data-admin-go="site" data-admin-sub="blocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg><span>Finestre</span></button>
+        </div>
+        <p class="admin-group-title">Aspetto</p>
+        <div class="admin-grid">
+          <button class="admin-tile " type="button" data-admin-go="site" data-admin-sub="appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c4 0 9-2.5 9-7"/></svg><span>Layout &amp; Colori</span></button>
+          <button class="admin-tile " type="button" id="adminVeTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 9.5-9.5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7ZM19 11l.5 1.2 1.2.5-1.2.5L19 14.4l-.5-1.2-1.2-.5 1.2-.5Z"/></svg><span>Editor visuale</span></button>
+          <button class="admin-tile " type="button" id="adminBgTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16c3-4 6-4 9 0s6 4 9 0"/></svg><span>Sfondo pagina</span></button>
+        </div>
+        <p class="admin-group-title">Utenti</p>
+        <div class="admin-grid">
+          <button class="admin-tile " type="button" data-admin-go="users" id="adminUsersTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.9c1.6.8 2.5 2.4 2.5 5.1"/></svg><span>Utenti</span></button>
+        </div>
+        <p class="admin-group-title">Altro</p>
+        <div class="admin-grid">
+          <button class="admin-tile " type="button" data-site-action="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Anteprima</span></button>
+          <button class="admin-tile " type="button" data-site-action="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg><span>Esporta JSON</span></button>
+          <button class="admin-tile " type="button" data-site-action="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5M4 20h16"/></svg><span>Importa JSON</span></button>
+          <button class="admin-tile primary" type="button" data-site-action="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v14H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span>Salva sito</span></button>
+          <button class="admin-tile " type="button" id="adminLogoutTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg><span>Esci</span></button>
+        </div>
+      </div>
+      <div id="adminBackBar" hidden>
+        <button class="admin-back" type="button" id="adminBackBtn">‹ Tutte le funzioni</button>
+        <span id="adminSectionTitle"></span>
+      </div>
+
       <nav class="admin-tabs" aria-label="Aree amministrative">
         <button class="admin-tab active" type="button" data-admin-tab="site"><span aria-hidden="true">⌘</span><span>Modifica sito</span></button>
         <button class="admin-tab" type="button" data-admin-tab="users" id="usersTab"><span aria-hidden="true">◉</span><span>Gestisci utenti</span></button>
@@ -84,7 +117,6 @@ Sketch Works</h1>
           <div class="nw-banner">
             <div>
               <div class="nw-banner-title">Gestione opere &amp; livelli</div>
-              <div class="nw-banner-sub">Elenco a colonna singola stile livelli Procreate: usa ⚙ su ogni opera per le modifiche dettagliate.</div>
             </div>
             <div class="nw-metrics">
               <span class="nw-chip" id="studioWorksCount">0 opere</span>
@@ -158,6 +190,20 @@ Sketch Works</h1>
             </div>
           </div>
 
+          
+          <div class="nw-card" id="featuredCard">
+            <div class="nw-card-head"><span class="nw-card-title">Opere in evidenza</span></div>
+            <div id="featuredList"></div>
+            <div class="nw-toolbar">
+              <select id="featuredAddSelect" aria-label="Opera da aggiungere in evidenza"></select>
+              <button class="editor-button" type="button" id="featuredAddBtn">Aggiungi</button>
+            </div>
+            <div class="nw-toolbar">
+              <input id="featuredUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-label="Carica nuove opere in evidenza">
+              <button class="editor-button primary" type="button" id="featuredUploadBtn">Carica in evidenza</button>
+            </div>
+            <p class="editor-status" id="featuredStatus" role="status" aria-live="polite"></p>
+          </div>
           <div class="nw-card">
             <div class="nw-card-head">
               <span class="nw-card-title">Livelli opere (1 colonna)</span>
@@ -188,7 +234,6 @@ Sketch Works</h1>
       <section class="admin-pane" id="usersPane" data-admin-pane="users" hidden>
         <section class="user-manager" id="userManager" aria-labelledby="userManagerTitle">
           <h3 id="userManagerTitle">Utenti e permessi</h3>
-          <p class="field-hint">Crea gli account in Supabase → Authentication → Users, poi assegna qui il ruolo.</p>
           <div class="user-list" id="userList"></div>
         </section>
       </section>
@@ -272,11 +317,11 @@ Sketch Works</h1>
             <section class="block-manager" aria-labelledby="blockManagerTitle">
               <h3 id="blockManagerTitle">Finestre e contenuti</h3>
               <div class="block-toolbar">
-                <button class="editor-button" type="button" data-add-block="text">+ Testo</button>
-                <button class="editor-button" type="button" data-add-block="image">+ Immagine</button>
-                <button class="editor-button" type="button" data-add-block="video">+ Video</button>
-                <button class="editor-button" type="button" data-add-block="button">+ Pulsante</button>
-                <button class="editor-button" type="button" data-add-block="link">+ Link / Embed</button>
+                <button class="editor-button icon-tile-btn" type="button" data-add-block="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Testo</span></button>
+                <button class="editor-button icon-tile-btn" type="button" data-add-block="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span>Immagine</span></button>
+                <button class="editor-button icon-tile-btn" type="button" data-add-block="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Video</span></button>
+                <button class="editor-button icon-tile-btn" type="button" data-add-block="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h8"/></svg><span>Pulsante</span></button>
+                <button class="editor-button icon-tile-btn" type="button" data-add-block="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg><span>Link</span></button>
                 <button class="editor-button" type="button" data-block-vis="show">Mostra tutte</button>
                 <button class="editor-button" type="button" data-block-vis="hide">Nascondi tutte</button>
                 <button class="editor-button" type="button" id="clearAllBlocks">Svuota finestre</button>
@@ -290,6 +335,7 @@ Sketch Works</h1>
     </div>
   </section>
 
+  <div id="catViewBar" hidden><button class="admin-back" type="button" id="catBackBtn">‹ Home</button><span id="catViewTitle"></span></div>
   <div id="grid"></div>
 </div></main>
 
@@ -326,15 +372,14 @@ Sketch Works</h1>
     <button id="lbZoomBtn" class="editor-button" type="button" title="Ingrandisci / ripristina">100%</button>
     <button id="lbZoomIn" class="editor-button lb-zoom-step" type="button" aria-label="Aumenta zoom" title="Aumenta zoom (+)">+</button>
     <button id="lbZoomReset" class="editor-button" type="button" title="Ripristina vista (0)">Ripristina</button>
-    <span class="lb-hint">Rotella o pizzica per zoomare · doppio tocco/clic · trascina per spostare</span>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="js/app.js?v=20261225c"></script>
+<script src="js/app.js?v=20261225d"></script>
 
-<script src="js/visual-editor.js?v=20261225c"></script>
+<script src="js/visual-editor.js?v=20261225d"></script>
 
-<script src="js/ui-effects.js?v=20261225c"></script>
+<script src="js/ui-effects.js?v=20261225d"></script>
 </body>
 </html>
