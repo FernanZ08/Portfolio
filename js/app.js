@@ -562,7 +562,7 @@ function makeChipsDraggable(el,opts){
   if(!el||el.dataset.fzDrag)return;el.dataset.fzDrag='1';
   const select=Boolean(opts&&opts.select);
   const st=select?fzLiquid(el):null;
-  let down=false,locked=false,sx=0,sy=0,sl=0,moved=false,pid=null,committed=null,preview=null,edgeDir=0,edgeRaf=0,suppressClick=false;
+  let down=false,locked=false,sx=0,sy=0,sl=0,moved=false,pid=null,committed=null,preview=null,edgeDir=0,edgeRaf=0,suppressClick=false,downT=0;
   const chips=()=>[...el.querySelectorAll('button')];
   const nearest=x=>{let best=null,bd=1e9;chips().forEach(c=>{const cx=c.offsetLeft+c.offsetWidth/2,d=Math.abs(cx-x);if(d<bd){bd=d;best=c}});return best};
   const setPreview=c=>{if(c===preview)return;preview=c;chips().forEach(x=>x.classList.toggle('on',x===c))};
@@ -578,7 +578,7 @@ function makeChipsDraggable(el,opts){
   }
   el.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
-    down=true;locked=false;moved=false;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=el.scrollLeft;
+    down=true;locked=false;moved=false;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=el.scrollLeft;downT=performance.now();
     committed=el.querySelector('button.on');preview=null;
     if(st){st.px=e.clientX;const c=e.target.closest('button');if(c)st.tw=c.offsetWidth}
   });
@@ -604,6 +604,17 @@ function makeChipsDraggable(el,opts){
     const wasLocked=locked;down=false;locked=false;pid=null;edgeDir=0;
     el.classList.remove('fz-dragging');
     if(st){st.drag=false;st.tx=null}
+    /* Tap (poco movimento, breve): click esplicito al pointerup.
+       Il click sintetico su #stk (riga fissa, scroll orizzontale,
+       touch-action pan-y) su tablet spesso non arriva al bottone:
+       si poteva solo trascinare la goccia. Qui il tap seleziona
+       subito e il click sintetico successivo viene soppresso,
+       cosi' entrambe le righe si comportano uguale. */
+    if(!cancel&&!wasLocked&&Math.hypot(e.clientX-sx,e.clientY-sy)<12&&performance.now()-downT<700){
+      let c=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!c||!el.contains(c)){const hit=document.elementFromPoint(e.clientX,e.clientY);c=hit&&hit.closest?hit.closest('button'):null}
+      if(c&&el.contains(c)){moved=false;c.click();suppressClick=true;setTimeout(()=>suppressClick=false,400);return}
+    }
     if(select&&wasLocked){
       if(cancel||!preview)restore();
       else{
@@ -2507,6 +2518,38 @@ function lbCancelPending(){
   clearTimeout(showLb._swap);clearTimeout(showLb._swapHard);clearTimeout(showLb._pre);
   document.querySelectorAll('.lb-swap-ov').forEach(o=>o.remove());
 }
+/* Precarica vicini: 1600w (nitida subito) poi originale in idle,
+   bassa priorita', decode fuori dal trascinamento. Cosi' al cambio
+   si atterra gia' nitidi invece di aspettare l'originale dopo.
+   Data-saver/2g: solo miniature. Zoom sempre originale. */
+const lbPreCache=new Map();
+function lbPreloadSrc(src,priority='low'){
+  if(!src||isVideoSrc(src))return null;
+  let e=lbPreCache.get(src);
+  if(e){if(priority==='high')e.img.fetchPriority='high';return e}
+  const img=new Image();img.decoding='async';img.fetchPriority=priority;
+  e={img,ready:false,promise:null};lbPreCache.set(src,e);
+  img.src=src;
+  const done=()=>{e.ready=Boolean(img.complete&&img.naturalWidth>0);return e.ready};
+  e.promise=img.decode?img.decode().then(done).catch(done):new Promise(r=>{img.onload=()=>r(done());img.onerror=()=>r(done())});
+  if(lbPreCache.size>12){for(const k of lbPreCache.keys()){if(k!==src){lbPreCache.delete(k);break}}}
+  return e;
+}
+function lbCachedReady(src){const e=src&&lbPreCache.get(src);return Boolean(e&&e.ready&&e.img.naturalWidth>0)}
+function lbPreloadNeighbors(){
+  if(!lb.classList.contains('open')||works.length<2)return;
+  const conn=navigator.connection,save=Boolean(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')));
+  [cur-1,cur+1].forEach(i=>{
+    const n=works[(i+works.length)%works.length];
+    if(!n||n===works[cur]||isVideoSrc(n.src))return;
+    lbPreloadSrc(thumbSrc(n.src));
+    if(save)return;
+    const large=lbPreloadSrc(largeFor(n));
+    /* Originale solo dopo la 1600w decodificata e se il vicino
+       e' ancora vicino: niente banda rubata all'opera corrente. */
+    large?.promise.then(()=>{if(lb.classList.contains('open')&&(works[cur-1]===n||works[cur+1]===n))lbPreloadSrc(n.src)});
+  });
+}
 /* Media lightbox: immagine (con zoom) o video (controlli nativi, autoplay muto) */
 function showLbMedia(src,opts={}){
   lbCancelPending();const gen=lbGen;
@@ -2525,14 +2568,14 @@ function showLbMedia(src,opts={}){
   }
   lb.classList.remove('lb-video');lbImg.hidden=false;
   if(lbVideo){lbVideo.pause?.();lbVideo.hidden=true;lbVideo.removeAttribute('src');lbVideo.load?.()}
-  lbImg.onload=()=>{if(gen!==lbGen)return;lbMeasure();lbPaint()};
+  lbImg.onload=()=>{if(gen!==lbGen||lbPage)return;lbMeasure();lbPaint()}; /* durante il paging niente measure/paint: resetterebbe il transform del dito */
   const flipThumb=opts.flip&&window.__fzOpening&&window.fzFlipThumb?window.fzFlipThumb():'';
   /* Mai l'originale diretto in navigazione: finche' non e' scaricato il
      browser continua a mostrare l'immagine PRECEDENTE mentre titolo e
      miniature sono gia' cambiati (il bug "resta sulla foto prima").
      Subito la miniatura della nuova opera (di solito in cache da
      galleria/strip), poi l'originale in crossfade quando decodificato. */
-  const immediate=flipThumb||thumbSrc(src);
+  const immediate=flipThumb||(lbCachedReady(src)?src:(w&&src===w.src&&lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(src)));
   lbImg.onerror=()=>{if(gen===lbGen&&lbImg.getAttribute('src')!==src)lbImg.src=src};
   lbImg.src=immediate;lbImg.alt=(w&&w.title)||'';
   if(immediate!==src){
@@ -2540,12 +2583,13 @@ function showLbMedia(src,opts={}){
        FLIP); lo swap avviene appena decodificato e fuori dal volo,
        con timer di sicurezza: mai bloccati sulla miniatura in attesa
        di un idle che non arriva o di un decode che non si risolve. */
-    const pre=new Image();pre.decoding='async';pre.fetchPriority='high';pre.src=src;
+    const pre=lbPreloadSrc(src,'high').img;
     let swapped=false,retried=false;
     const notBefore=flipThumb?Date.now()+560:0; /* mai swap durante il volo FLIP */
     const alive=()=>gen===lbGen&&lb.classList.contains('open')&&lbMediaSrc===src;
     const swap=()=>{
       if(swapped||!alive()||lbImg.getAttribute('src')===src)return;
+      if(lbPage){setTimeout(swap,140);return} /* mai swap originale durante il paging */
       if(Date.now()<notBefore){setTimeout(swap,notBefore-Date.now()+20);return}
       swapped=true;
       const r=lbImg.getBoundingClientRect(),ov=document.createElement('img');
@@ -2555,7 +2599,7 @@ function showLbMedia(src,opts={}){
       requestAnimationFrame(()=>{if(gen===lbGen)ov.style.opacity='1';else ov.remove()});
       setTimeout(()=>{if(alive())lbImg.src=src;ov.remove()},260);
     };
-    const direct=()=>{if(!swapped&&alive()&&lbImg.getAttribute('src')!==src){swapped=true;lbImg.src=src}};
+    const direct=()=>{if(lbPage&&alive()){setTimeout(direct,140);return}if(!swapped&&alive()&&lbImg.getAttribute('src')!==src){swapped=true;lbImg.src=src}};
     const ready=()=>pre.complete&&pre.naturalWidth>0;
     const waitReady=deadline=>{
       if(swapped||!alive())return;
@@ -2657,16 +2701,20 @@ function buildLbThumbs(instant){
   strip.querySelectorAll('.lb-thumb').forEach((t,i)=>t.classList.toggle('on',i===cur));
   const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:instant?'auto':'smooth'});
 }
-function showLb(dir=0){
+function showLb(dir=0,opts={}){
   const w=works[cur];if(!w)return;
   if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.();lb.classList.remove('lb-fade-in');void lb.offsetWidth;lb.classList.add('lb-fade-in');setTimeout(()=>lb.classList.remove('lb-fade-in'),240)}
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
   showLbMedia(w.src,{flip:true});
   const gen=lbGen;
-  /* Precarica solo le MINIATURE vicine (quelle mostrate subito al cambio):
-     precaricare gli originali rubava banda all'opera corrente. */
-  clearTimeout(showLb._pre);showLb._pre=setTimeout(()=>{if(gen!==lbGen)return;[cur-1,cur+1].forEach(i=>{const n=works[(i+works.length)%works.length];if(n&&n!==w&&!isVideoSrc(n.src)){const p=new Image();p.fetchPriority='low';p.decoding='async';p.src=thumbSrc(n.src)}})},700);
+  /* Vicini precaricati+decodificati in idle (1600w poi originale,
+     bassa priorita'): il cambio atterra nitido, decode mai nel drag. */
+  clearTimeout(showLb._pre);showLb._pre=setTimeout(()=>{
+    if(gen!==lbGen)return;
+    const run=()=>{if(gen===lbGen)lbPreloadNeighbors()};
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:900});else run();
+  },250);
   fzDomColor(w,col=>{if(gen!==lbGen||works[cur]!==w)return;const c=col||[200,162,74];lb.style.setProperty('--wr',c[0]);lb.style.setProperty('--wg',c[1]);lb.style.setProperty('--wb',c[2]);lb.classList.toggle('dom-on',Boolean(col))});
   lbTitle.textContent=w.title||'';
   lbCategory.textContent=cat?cat.name:`Categoria: ${catId}`;
@@ -2681,7 +2729,7 @@ function showLb(dir=0){
   /* Apertura: miniature costruite durante il volo FLIP (chrome nascosta),
      non in sincrono prima ne' sul fotogramma finale. Altezza strip
      riservata in CSS: lo stage non cambia misura. */
-  buildLbThumbs(window.__fzOpening);
+  buildLbThumbs(window.__fzOpening||opts.instantThumbs);
 }
 let lbReturnHash='',lbPushed=false;
 /* Precarica l'originale gia' al tocco sulla card: all'apertura il
@@ -2751,19 +2799,36 @@ function lbPageStart(dir,target){
   document.querySelectorAll('.lb-swap-ov').forEach(o=>o.remove());
   const w=works[target];if(!w)return false;
   const{img}=lbPageEls();
-  const pageW=lbStage.clientWidth||innerWidth;
-  img.hidden=false;
-  img.style.left='';img.style.top='';img.style.opacity='';
-  const src=isVideoSrc(w.src)?(posterFor(w)||thumbSrc(w.src)):thumbSrc(w.src);
-  img.onerror=()=>{if(lbPage&&img.getAttribute('src')!==w.src&&!isVideoSrc(w.src))img.src=w.src};
-  img.onload=()=>{if(!lbPage||lbPage.img!==img)return;const f=lbFitSize(img.naturalWidth,img.naturalHeight);img.style.width=f.w+'px';img.style.height=f.h+'px';lbPagePaint(lbPage.dx)};
-  img.src=src;
-  if(img.complete&&img.naturalWidth){const f=lbFitSize(img.naturalWidth,img.naturalHeight);img.style.width=f.w+'px';img.style.height=f.h+'px'}
-  else{img.style.width='';img.style.height=''}
   const cs=getComputedStyle(lbStage);
-  lbPage={dir,target,dx:0,pageW,img,anim:0,committing:false,
-    cx:(parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/2,
-    cy:(parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))/2};
+  const cx=(parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/2;
+  const cy=(parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))/2;
+  const stageW=lbStage.clientWidth||innerWidth,stageH=lbStage.clientHeight||innerHeight*.74;
+  /* Sorgente piu' nitida gia' decodificata: originale > 1600w > miniatura */
+  const src=isVideoSrc(w.src)?(posterFor(w)||thumbSrc(w.src))
+    :(lbCachedReady(w.src)?w.src:(lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(w.src)));
+  const known=lbPreCache.get(src);
+  /* pageW con gap garantito (>=28px tra le due foto) se le misure
+     sono note; mai cambiato a drag iniziato (salto visivo). */
+  let pageW=stageW+24;
+  if(known&&known.ready&&known.img.naturalWidth){
+    const f=lbFitSize(known.img.naturalWidth,known.img.naturalHeight);
+    pageW=Math.max(stageW,(lbBaseW+f.w)/2+28);
+  }
+  lbPage={dir,target,dx:0,pageW,img,anim:0,committing:false,cx,cy,stageW,stageH};
+  const size=()=>{
+    if(!lbPage||lbPage.img!==img||!img.naturalWidth)return;
+    const f=lbFitSize(img.naturalWidth,img.naturalHeight);
+    img.style.width=f.w+'px';img.style.height=f.h+'px';
+    img.style.left=((stageW-f.w)/2+cx)+'px';img.style.top=((stageH-f.h)/2+cy)+'px';
+    img.style.visibility='visible';
+    lbPagePaint(lbPage.dx);
+  };
+  img.hidden=false;img.style.opacity='';img.style.visibility='hidden';
+  img.style.width='';img.style.height='';img.style.left='0';img.style.top='0';
+  img.onerror=()=>{if(lbPage&&img.getAttribute('src')!==w.src&&!isVideoSrc(w.src))img.src=w.src};
+  img.onload=size;
+  img.src=src;
+  if(img.complete&&img.naturalWidth)size();
   lb.classList.add('paging');
   lbPagePaint(0);
   return true;
@@ -2772,10 +2837,10 @@ function lbPageStart(dir,target){
 function lbPagePaint(dx){
   const P=lbPage;if(!P)return;
   P.dx=dx;
+  /* Solo transform, nessuna lettura di layout per frame */
   lbImg.style.transition='none';
-  lbImg.style.transform=`translate(${dx}px,0)`;
-  const nx=dx+P.dir*P.pageW;
-  P.img.style.transform=`translate(calc(-50% + ${nx+P.cx}px),calc(-50% + ${P.cy}px))`;
+  lbImg.style.transform=`translate3d(${dx}px,0,0)`;
+  P.img.style.transform=`translate3d(${dx+P.dir*P.pageW}px,0,0)`;
 }
 function lbPageCleanup(){
   const P=lbPage;if(!P)return;
@@ -2783,6 +2848,7 @@ function lbPageCleanup(){
   P.img.hidden=true;
   P.img.removeAttribute('src');
   P.img.style.left='';P.img.style.top='';P.img.style.opacity='';P.img.style.transform='';
+  P.img.style.width='';P.img.style.height='';P.img.style.visibility='';
   lbImg.style.opacity='';
   lb.classList.remove('paging');
   lbPage=null;
@@ -2821,7 +2887,7 @@ function lbPageCommit(){
     if(lbPage!==P)return;
     cur=target;
     lbPageCleanup();
-    showLb(0);
+    showLb(0,{instantThumbs:true});
     resetLbImageScale();
   });
 }

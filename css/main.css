@@ -1043,7 +1043,7 @@ body:has(#drawBtn) #ve-tg{left:78px}
 #lb.lb-video .lb-stage{cursor:default}
 #presVideo{max-width:96vw;max-height:72dvh;border-radius:8px;background:#000}
 #presVideo[hidden],#presImg[hidden]{display:none}
-.lb-swap-ov{position:fixed;z-index:51;object-fit:fill;border-radius:6px;opacity:0;transition:opacity .25s ease;pointer-events:none}
+.lb-swap-ov{position:fixed;z-index:51;object-fit:contain;border-radius:6px;opacity:0;transition:opacity .25s ease;pointer-events:none}
 /* Durante il volo: solo backdrop + clone. Controlli/titolo/miniature
    entrano in dissolvenza scaglionata a volo finito, mai pop-in. */
 /* Chrome: entra in parallelo al volo dal ~35% (JS), salendo 10px.
@@ -1105,7 +1105,8 @@ html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba
 
 html{overflow-anchor:none}
 /* --- Cambio opera: paging puro 1:1 --- */
-#lb .lb-neighbor{position:absolute;left:50%;top:50%;max-width:96%;max-height:100%;border-radius:6px;pointer-events:none;will-change:transform}
+#lb .lb-neighbor{position:absolute;left:0;top:0;max-width:96%;max-height:100%;object-fit:contain;border-radius:6px;pointer-events:none;will-change:transform}
+#lb #lbImg{object-fit:contain}
 #lb .lb-neighbor[hidden]{display:none}
 #lb.paging .lb-hot-layer,#lb.paging .lb-hot-note{opacity:0;pointer-events:none}
 #lb.lb-fade-in .lb-stage{animation:lbFadeIn .22s ease}
