@@ -175,7 +175,7 @@ function fzMediaEl(w){
     const v=document.createElement('video');v.src=w.src+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';
     v.setAttribute('aria-label',w.title||'Video');v.classList.add('fz-img','loaded');return v;
   }
-  const img=fzImgPrio(fzFadeImg(document.createElement('img')),'low');img.src=thumbFor(w);img.alt=w.title||'';
+  const img=fzImgPrio(fzFadeImg(document.createElement('img')),'low');img.decoding='async';img.src=thumbFor(w);img.alt=w.title||'';if(img.decode)img.decode().catch(()=>{});
   img.onerror=()=>{if(!isVideoSrc(w.src)&&img.src!==w.src)img.src=w.src};
   return img;
 }
@@ -2156,7 +2156,7 @@ async function uploadMediaFile(file,presetPath){
     xhr.upload.onprogress=e=>{if(e.lengthComputable){fzUp.add(e.loaded-sent);sent=e.loaded}};
     xhr.onload=()=>{fzUp.end(file.size-sent);
       if(xhr.status>=200&&xhr.status<300)return resolve();
-      let msg='';try{msg=JSON.parse(xhr.responseText)?.message||''}catch{}
+      let msg='',needRender=false;try{msg=JSON.parse(xhr.responseText)?.message||''}catch{}
       reject(new Error(/mime|content.?type|not allowed/i.test(msg)?`Formato non accettato dal server (${ctype}). Prova MP4 o MOV.`:/size|too large|exceeded/i.test(msg)?'File troppo grande: massimo 50 MB.':`Caricamento non riuscito: ${msg||('HTTP '+xhr.status)}`))};
     xhr.onerror=()=>{fzUp.end(file.size-sent);reject(new Error('Caricamento non riuscito: connessione interrotta. Riprova.'))};
     xhr.send(file);
@@ -2454,16 +2454,105 @@ const anniYears=data=>Object.keys(data).sort((a,b)=>b.localeCompare(a,'it',{nume
 const anniYearsAsc=data=>Object.keys(data).sort((a,b)=>a.localeCompare(b,'it',{numeric:true}));
 const anniWorksOf=ids=>{const by=new Map(works.map(w=>[w.id,w]));return ids.map(id=>by.get(id)).filter(Boolean)};
 const fzYearId=y=>'anni-'+y.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-async function saveAnni(next,msg){
-  if(!canEdit()||anniBusy)return false;
-  const prev=anniData();siteSettings.anni=cleanAnni(next);anniBusy=true;renderAnni();
-  const ok=await persistSitePayload({...siteSettings,anni:siteSettings.anni},msg);
-  anniBusy=false;
-  if(!ok){siteSettings.anni=prev;fzToast('Salvataggio anni non riuscito: riprova.',true)}
-  else fzToast(msg);
-  renderAnni();return ok;
+/* Salvataggio anni: ottimistico + debounce/coalescing.
+   Prima: ogni ⇄ bloccava TUTTI i pulsanti (anniBusy) per l'intero giro
+   Supabase (select+upsert) e ridisegnava tutto 2 volte -> tap ignorati.
+   Ora: UI aggiornata subito, i tap rapidi si fondono in UNA scrittura. */
+let anniSaveTimer=null,anniSavePending=null,anniSaveInFlight=false,anniLastSaved=null,anniLatest=null;
+function saveAnni(next,msg,opts){
+  if(!canEdit())return Promise.resolve(false);
+  if(!anniSavePending&&!anniSaveInFlight)anniLastSaved=anniData();
+  siteSettings.anni=cleanAnni(next);anniLatest=siteSettings.anni;
+  if(!(opts&&opts.light))renderAnni(); /* strutturale: 1 solo render ottimistico */
+  return new Promise(resolve=>{
+    if(!anniSavePending)anniSavePending={msg,resolvers:[]};
+    anniSavePending.msg=msg;anniSavePending.resolvers.push(resolve);
+    clearTimeout(anniSaveTimer);anniSaveTimer=setTimeout(anniFlushSave,450);
+  });
 }
-function anniBtn(label,title,fn,cls){const b=document.createElement('button');b.type='button';b.className='anni-btn '+(cls||'');b.textContent=label;b.title=title||label;b.disabled=anniBusy;b.onclick=fn;return b}
+async function anniFlushSave(){
+  if(anniSaveInFlight||!anniSavePending)return;
+  const job=anniSavePending;anniSavePending=null;anniSaveInFlight=true;anniBusy=true;
+  const payload=anniLatest;
+  let ok=false;
+  try{ok=await persistSitePayload({...siteSettings,anni:payload},job.msg)}catch(e){ok=false}
+  anniSaveInFlight=false;anniBusy=false;
+  if(ok){anniLastSaved=payload;
+    /* persist puo' aver rimesso in siteSettings un anni piu' vecchio:
+       se nel frattempo ci sono stati altri tap, vince l'ultimo stato */
+    if(anniLatest&&anniLatest!==payload)siteSettings.anni=anniLatest;
+    if(!anniSavePending)fzToast(job.msg);
+  }else if(anniSavePending){
+    /* stato cumulativo: il prossimo flush include anche questa modifica */
+    siteSettings.anni=anniLatest;
+  }else{
+    if(anniLastSaved)siteSettings.anni=anniLastSaved;
+    anniLatest=siteSettings.anni;renderAnni();
+    fzToast('Salvataggio anni non riuscito: riprova.',true);
+  }
+  job.resolvers.forEach(r=>r(ok));
+  if(anniSavePending){clearTimeout(anniSaveTimer);anniSaveTimer=setTimeout(anniFlushSave,120)}
+}
+function anniBtn(label,title,fn,cls){const b=document.createElement('button');b.type='button';b.className='anni-btn '+(cls||'');b.textContent=label;b.title=title;b.setAttribute('aria-label',title||label);if(fn)b.onclick=fn;return b}
+/* Aggiorna solo contatori (niente rebuild di card/immagini) */
+function anniRefreshCounts(year){
+  const data=anniData(),total=anniAllIds(data,year).length;
+  const sec=document.getElementById(fzYearId(year));
+  const gc=sec&&sec.querySelector('.anni-count');if(gc)gc.textContent=total+(total===1?' opera':' opere');
+  ANNI_SECTIONS.forEach(([k,label])=>{
+    const sh=sec&&sec.querySelector(`.anni-subhead[data-section="${k}"]`);
+    if(sh)sh.textContent=label+' \u00b7 '+anniIdsOf(data,year,k).length;});
+  const lc=document.querySelector(`[data-anni-count="${CSS.escape(year)}"]`);
+  if(lc)lc.textContent=total+(total===1?' opera':' opere')+' \u00b7 Scuola '+anniIdsOf(data,year,'scuola').length+' / Fuori '+anniIdsOf(data,year,'fuori').length;
+}
+function anniSyncRowCtl(row){
+  const wraps=[...row.querySelectorAll(':scope > .anni-card-wrap')];
+  wraps.forEach((w,i)=>{const up=w.querySelector('[data-anni-act="up"]'),dn=w.querySelector('[data-anni-act="down"]');
+    if(up)up.disabled=i===0;if(dn)dn.disabled=i===wraps.length-1;});
+}
+/* Delegazione: 1 listener sul pane, indici letti dallo stato corrente
+   (niente closure con wi/ws vecchi, niente rebuild a ogni tap) */
+function anniCardCtlClick(e){
+  const btn=e.target.closest('[data-anni-act]');if(!btn||btn.disabled||!canEdit())return;
+  const{anniAct:act,anniYear:year,anniSection:key,anniId:id}=btn.dataset;
+  const data=anniData();if(!data[year])return;
+  const ids=data[year][key],wi=ids.indexOf(id);if(wi<0)return;
+  const wrap=btn.closest('.anni-card-wrap'),row=wrap&&wrap.parentElement;
+  const other=key==='scuola'?'fuori':'scuola',otherLabel=key==='scuola'?'Fuori scuola':'Scuola';
+  let msg='',needRender=false;
+  if(act==='swap'){
+    data[year][key]=ids.filter(x=>x!==id);
+    data[year][other]=[...new Set([...data[year][other],id])];
+    msg=`Opera spostata in ${otherLabel} (${year}).`;
+    const pane=document.getElementById('anniWorksPane');
+    const target=pane&&pane.querySelector(`.anni-works-row[data-section="${other}"]`);
+    if(wrap&&target){target.appendChild(wrap);
+      btn.dataset.anniSection=other;btn.title='Sposta in '+(other==='scuola'?'Fuori scuola':'Scuola');
+      btn.setAttribute('aria-label',btn.title);
+      const rm=wrap.querySelector('[data-anni-act="remove"]');
+      if(rm){rm.dataset.anniSection=other}
+      const up=wrap.querySelector('[data-anni-act="up"]'),dn=wrap.querySelector('[data-anni-act="down"]');
+      if(up)up.dataset.anniSection=other;if(dn)dn.dataset.anniSection=other;
+      if(row)anniSyncRowCtl(row);anniSyncRowCtl(target);
+    }else if(wrap){wrap.remove();
+      if(anniSelSection==='tutte')needRender=true;} /* sezione vuota: niente riga target */
+  }else if(act==='up'||act==='down'){
+    const j=wi+(act==='up'?-1:1);if(j<0||j>=ids.length)return;
+    [ids[wi],ids[j]]=[ids[j],ids[wi]];data[year][key]=ids;
+    msg=`Ordine ${key==='scuola'?'Scuola':'Fuori scuola'} ${year} aggiornato.`;
+    if(wrap&&row){const sib=act==='up'?wrap.previousElementSibling:wrap.nextElementSibling;
+      if(sib)row.insertBefore(wrap,act==='up'?sib:sib.nextElementSibling);
+      anniSyncRowCtl(row);}
+  }else if(act==='remove'){
+    data[year][key]=ids.filter(x=>x!==id);
+    msg=`Opera tolta da ${year} (${key==='scuola'?'Scuola':'Fuori scuola'}).`;
+    if(wrap)wrap.remove();
+  }else return;
+  saveAnni(data,msg,{light:true});
+  anniRefreshCounts(year);
+  /* riga svuotata: serve la nota "nessuna opera" -> unico caso di rebuild pane */
+  if(needRender||(row&&!row.querySelector('.anni-card-wrap')))renderAnniWorks(year);
+}
 async function fzAnniUpload(year,files,statusEl,section='scuola'){
   if(!canEdit()||!files.length)return;
   for(const f of files){
@@ -2503,7 +2592,9 @@ async function fzAnniUpload(year,files,statusEl,section='scuola'){
 }
 
 function anniSelectYear(year,updateWorks=true){
-  anniSelYear=year;
+  const changed=anniSelYear!==year;anniSelYear=year;
+  const big=document.getElementById('anniBigYear');
+  if(big&&big.textContent!==String(year)){big.textContent=year;if(changed&&!fzReduceMotion()){big.classList.remove('pop');void big.offsetWidth;big.classList.add('pop')}}
   const view=document.getElementById('anniView');if(!view)return;
   const years=anniYearsAsc(anniData()),i=Math.max(0,years.indexOf(year));
   const frac=years.length>1?i/(years.length-1):0;
@@ -2533,14 +2624,14 @@ function renderAnniWorks(year){
   shown.forEach(([key,label])=>{
     const ws=anniWorksOf(anniIdsOf(data,year,key));
     if(anniSelSection==='tutte'||ws.length||admin){
-      const sh=document.createElement('h4');sh.className='anni-subhead';
+      const sh=document.createElement('h4');sh.className='anni-subhead';sh.dataset.section=key;
       sh.textContent=label+' · '+ws.length;sec.appendChild(sh);}
     if(!ws.length){
       if(anniSelSection!=='tutte'||admin){const p=document.createElement('p');p.className='anni-note';
         p.textContent=key==='scuola'?'Nessuna opera di scuola in questo anno.':'Nessuna opera fuori scuola in questo anno.';sec.appendChild(p)}
       return;}
     any=true;
-    const row=document.createElement('div');row.className='percorso-row anni-works-row';
+    const row=document.createElement('div');row.className='percorso-row anni-works-row';row.dataset.section=key;
     ws.forEach((w,wi)=>{
       const cardWrap=document.createElement('div');cardWrap.className='anni-card-wrap';
       const card=document.createElement('button');card.type='button';card.className='percorso-card';card.dataset.workId=w.id;
@@ -2548,15 +2639,14 @@ function renderAnniWorks(year){
       card.append(im,t);fzVideoBadge(card,w);fzDomWatch(card,w);card.onclick=()=>openLb(works.indexOf(w));
       cardWrap.appendChild(card);
       if(admin){
-        const move=async dir=>{const cur=anniWorksOf(anniIdsOf(anniData(),year,key)).map(x=>x.id);const j=wi+dir;if(j<0||j>=cur.length)return;[cur[wi],cur[j]]=[cur[j],cur[wi]];const next=anniData();next[year][key]=cur;await saveAnni(next,`Ordine ${label} ${year} aggiornato.`)};
-        const other=key==='scuola'?'fuori':'scuola',otherLabel=key==='scuola'?'Fuori scuola':'Scuola';
+        const otherLabel=key==='scuola'?'Fuori scuola':'Scuola';
         const mc=document.createElement('div');mc.className='anni-card-ctl';
-        const up=anniBtn('↑','Sposta prima',()=>move(-1));up.disabled=anniBusy||wi===0;
-        const dn=anniBtn('↓','Sposta dopo',()=>move(1));dn.disabled=anniBusy||wi===ws.length-1;
-        const mv=anniBtn('⇄','Sposta in '+otherLabel,async()=>{const next=anniData();
-          next[year][key]=next[year][key].filter(id=>id!==w.id);next[year][other]=[...new Set([...next[year][other],w.id])];
-          await saveAnni(next,`Opera spostata in ${otherLabel} (${year}).`)});
-        const rm=anniBtn('✕','Togli da '+year+' '+label+' (l’opera resta in galleria)',async()=>{const next=anniData();next[year][key]=next[year][key].filter(id=>id!==w.id);await saveAnni(next,`Opera tolta da ${year} (${label}).`)},'anni-danger');
+        const mk=(glyph,title,act,cls)=>{const b=anniBtn(glyph,title,null,cls);
+          b.dataset.anniAct=act;b.dataset.anniYear=year;b.dataset.anniSection=key;b.dataset.anniId=w.id;return b};
+        const up=mk('↑','Sposta prima','up');up.disabled=wi===0;
+        const dn=mk('↓','Sposta dopo','down');dn.disabled=wi===ws.length-1;
+        const mv=mk('⇄','Sposta in '+otherLabel,'swap');
+        const rm=mk('✕','Togli da '+year+' '+label+' (l’opera resta in galleria)','remove','anni-danger');
         mc.append(up,dn,mv,rm);cardWrap.appendChild(mc);
       }
       row.appendChild(cardWrap);
@@ -2588,7 +2678,7 @@ function buildAnniTimeline(view,data){
   track.appendChild(handle);tl.appendChild(track);
   const hint=document.createElement('p');hint.className='anni-note anni-tl-hint';hint.textContent='Trascina lungo la linea per cambiare anno.';tl.appendChild(hint);
   view.appendChild(tl);
-  const pane=document.createElement('div');pane.id='anniWorksPane';view.appendChild(pane);
+  const pane=document.createElement('div');pane.id='anniWorksPane';pane.addEventListener('click',anniCardCtlClick);view.appendChild(pane);
   /* Goccia come le capsule categoria (fzLiquid): molla con overshoot,
      stretch in base alla velocita', ingrandimento 1.07 in drag,
      segue il dito con ritardo elastico e si aggancia (snap) al nodo
@@ -2722,13 +2812,13 @@ function renderAnni(){
     p.textContent=admin?'Nessun anno ancora. Crea il primo anno qui sopra, poi aggiungi le opere.':'Nessun anno ancora.';
     list.appendChild(p);return;
   }
-  const h=document.createElement('h2');h.className='anni-view-title';h.textContent='Linea del tempo';view.appendChild(h);buildAnniTimeline(view,data);
+  buildAnniTimeline(view,data);
   years.forEach(year=>{
     const ids=anniAllIds(data,year),ws=anniWorksOf(ids);
     const wrap=document.createElement('div');wrap.className='anni-item-wrap';
     const b=document.createElement('button');b.type='button';b.className='anni-item';
     const y=document.createElement('span');y.className='anni-year';y.textContent=year;
-    const c=document.createElement('span');c.className='anni-count';c.textContent=ws.length+(ws.length===1?' opera':' opere')+' · Scuola '+anniIdsOf(data,year,'scuola').length+' / Fuori '+anniIdsOf(data,year,'fuori').length;
+    const c=document.createElement('span');c.className='anni-count';c.dataset.anniCount=year;c.textContent=ws.length+(ws.length===1?' opera':' opere')+' · Scuola '+anniIdsOf(data,year,'scuola').length+' / Fuori '+anniIdsOf(data,year,'fuori').length;
     const th=document.createElement('span');th.className='anni-thumbs';
     ws.slice(0,4).forEach(w=>{const im=fzMediaEl(w);im.removeAttribute('id');th.appendChild(im)});
     b.append(y,c,th);b.onclick=()=>fzGoYear(year);wrap.appendChild(b);
@@ -2742,9 +2832,9 @@ function renderAnni(){
       ctl.appendChild(anniBtn(anniPickYear===year?'Chiudi scelta':'Aggiungi opere','Scegli opere già caricate da mettere in '+year,()=>{
         anniPickYear=anniPickYear===year?null:year;anniPickSel.clear();renderAnni();
       }));
-      const upLbl=document.createElement('label');upLbl.className='anni-btn anni-upload'+(anniBusy?' is-disabled':'');
+      const upLbl=document.createElement('label');upLbl.className='anni-btn anni-upload';
       upLbl.textContent='Carica file';upLbl.title='Carica immagini o video nuovi in '+year+' ('+(anniDest[year]==='fuori'?'Fuori scuola':'Scuola')+')';
-      const upIn=document.createElement('input');upIn.type='file';upIn.multiple=true;upIn.accept=FZ_VIDEO_ACCEPT;upIn.hidden=true;upIn.disabled=anniBusy;
+      const upIn=document.createElement('input');upIn.type='file';upIn.multiple=true;upIn.accept=FZ_VIDEO_ACCEPT;upIn.hidden=true;
       const upSt=document.createElement('span');upSt.className='anni-up-status';upSt.setAttribute('role','status');
       upIn.onchange=()=>{const files=[...upIn.files];upIn.value='';fzAnniUpload(year,files,upSt,anniDest[year]||'scuola')};
       upLbl.appendChild(upIn);ctl.append(upLbl,upSt);
@@ -2779,7 +2869,7 @@ function renderAnni(){
             const n=anniPickSel.size;anniPickSel.clear();
             await saveAnni(next,n===1?`Opera aggiunta a ${year}.`:`${n} opere aggiunte a ${year}.`);
           });
-          addBtn.disabled=anniBusy||!anniPickSel.size;
+          addBtn.disabled=!anniPickSel.size;
           foot.append(addBtn,anniBtn('Annulla','Chiudi la scelta',()=>{anniPickYear=null;anniPickSel.clear();renderAnni()}));
           pick.appendChild(foot);
         }
@@ -3153,7 +3243,6 @@ function showLb(dir=0,opts={}){
   if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.();lb.classList.remove('lb-fade-in');void lb.offsetWidth;lb.classList.add('lb-fade-in');setTimeout(()=>lb.classList.remove('lb-fade-in'),240)}
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
-  const setBg=()=>{if(works[cur]===w)lb.style.setProperty('--lb-bg',`url("${thumbSrc(w.src)}")`)};if(opts.fromPage)setTimeout(setBg,420);else setBg();
   showLbMedia(w.src,{flip:true,fromPage:opts.fromPage});
   const gen=lbGen;
   /* Vicini precaricati+decodificati in idle (1600w poi originale,
@@ -3867,7 +3956,7 @@ else {
     [0,1,2].map(i=>'<div class="draw-card" data-i="'+i+'" role="button" tabindex="0" aria-label="Carta '+(i+1)+'">'+back+'<div class="draw-face draw-front"><img alt=""><div class="draw-rarity"></div><div class="draw-title"></div><div class="draw-shine"></div></div></div>').join('')+
     '</div><button id="drawAgain" type="button">Mescola e pesca</button>';
   const dust=ov.querySelector('.draw-particles');
-  for(let i=0;i<18;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
+  for(let i=0;i<8;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
   document.body.append(btn,ov);
   const scene=ov.querySelector('#drawScene'),hint=ov.querySelector('#drawHint');
   const cards=[...ov.querySelectorAll('.draw-card')];
@@ -3890,7 +3979,7 @@ else {
     cards.forEach((card,i)=>{
       card.classList.remove('flipped','picked','gone');card.style.removeProperty('--tx');card.style.removeProperty('--ty');
       const w=picks[i];card.style.display=w?'':'none';if(!w)return;
-      const img=card.querySelector('img');card.classList.remove('landscape');img.onload=()=>{if(img.naturalWidth>img.naturalHeight)card.classList.add('landscape')};img.src=thumbFor(w);img.alt=w.title||'';
+      const img=card.querySelector('img');card.classList.remove('landscape');img.onload=()=>{if(img.naturalWidth>img.naturalHeight)card.classList.add('landscape')};if(img.complete&&img.naturalWidth>img.naturalHeight)card.classList.add('landscape');img.decoding='async';img.src=thumbFor(w);img.alt=w.title||'';if(img.decode)img.decode().catch(()=>{});
       card.querySelector('.draw-title').textContent=w.title||'';
       const r=rarity(w),badge=card.querySelector('.draw-rarity');
       badge.textContent=r.label;card.dataset.rarity=r.cls;
@@ -3916,8 +4005,9 @@ else {
       if(chosen<0){
         chosen=i;busy=true;hint.textContent='';
         cards.forEach((c,j)=>{if(j!==i)c.classList.add('gone')});
+        const wasLand=card.classList.contains('landscape');card.classList.remove('landscape');
         card.classList.add('picked');scene.classList.add('revealed');
-        setTimeout(()=>{card.classList.add('flipped');busy=false},reduced?60:480);
+        setTimeout(()=>{if(wasLand)card.classList.add('landscape');card.classList.add('flipped');busy=false},reduced?60:480);
         card.setAttribute('aria-label','Apri opera');
         return;
       }
@@ -3928,21 +4018,21 @@ else {
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
   });
   /* Tilt + luce che segue il dito sulla carta rivelata (solo transform/opacity) */
-  let tiltRaf=0;
+  let tiltRaf=0,tiltRect=null;
   scene.addEventListener('pointermove',e=>{
     if(chosen<0||reduced)return;
-    const card=cards[chosen],r=card.getBoundingClientRect();
+    const card=cards[chosen];if(!tiltRect)tiltRect=card.getBoundingClientRect();const r=tiltRect;
     const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
     if(Math.abs(px)>.7||Math.abs(py)>.7)return;
     cancelAnimationFrame(tiltRaf);
     tiltRaf=requestAnimationFrame(()=>{
       card.style.setProperty('--tx',(px*-10)+'deg');
       card.style.setProperty('--ty',(px*12)+'deg');
-      card.style.setProperty('--mx',((px+.5)*100)+'%');
-      card.style.setProperty('--my',((py+.5)*100)+'%');
+      card.style.setProperty('--sx',(px*r.width*.7)+'px');
+      card.style.setProperty('--sy',(py*r.height*.7)+'px');
     });
   },{passive:true});
-  const resetTilt=()=>{if(chosen>=0){cards[chosen].style.removeProperty('--tx');cards[chosen].style.removeProperty('--ty')}};
+  const resetTilt=()=>{tiltRect=null;if(chosen>=0){cards[chosen].style.removeProperty('--tx');cards[chosen].style.removeProperty('--ty')}};
   scene.addEventListener('pointerleave',resetTilt);
   scene.addEventListener('pointerup',()=>setTimeout(resetTilt,350));
 })();

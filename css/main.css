@@ -897,7 +897,7 @@ body:has(#drawBtn) #ve-tg{left:78px}
 #drawOv{position:fixed;inset:0;z-index:65;background:radial-gradient(circle at 50% 46%,rgba(200,162,74,.16),transparent 46%),rgba(8,7,6,.93);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;overflow:hidden}
 #drawOv.open{display:flex}
 /* Raggi sacri dietro la carta: conic-gradient mascherato, rotazione lentissima */
-#drawOv::before{content:"";position:absolute;left:50%;top:46%;width:min(150vmin,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(216,178,90,.13) 0deg 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);pointer-events:none}
+#drawOv::before{content:"";position:absolute;left:50%;top:46%;width:min(110vmin,720px);aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(216,178,90,.13) 0deg 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);pointer-events:none}
 #drawOv.open::before{animation:drawRays 70s linear infinite}
 @keyframes drawRays{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .draw-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -906,12 +906,12 @@ body:has(#drawBtn) #ve-tg{left:78px}
 .draw-scene{position:relative;perspective:1400px;width:min(300px,78vw);aspect-ratio:512/724;max-height:68dvh;animation:drawFloat 5.5s ease-in-out infinite}
 @keyframes drawFloat{0%,100%{transform:translateY(5px)}50%{transform:translateY(-7px)}}
 /* Alone dorato pulsante dietro la carta */
-.draw-scene::before{content:"";position:absolute;inset:-16% -22%;background:radial-gradient(circle at 50% 48%,rgba(232,196,106,.42),rgba(200,162,74,.14) 46%,transparent 70%);filter:blur(14px);pointer-events:none;animation:drawHalo 3.6s ease-in-out infinite}
-@keyframes drawHalo{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}
+.draw-scene::before{content:"";position:absolute;inset:-16% -22%;background:radial-gradient(circle at 50% 48%,rgba(232,196,106,.42),rgba(200,162,74,.14) 46%,transparent 70%);pointer-events:none;animation:drawHalo 3.6s ease-in-out infinite}
+@keyframes drawHalo{0%,100%{opacity:.55}50%{opacity:1}}
 .draw-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .92s cubic-bezier(.22,.68,.24,1);cursor:pointer}
 .draw-card.flipped{transform:rotateY(180deg)}
 .draw-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(216,178,90,.7);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(200,162,74,.28),inset 0 0 0 1px rgba(255,233,176,.14)}
-.draw-back{background:radial-gradient(circle at 50% 42%,rgba(216,178,90,.34),transparent 58%),repeating-linear-gradient(45deg,#171410 0 14px,#1e1a13 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--accent);animation:drawGlow 3.6s ease-in-out infinite}
+.draw-back{background:radial-gradient(circle at 50% 42%,rgba(216,178,90,.34),transparent 58%),repeating-linear-gradient(45deg,#171410 0 14px,#1e1a13 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--accent)}
 @keyframes drawGlow{0%,100%{box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 22px rgba(200,162,74,.22),inset 0 0 0 1px rgba(255,233,176,.12)}50%{box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 52px rgba(216,178,90,.5),inset 0 0 0 1px rgba(255,233,176,.3)}}
 /* Doppia cornice dorata sul dorso, senza monogramma */
 .draw-back::before{content:"";position:absolute;inset:14px;border:1px solid rgba(216,178,90,.55);border-radius:12px;pointer-events:none}
@@ -1145,37 +1145,30 @@ html{overflow-anchor:none}
 @media (prefers-reduced-motion:reduce){#fzProgress.indet #fzProgressBar{animation:none;width:100%;opacity:.5}}
 
 /* Opere orizzontali: proporzione naturale (--ar), immagine intera senza schiacciarla; niente dense: ordine visivo stretto, nessuna opera riempie vuoti indietro */
-.card.is-land{grid-column:span 2}
+/* niente span 2: miniatura orizzontale piccola come prima, ordine stretto */
 .card.is-land img,.card.is-land video{aspect-ratio:var(--ar,16/9);width:100%;height:auto;object-fit:cover}
-.fan-card.is-land{aspect-ratio:var(--ar,16/9);width:clamp(150px,34vw,330px)}
+.fan-card.is-land{aspect-ratio:var(--ar,16/9)}
 .fi.is-land .fi-in{aspect-ratio:var(--ar,16/9)}
-.float-card.is-land{aspect-ratio:var(--ar,16/9);width:clamp(170px,26vw,260px)}
-#lb::before{content:"";position:absolute;inset:-60px;background-image:var(--lb-bg,none);background-size:cover;background-position:center;filter:blur(56px) saturate(1.25) brightness(.5);opacity:.85;pointer-events:none}
+.float-card.is-land{aspect-ratio:var(--ar,16/9)}
 #lb>*{position:relative;z-index:1}
 #lb .close{z-index:52}
 
-.category-preview .float-card.is-land img,.category-preview .float-card.is-land video{aspect-ratio:var(--ar,16/9);height:auto;width:clamp(150px,24vw,230px);object-fit:cover}
-.percorso-card.is-land img,.percorso-card.is-land video{width:240px;height:auto;aspect-ratio:var(--ar,16/9);object-fit:cover}
+.category-preview .float-card.is-land img,.category-preview .float-card.is-land video{aspect-ratio:var(--ar,16/9);height:auto;width:100%;object-fit:cover}
+.percorso-card.is-land img,.percorso-card.is-land video{width:150px;height:auto;aspect-ratio:var(--ar,16/9);object-fit:cover}
 .card.is-land video{height:auto}
 
 /* Paging smoothness: freeze expensive paint during drag/commit */
 #lb.paging{transition-property:opacity,visibility,padding}
 #lb.paging img{box-shadow:none}
-#lb::before{filter:blur(40px) saturate(1.2) brightness(.5);transform:translateZ(0);contain:strict;will-change:opacity}
 #lb .lb-stage{contain:layout paint}
 #lb #lbImg,#lb .lb-neighbor{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
 /* --- Anni: finestra separata #anni (come categoria/pagina) --- */
 body.anni-view:not(.ve) .showcase,body.anni-view:not(.ve) #feat,body.anni-view:not(.ve) .block-preview-list,body.anni-view:not(.ve) .category-preview,body.anni-view:not(.ve) #grid,body.anni-view:not(.ve) .gallery-toolbar,body.anni-view:not(.ve) #filters,body.anni-view:not(.ve) #pageNav,body.anni-view:not(.ve) #percorso,body.anni-view:not(.ve) #stk,body.anni-view:not(.ve) footer{display:none!important}
-body.anni-view:not(.ve) header{padding:14px 0 0}
-body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni-view:not(.ve) #siteSubtitle,body.anni-view:not(.ve) .hero-contact{display:none!important}
+body.anni-view:not(.ve) header{padding:28px 0 14px} /* come categoria: solo #siteTitle */
+body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.anni-view:not(.ve) .hero-contact,body.anni-view:not(.ve) .fan,body.anni-view:not(.ve) .wl,body.anni-view:not(.ve) #floatStage,body.anni-view:not(.ve) .showcase-hint{display:none!important}
 #anniViewBar{display:flex;align-items:center;gap:14px;margin:18px 0 4px;scroll-margin-top:12px}
 #anniViewBar[hidden]{display:none}
-#anniViewTitle{font-family:var(--display);font-size:clamp(26px,5vw,44px);text-transform:uppercase}
-.anni-page-head{margin:10px 0 18px}
-.anni-kicker{margin:0 0 6px}
-.anni-page-title{font-family:Anton,sans-serif;letter-spacing:.04em;font-size:clamp(38px,7vw,64px);line-height:1;margin:0}
-.anni-page-head .anni-note{max-width:560px}
 #anniList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;margin:26px 0 44px}
 #anniList .anni-item-wrap{margin:0}
 .anni-toggle{right:calc(76px + env(safe-area-inset-right,0px))}
@@ -1189,7 +1182,6 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni
 .anni-thumbs{display:flex;gap:6px;margin-left:auto}
 .anni-thumbs img,.anni-thumbs video{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#121110;display:block}
 #anniView{margin:0 0 8px}
-.anni-view-title{font-family:Anton,sans-serif;letter-spacing:.04em;font-size:clamp(20px,3vw,28px);margin:26px 0 6px}
 .anni-sec{border-left:2px solid var(--line);padding:2px 0 10px 18px;margin:0 0 8px 6px;position:relative;scroll-margin-top:90px}
 .anni-sec::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(212,175,55,.15)}
 .anni-sec h3{color:var(--accent);letter-spacing:.1em;text-transform:uppercase;font-size:15px;margin:18px 0 4px}
@@ -1216,8 +1208,10 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni
 .anni-pick-cell span{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anni-pick-cell.is-sel{border-color:var(--accent);color:#f3d98b;box-shadow:none}
 .anni-card-wrap{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
-.anni-card-ctl{display:flex;gap:6px}
-.anni-card-ctl .anni-btn{min-height:40px;min-width:44px;padding:0 10px}
+.anni-card-ctl{display:flex;gap:6px;position:relative;z-index:2}
+.anni-card-ctl .anni-btn{min-height:44px;min-width:48px;padding:0 10px;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.anni-card-ctl .anni-btn:active:not(:disabled){border-color:var(--accent);color:var(--accent);background:#26231e}
+.anni-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
 /* --- Anni timeline orizzontale trascinabile --- */
 .anni-tl{margin:14px 0 4px;padding:6px 2px 0}
@@ -1251,18 +1245,17 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni
 /* Pesca v2: ventaglio di 3 carte, tilt/luce, rarita',横图翻转横版 */
 .draw-pick-hint{position:relative;color:#ecd28e;letter-spacing:.28em;text-indent:.28em;font-size:13px;text-transform:uppercase;min-height:18px}
 .draw-scene{width:min(560px,92vw);height:min(480px,62dvh);aspect-ratio:auto;max-height:none;animation:none}
-.draw-card{position:absolute;left:50%;top:50%;width:min(240px,52vw);aspect-ratio:512/724;height:auto;margin:0;transition:transform .65s cubic-bezier(.22,.9,.28,1),opacity .45s,width .8s cubic-bezier(.22,.9,.28,1)}
+.draw-card{position:absolute;left:50%;top:50%;width:min(240px,52vw);aspect-ratio:512/724;height:auto;margin:0;transition:transform .6s cubic-bezier(.22,.9,.28,1),opacity .4s;will-change:transform}
 .draw-card[data-i="0"]{transform:translate(-118%,-50%) rotate(-11deg)}
 .draw-card[data-i="1"]{transform:translate(-50%,-54%);z-index:2}
 .draw-card[data-i="2"]{transform:translate(18%,-50%) rotate(11deg)}
-.draw-scene:not(.revealed) .draw-card:hover{filter:brightness(1.12)}
 .draw-scene:not(.revealed) .draw-card[data-i="0"]:hover{transform:translate(-118%,-58%) rotate(-13deg) scale(1.04)}
 .draw-scene:not(.revealed) .draw-card[data-i="1"]:hover{transform:translate(-50%,-62%) scale(1.04)}
 .draw-scene:not(.revealed) .draw-card[data-i="2"]:hover{transform:translate(18%,-58%) rotate(13deg) scale(1.04)}
 .draw-scene.dealing .draw-card{animation:drawDeal .7s cubic-bezier(.22,.9,.28,1) both}
 .draw-scene.dealing .draw-card[data-i="1"]{animation-delay:.09s}
 .draw-scene.dealing .draw-card[data-i="2"]{animation-delay:.18s}
-@keyframes drawDeal{from{margin-top:60px;opacity:0}to{margin-top:0;opacity:1}}
+@keyframes drawDeal{from{translate:0 60px;opacity:0}to{translate:0 0;opacity:1}}
 .draw-scene.shuffling .draw-card{transform:translate(-50%,-50%) rotate(0) scale(.92)!important;opacity:.75;transition-duration:.45s}
 .draw-card.gone{opacity:0;pointer-events:none}
 .draw-card.gone[data-i="0"]{transform:translate(-190%,-42%) rotate(-24deg)}
@@ -1271,7 +1264,7 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni
 .draw-card.picked{z-index:3;transform:translate(-50%,-50%) rotateX(var(--tx,0deg)) rotateY(0deg)}
 .draw-card.picked.flipped{transform:translate(-50%,-50%) rotateX(var(--tx,0deg)) rotateY(calc(180deg + var(--ty,0deg)))}
 /* 横图:翻牌同时旋转展开成横版卡,尺寸平滑互换 */
-.draw-card.picked.landscape{width:min(520px,90vw);aspect-ratio:724/512}
+.draw-card.picked.landscape{width:min(520px,90vw);aspect-ratio:724/512;transition:transform .6s cubic-bezier(.22,.9,.28,1),opacity .4s}
 .draw-card.picked.landscape.flipped{animation:drawLandFlip .95s cubic-bezier(.22,.9,.28,1)}
 @keyframes drawLandFlip{0%{transform:translate(-50%,-50%) rotate(0) rotateY(0)}45%{transform:translate(-50%,-50%) rotate(-7deg) rotateY(95deg) scale(1.05)}100%{transform:translate(-50%,-50%) rotate(0) rotateY(180deg)}}
 .draw-shine{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,240,200,.34),transparent 46%);opacity:0;transition:opacity .3s;pointer-events:none}
@@ -1282,3 +1275,17 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteTitle,body.anni
 .draw-card[data-rarity="common"] .draw-rarity{opacity:.75}
 @media(max-width:640px){.draw-scene{height:min(420px,58dvh)}.draw-card{width:min(200px,54vw)}}
 @media(prefers-reduced-motion:reduce){.draw-scene.dealing .draw-card,.draw-card.picked.landscape.flipped{animation:none}.draw-card{transition:opacity .2s}}
+
+/* Pesca perf: niente paint costosi durante flip */
+#drawOv:has(.draw-scene.revealed)::before{animation-play-state:paused}
+.draw-scene.revealed::before{animation:none;opacity:.7}
+.draw-scene.revealed .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 26px rgba(200,162,74,.3)}
+.draw-card[data-rarity="legend"] .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 40px rgba(255,220,140,.5)}
+.draw-card[data-rarity="rare"] .draw-face{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 28px rgba(200,162,74,.35)}
+.draw-shine{background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.3),transparent 46%);transform:translate(var(--sx,0px),var(--sy,0px));will-change:transform,opacity}
+.draw-particles i{will-change:transform,opacity}
+
+#anniBigYear{font-family:Anton,sans-serif;font-size:clamp(72px,16vw,150px);line-height:1;letter-spacing:.03em;color:var(--accent);text-align:center;margin:10px 0 0;min-height:1em}
+#anniBigYear.pop{animation:anniYearPop .32s cubic-bezier(.22,.9,.28,1)}
+@keyframes anniYearPop{from{opacity:.25;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#anniBigYear.pop{animation:none}}
