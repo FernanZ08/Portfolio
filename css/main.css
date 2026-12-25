@@ -313,7 +313,7 @@ body.ve #top,body.ve #thm,body.ve #stk,body.ve #cur{display:none}
 #cur.on{scale:1}
 body.has-cur .card,body.has-cur .fan-card,body.has-cur .fi,body.has-cur .float-card{cursor:none}
 
-html[data-theme=light]{--bg:#f6f1e7!important;--panel:#fffdf8!important;--ink:#1c1a18!important;--muted:#6f6657!important;--line:#ddd3c0!important;--accent:#9a7518!important}
+html[data-theme=light]{--bg:#d9ecec!important;--panel:#eef7f5!important;--ink:#102a30!important;--muted:#38565e!important;--line:#9fc6c9!important;--accent:#0a6a72!important}
 html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers,html[data-theme=light] #lb{--bg:#121110!important;--panel:#1c1a18!important;--ink:#e8e2d8!important;--muted:#9a917f!important;--line:#2c2926!important;--accent:#c8a24a!important}
 
 /* Canvas & Editor Visuale */
@@ -1323,8 +1323,8 @@ body.anni-view:not(.ve) #siteKicker,body.anni-view:not(.ve) #siteSubtitle,body.a
 /* --- Tema chiaro (sole): bianco + verde acqua, testo sempre leggibile.
    Scuro invariato (nero+oro). Lightbox/presentazione/pesca restano scuri
    immersivi ma con testo chiaro verificato. --- */
-html[data-theme=light]{--bg:#f2faf8!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;color-scheme:light}
-html[data-theme=light] body{background-color:var(--bg)!important;background-image:linear-gradient(180deg,#ffffff,#e6f5f1 420px,#f2faf8)!important;color:var(--ink)}
+html[data-theme=light]{--bg:#e4f2f2!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;color-scheme:light}
+html[data-theme=light] body{background-color:var(--bg)!important;background-image:linear-gradient(180deg,#ffffff,#e6f5f1 420px,#e4f2f2)!important;color:var(--ink)}
 html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(13,148,136,.10) 1px,transparent 1.35px),radial-gradient(circle,rgba(13,148,136,.05) .8px,transparent 1.15px)}
 html[data-theme=light] header{background:radial-gradient(65% 95% at 50% 0%,rgba(45,212,191,.20),rgba(45,212,191,.05) 48%,transparent 76%)}
 html[data-theme=light] header::after{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(13,148,136,.05))}
@@ -1387,7 +1387,7 @@ html[data-theme=light] .anni-card-ctl .anni-btn:active:not(:disabled){background
 html[data-theme=light] .anni-btn.anni-danger:hover:not(:disabled){color:#b3261e;border-color:#b3261e}
 html[data-theme=light] #anniBigYear{color:var(--accent)}
 /* Admin / manager / editor visuale: superfici chiare, niente isole scure */
-html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#f2faf8!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;background:#fff;color:var(--ink);box-shadow:0 18px 48px rgba(13,84,74,.22)}
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#e4f2f2!important;--panel:#ffffff!important;--ink:#12251f!important;--muted:#3f5c57!important;--line:#b7ddd4!important;--accent:#0b6e63!important;background:#fff;color:var(--ink);box-shadow:0 18px 48px rgba(13,84,74,.22)}
 html[data-theme=light] #manager.fab-mode{background:#f4fbf9;border-color:rgba(13,148,136,.4)}
 html[data-theme=light] #manager .nw-card,html[data-theme=light] #manager .settings-group,html[data-theme=light] #manager .block-card,html[data-theme=light] #manager .user-manager,html[data-theme=light] .nw-card,html[data-theme=light] .nw-group,html[data-theme=light] .settings-group,html[data-theme=light] .block-manager,html[data-theme=light] .block-card{background:#f4fbf9;box-shadow:0 6px 18px rgba(13,84,74,.08)}
 html[data-theme=light] .nw-item,html[data-theme=light] .nw-bulk,html[data-theme=light] .ve-layer-item{background:#fff}
@@ -1487,16 +1487,16 @@ html[data-theme=light] #manager .carte-row input[type=range]{background:transpar
    Base morbida calda+acqua, retino manga piu' presente, accenti
    verde acqua ricchi, card con bordo/matita e ombra offset,
    hero con carattere. Scuro invariato. --- */
-html[data-theme=light]{--bg:#e7efe6!important;--panel:#fdfbf1!important;--ink:#122a22!important;--muted:#3d564d!important;--line:#a3c2b4!important;--accent:#0a6355!important}
-html[data-theme=light] body{background-color:var(--bg)!important;background-image:radial-gradient(58% 34% at 12% -4%,rgba(45,212,191,.30),transparent 70%),radial-gradient(52% 30% at 92% 6%,rgba(234,197,120,.30),transparent 70%),radial-gradient(70% 42% at 50% 112%,rgba(13,148,136,.20),transparent 72%),linear-gradient(180deg,#eef3e7,#e3eee6 460px,#e9efe4)!important}
+html[data-theme=light]{--bg:#d9ecec!important;--panel:#eef7f5!important;--ink:#102a30!important;--muted:#38565e!important;--line:#9fc6c9!important;--accent:#0a6a72!important}
+html[data-theme=light] body{background-color:var(--bg)!important;background-image:radial-gradient(58% 34% at 12% -4%,rgba(45,212,191,.30),transparent 70%),radial-gradient(70% 42% at 50% 112%,rgba(13,148,136,.20),transparent 72%),linear-gradient(180deg,#e6f2f1,#d5e9ea 460px,#dceeed)!important}
 html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(10,99,85,.17) 1.15px,transparent 1.6px),radial-gradient(circle,rgba(176,132,52,.13) .9px,transparent 1.3px),repeating-linear-gradient(45deg,rgba(10,99,85,.028) 0 1px,transparent 1px 7px);background-size:18px 18px,18px 18px,auto;background-position:0 0,9px 9px,0 0}
 /* Hero: inchiostro verde acqua su carta */
-html[data-theme=light] header{background:radial-gradient(62% 96% at 50% -6%,rgba(45,212,191,.38),rgba(45,212,191,.10) 52%,transparent 78%),radial-gradient(38% 60% at 88% 0%,rgba(234,197,120,.34),transparent 72%);border-bottom:2px solid rgba(10,99,85,.42)}
+html[data-theme=light] header{background:radial-gradient(62% 96% at 50% -6%,rgba(45,212,191,.38),rgba(45,212,191,.10) 52%,transparent 78%);border-bottom:2px solid rgba(10,99,85,.42)}
 html[data-theme=light] header::after{background:radial-gradient(circle,rgba(10,99,85,.14) 1px,transparent 1.5px);background-size:15px 15px;-webkit-mask-image:linear-gradient(180deg,transparent 46%,#000);mask-image:linear-gradient(180deg,transparent 46%,#000)}
 html[data-theme=light] h1{color:#0e2a22;text-shadow:3px 3px 0 rgba(45,212,191,.42),0 14px 34px rgba(10,99,85,.20)}
 html[data-theme=light] .kicker{background:linear-gradient(90deg,#0b6e63,#128a76);border-color:#0a6355;color:#f4fff9;box-shadow:3px 3px 0 rgba(10,99,85,.28)}
 html[data-theme=light] .kicker::before{color:#ffe3a1}
-html[data-theme=light] .sub{background:rgba(253,251,241,.82);border:1.5px solid rgba(10,99,85,.30);box-shadow:4px 4px 0 rgba(10,99,85,.14);color:#33544a}
+html[data-theme=light] .sub{background:rgba(238,247,245,.86);border:1.5px solid rgba(10,99,85,.30);box-shadow:4px 4px 0 rgba(10,99,85,.14);color:#33544a}
 html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(10,99,85,.55)}
 html[data-theme=light] .wl .w{color:var(--accent);-webkit-text-stroke:0;text-shadow:2px 2px 0 rgba(234,197,120,.55)}
 /* Titoli sezione con sottolineatura pennello */
@@ -1504,16 +1504,16 @@ html[data-theme=light] .category-gallery h2,html[data-theme=light] .category-pre
 html[data-theme=light] .category-gallery h2::after{content:"";display:block;width:78px;height:5px;margin:12px auto 0;border-radius:99px;background:linear-gradient(90deg,#14b8a6,#0a6355 62%,#d9a94e)}
 html[data-theme=light] .cat-intro{color:#33544a}
 /* Capsule su carta */
-html[data-theme=light] nav#filters button,html[data-theme=light] #pageNav button{background:rgba(253,251,241,.88);border:1.5px solid var(--line);color:var(--muted);box-shadow:2px 2px 0 rgba(10,99,85,.13)}
+html[data-theme=light] nav#filters button,html[data-theme=light] #pageNav button{background:rgba(238,247,245,.9);border:1.5px solid var(--line);color:var(--muted);box-shadow:2px 2px 0 rgba(10,99,85,.13)}
 html[data-theme=light] .fz-drop{background:linear-gradient(180deg,#d9f3ea,#b9e7da);border:1.5px solid rgba(10,99,85,.72);box-shadow:2px 3px 0 rgba(10,99,85,.20)}
-html[data-theme=light] #stk{background:rgba(248,247,236,.92);border:1.5px solid var(--line)}
+html[data-theme=light] #stk{background:rgba(233,245,244,.92);border:1.5px solid var(--line)}
 html[data-theme=light] .gallery-toolbar input,html[data-theme=light] .gallery-toolbar select{background:var(--panel);border:1.5px solid var(--line)}
-html[data-theme=light] .gallery-toolbar button{background:rgba(253,251,241,.88);border:1.5px solid var(--line)}
+html[data-theme=light] .gallery-toolbar button{background:rgba(238,247,245,.9);border:1.5px solid var(--line)}
 /* Card: passepartout caldo, bordo matita, ombra offset */
-html[data-theme=light] .card{background:var(--panel);border:1.5px solid #93b8a8;box-shadow:6px 8px 0 rgba(10,99,85,.14),0 18px 38px rgba(13,84,74,.16)}
+html[data-theme=light] .card{background:var(--panel);border:1.5px solid #8fbcc0;box-shadow:6px 8px 0 rgba(10,99,85,.14),0 18px 38px rgba(13,84,74,.16)}
 html[data-theme=light] .card:hover{border-color:var(--accent);box-shadow:8px 11px 0 rgba(10,99,85,.18),0 26px 50px rgba(13,84,74,.22)}
-html[data-theme=light] .fan-card{border:3px solid #fdfbf1;outline:1.5px solid rgba(10,99,85,.45);box-shadow:7px 10px 0 rgba(10,99,85,.16),0 20px 40px rgba(13,84,74,.24)}
-html[data-theme=light] .float-card{background:var(--panel);border:1.5px solid #93b8a8;box-shadow:5px 7px 0 rgba(10,99,85,.15),0 14px 30px rgba(13,84,74,.18)}
+html[data-theme=light] .fan-card{border:3px solid #eef7f5;outline:1.5px solid rgba(10,99,85,.45);box-shadow:7px 10px 0 rgba(10,99,85,.16),0 20px 40px rgba(13,84,74,.24)}
+html[data-theme=light] .float-card{background:var(--panel);border:1.5px solid #8fbcc0;box-shadow:5px 7px 0 rgba(10,99,85,.15),0 14px 30px rgba(13,84,74,.18)}
 html[data-theme=light] .category-preview .float-card img{outline:1.5px solid rgba(10,99,85,.40);box-shadow:5px 7px 0 rgba(10,99,85,.15),0 14px 28px rgba(13,84,74,.20)}
 html[data-theme=light] .fi-in{outline:1.5px solid rgba(10,99,85,.38);box-shadow:6px 8px 0 rgba(10,99,85,.15),0 20px 42px rgba(13,84,74,.20)}
 html[data-theme=light] .feat-label{background:var(--panel);border:1.5px solid var(--line);box-shadow:3px 3px 0 rgba(10,99,85,.16)}
@@ -1522,15 +1522,15 @@ html[data-theme=light] img.fz-img,html[data-theme=light] .percorso-card img,html
 html[data-theme=light] #top,html[data-theme=light] #thm,html[data-theme=light] .manage-toggle{background:var(--panel);border:1.5px solid var(--line);box-shadow:3px 4px 0 rgba(10,99,85,.18)}
 html[data-theme=light] #drawBtn,html[data-theme=light] .anni-toggle{background:var(--panel);border:1.5px solid rgba(10,99,85,.55);box-shadow:3px 4px 0 rgba(10,99,85,.20)}
 /* Anni su carta */
-html[data-theme=light] .anni-seg{background:rgba(253,251,241,.9);border:1.5px solid var(--line);box-shadow:3px 4px 0 rgba(10,99,85,.14)}
+html[data-theme=light] .anni-seg{background:rgba(238,247,245,.92);border:1.5px solid var(--line);box-shadow:3px 4px 0 rgba(10,99,85,.14)}
 html[data-theme=light] .anni-item-wrap,html[data-theme=light] .anni-pick-cell{background:var(--panel);border:1.5px solid var(--line);box-shadow:4px 5px 0 rgba(10,99,85,.12)}
 html[data-theme=light] #anniBigYear{color:var(--accent);text-shadow:3px 3px 0 rgba(45,212,191,.40)}
 html[data-theme=light] .anni-tl-handle{background:linear-gradient(180deg,#d9f3ea,#b9e7da);border-color:var(--accent);box-shadow:2px 3px 0 rgba(10,99,85,.24)}
 /* Admin: superfici carta, non bianco */
-html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#e7efe6!important;--panel:#fdfbf1!important;--ink:#122a22!important;--muted:#3d564d!important;--line:#a3c2b4!important;--accent:#0a6355!important;background:#f6f4e8;border:1.5px solid var(--line)}
-html[data-theme=light] #manager.fab-mode{background:#eef2e4}
-html[data-theme=light] #manager .nw-card,html[data-theme=light] #manager .settings-group,html[data-theme=light] #manager .block-card,html[data-theme=light] .nw-card,html[data-theme=light] .settings-group,html[data-theme=light] .block-card{background:#fdfbf1;border:1px solid var(--line)}
-html[data-theme=light] .admin-tile{background:#fdfbf1;border:1px solid var(--line)}
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--bg:#d9ecec!important;--panel:#eef7f5!important;--ink:#122a22!important;--muted:#3d564d!important;--line:#a3c2b4!important;--accent:#0a6355!important;background:#e8f3f2;border:1.5px solid var(--line)}
+html[data-theme=light] #manager.fab-mode{background:#e2f0ef}
+html[data-theme=light] #manager .nw-card,html[data-theme=light] #manager .settings-group,html[data-theme=light] #manager .block-card,html[data-theme=light] .nw-card,html[data-theme=light] .settings-group,html[data-theme=light] .block-card{background:#eef7f5;border:1px solid var(--line)}
+html[data-theme=light] .admin-tile{background:#eef7f5;border:1px solid var(--line)}
 html[data-theme=light] footer{border-top:2px solid rgba(10,99,85,.35);color:#3d564d}
 
 /* --- Anni Tutte/Scuola/Fuori: trascinabile col dito su tablet.
@@ -1567,3 +1567,104 @@ body.can-edit:not(.ve) #thm{display:grid}
 html[data-theme=light] #thm{background:var(--panel);border:1.5px solid rgba(10,99,85,.55);color:var(--accent);box-shadow:3px 4px 0 rgba(10,99,85,.20)}
 @media(max-width:640px){#thm{left:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:42px;height:42px}}
 .draw-scene.revealed:not(.shuffling) .draw-card.flipped.landscape .draw-back{transition:visibility 0s linear calc(var(--fz-card-flip)*.78)}
+
+/* --- z31 Mescola fluido + zero contorno fantasma ---
+   Cause trovate: (1) transizione box-shadow .45s sulle facce:
+   cambiando rarita' a mazzo raccolto, il glow Leggendaria
+   svaniva in dissolvenza durante il riffle = contorno che
+   resta + repaint ombra a ogni frame (scatto). (2) transizione
+   width carta orizzontale = layout per frame. (3) preserve-3d
+   + fronte di spalle: WebKit lascia bordo/ombra del fronte.
+   (4) raggi/alone/particelle/ornamento con filter e animazioni
+   di sfondo pagina attive dietro l'overlay. (5) fill both
+   dell'animazione di distribuzione. Ora: WAAPI solo transform,
+   durante Mescola facce piatte senza ombre/transizioni/fronte,
+   decorazioni spente (display:none, non in pausa), sfondo
+   pagina in pausa finche' la pesca e' aperta. */
+body.fz-draw-open .fan-card,body.fz-draw-open .float-card{animation-play-state:paused}
+.draw-scene.shuffling .draw-card{transition:none!important;transform-style:flat;will-change:transform;contain:layout paint}
+.draw-scene.shuffling .draw-face{transition:none!important;box-shadow:none!important}
+.draw-scene.shuffling .draw-front{visibility:hidden!important}
+.draw-scene.shuffling .draw-back{border-color:rgba(216,178,90,.7)!important}
+.draw-scene.shuffling .draw-back .draw-orn{animation:none!important;filter:none!important}
+.draw-scene.shuffling::before{content:none!important}
+#drawOv.shuffling::before{content:none!important}
+#drawOv.shuffling .draw-particles{display:none!important}
+.draw-scene.dealing .draw-card{animation:none!important;will-change:translate}
+.draw-scene:not(.shuffling) .draw-card.gone{transition:transform .55s cubic-bezier(.22,.9,.28,1),opacity .3s,visibility 0s linear .55s}
+.draw-card.gone .draw-face{transition:none!important;border-color:transparent!important;box-shadow:none!important}
+/* Flip: fronte visibile solo da meta' giro, dorso nascosto da
+   meta' giro: niente bordo/ombra della faccia di spalle */
+.draw-card.flipped .draw-front{visibility:visible;transition:visibility 0s linear calc(var(--fz-card-flip)*.45),box-shadow .45s ease,border-color .45s ease}
+.draw-card:not(.flipped) .draw-front{visibility:hidden;transition:visibility 0s linear calc(var(--fz-card-flip)*.45),box-shadow .45s ease,border-color .45s ease}
+.draw-scene.shuffling .draw-front{transition:none!important}
+.draw-card:focus{outline:none}
+.draw-scene:not(.revealed):not(.shuffling) .draw-card:not(.gone):not(.picked):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#drawAgain:focus,#drawClose:focus{outline:none}
+#drawAgain:focus-visible,#drawClose:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Sole/luna: SVG forzato 23px, stessa scatola carta/calendario */
+#thm .thm-ic{width:23px;height:23px;display:block;fill:none;stroke:currentColor;pointer-events:none}
+html[data-theme=light] #manager,html[data-theme=light] #ve-dock,html[data-theme=light] #ve-ins,html[data-theme=light] #ve-layers{--ink:#102a30!important;--muted:#38565e!important;--line:#9fc6c9!important;--accent:#0a6a72!important}
+@media(prefers-reduced-motion:reduce){.draw-card.flipped .draw-front,.draw-card:not(.flipped) .draw-front{transition:none}}
+
+/* Carta orizzontale senza scatto: niente transizione width
+   (layout per frame + ombra enorme). La larghezza cambia in
+   un istante a meta' giro, quando la carta e' di taglio;
+   il movimento e' solo transform, ombra spenta durante il flip. */
+.draw-card.picked.landscape{width:min(calc(240px*var(--fz-card-scale)),86vw);aspect-ratio:512/724;transition:transform var(--fz-card-flip) cubic-bezier(.22,.9,.28,1),opacity .35s,visibility 0s,width 0s linear calc(var(--fz-card-flip)*.45),aspect-ratio 0s linear calc(var(--fz-card-flip)*.45)}
+.draw-card.picked.landscape.flipped{width:min(calc(520px*var(--fz-card-scale)),92vw);aspect-ratio:724/512;animation:drawLandFlip var(--fz-card-flip) cubic-bezier(.22,.9,.28,1)}
+@keyframes drawLandFlip{0%{transform:translate(-50%,-50%) rotate(0) rotateY(0)}45%{transform:translate(-50%,-50%) rotate(-6deg) rotateY(95deg) scale(1.04)}100%{transform:translate(-50%,-50%) rotate(0) rotateY(calc(180deg + var(--ty,0deg)))}}
+.draw-card.picked:not(.flipped) .draw-face{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+@media(max-width:640px){.draw-card.picked.landscape{width:min(calc(200px*var(--fz-card-scale)),86vw)}.draw-card.picked.landscape.flipped{width:min(calc(520px*var(--fz-card-scale)),92vw)}}
+
+/* Alone lightbox piu' piccolo e discreto, presente dal primo
+   fotogramma (colore applicato prima dell'immagine in JS) */
+#lb{transition:opacity .44s cubic-bezier(.32,.72,0,1),visibility 0s linear .44s,padding .45s cubic-bezier(.22,.68,.24,1),--wr .22s ease-out,--wg .22s ease-out,--wb .22s ease-out;
+  background:radial-gradient(ellipse 52% 38% at 50% 42%,rgb(var(--wr) var(--wg) var(--wb)/.20),rgb(var(--wr) var(--wg) var(--wb)/.07) 58%,transparent 80%),rgba(8,7,6,.94)}
+html[data-theme=light] #lb{background:radial-gradient(ellipse 52% 38% at 50% 42%,rgb(var(--wr) var(--wg) var(--wb)/.22),rgb(var(--wr) var(--wg) var(--wb)/.08) 58%,transparent 80%),rgba(8,7,6,.95)}
+#lb img{box-shadow:0 18px 48px rgba(0,0,0,.58),0 0 42px rgb(var(--wr) var(--wg) var(--wb)/.26)}
+#lb #lbImg,#lb #lbVideo{box-shadow:0 0 0 1px rgb(var(--wr) var(--wg) var(--wb)/.25),0 20px 54px rgba(0,0,0,.62),0 0 48px rgb(var(--wr) var(--wg) var(--wb)/.30)}
+#lbTitle{transition:color .22s ease-out}
+/* Lightbox in tema chiaro: immersivo scuro, TUTTI i controlli
+   chiari su scuro (prima .editor-button chiaro + testo chiaro) */
+html[data-theme=light] #lb{--ink:#f5efe2!important;--muted:#d8cfba!important;--line:#6b6252!important;--accent:#e8c46a!important;color:#f5efe2}
+html[data-theme=light] #lb .bar,html[data-theme=light] #lb #count,html[data-theme=light] #lbTitle{color:#f5efe2}
+html[data-theme=light] #lb .description,html[data-theme=light] #lb .lb-hint,html[data-theme=light] #lb .lb-riflessione,html[data-theme=light] #lb .lb-processo-cap,html[data-theme=light] #lb .lb-processo-thumb span{color:#d8cfba}
+html[data-theme=light] #lb .bar button,html[data-theme=light] #lb .lb-actions button,html[data-theme=light] #lb .editor-button,html[data-theme=light] #lb #editOpenedWork{background:rgba(24,22,19,.92)!important;color:#f5efe2!important;border:1px solid #6b6252!important}
+html[data-theme=light] #lb .bar button:hover,html[data-theme=light] #lb .lb-actions button:hover,html[data-theme=light] #lb .editor-button:hover{border-color:#e8c46a!important;color:#ffe9b0!important}
+html[data-theme=light] #lb .close{color:#f5efe2}
+html[data-theme=light] #lb .lb-category{background:rgba(232,196,106,.16);border-color:rgba(232,196,106,.65);color:#ffe9b0}
+html[data-theme=light] #lb .lb-meta-pill{background:rgba(255,255,255,.08);border-color:#6b6252;color:#f5efe2}
+html[data-theme=light] #lb .lb-thumb{border-color:rgba(245,239,226,.28);opacity:.72}
+html[data-theme=light] #lb .lb-thumb.on{border-color:#e8c46a;opacity:1}
+html[data-theme=light] #lb .lb-processo-rail{background:rgba(18,17,16,.88);border-color:rgba(232,196,106,.45)}
+html[data-theme=light] #lb .lb-processo-thumb.on span{color:#ffe9b0}
+
+/* --- z31b: slot per strato, rarita' fuori carta, zero fantasma ---
+   Ventaglio/hover per data-slot (assegnato per strato dopo il
+   Mescola): la carta sotto va a sinistra e non risale mai sopra
+   le altre durante l'apertura a ventaglio. */
+.draw-card[data-slot="0"]{transform:translate(-118%,-50%) rotate(-11deg)}
+.draw-card[data-slot="1"]{transform:translate(-50%,-54%);z-index:2}
+.draw-card[data-slot="2"]{transform:translate(18%,-50%) rotate(11deg)}
+.draw-scene:not(.revealed) .draw-card[data-slot="0"]:hover{transform:translate(-118%,-58%) rotate(-13deg) scale(1.04)}
+.draw-scene:not(.revealed) .draw-card[data-slot="1"]:hover{transform:translate(-50%,-62%) scale(1.04)}
+.draw-scene:not(.revealed) .draw-card[data-slot="2"]:hover{transform:translate(18%,-58%) rotate(13deg) scale(1.04)}
+.draw-card.gone[data-slot="0"]{transform:translate(-190%,-42%) rotate(-24deg)}
+.draw-card.gone[data-slot="1"]{transform:translate(-50%,-120%) scale(.9)}
+.draw-card.gone[data-slot="2"]{transform:translate(90%,-42%) rotate(24deg)}
+/* Rarita' SOPRA e fuori dalla carta (non dentro col titolo):
+   figlia della carta, contro-ruotata per restare leggibile
+   dopo il flip, visibile solo da meta' giro. */
+.draw-rarity{top:-19px;z-index:5;transform:translateX(-50%) rotateY(180deg);visibility:hidden;transition:visibility 0s linear calc(var(--fz-card-flip)*.42);pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.draw-card.flipped .draw-rarity{visibility:visible}
+.draw-scene.shuffling .draw-rarity{visibility:hidden!important;transition:none!important}
+/* Flip senza stella incastrata ne' alone fantasma: ornamento
+   senza filter/animazione mentre gira, dorso+stella+nome via
+   prima di meta' giro, glow rarita' solo a giro finito. */
+.draw-card.picked .draw-back .draw-orn{animation:none;filter:none}
+.draw-scene.revealed:not(.shuffling) .draw-card.flipped .draw-back{visibility:hidden;transition:visibility 0s linear calc(var(--fz-card-flip)*.42)}
+.draw-card.flipped .draw-back .draw-orn,.draw-card.flipped .draw-back .draw-name{visibility:hidden;transition:visibility 0s linear calc(var(--fz-card-flip)*.40)}
+.draw-card.flipped .draw-front{transition:visibility 0s linear calc(var(--fz-card-flip)*.42),box-shadow .18s ease calc(var(--fz-card-flip)*.85),border-color .18s ease calc(var(--fz-card-flip)*.85)}
+.draw-card.flipped .draw-front::after{animation:drawShine .8s ease calc(var(--fz-card-flip)*.9) 1}
+.draw-card.picked.landscape.flipped .draw-rarity{transition:visibility 0s linear calc(var(--fz-card-flip)*.78)}
