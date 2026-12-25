@@ -73,8 +73,8 @@ const fzWeserv=(src,w=512)=>typeof src==='string'&&/^https?:\/\//i.test(src)&&!s
    (primo fotogramma); senza poster si usa un <video preload=metadata>. */
 const FZ_VIDEO_RE=/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i;
 const isVideoSrc=src=>typeof src==='string'&&FZ_VIDEO_RE.test(src);
-const FZ_VIDEO_ACCEPT='image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v,.mov,.m4v';
-const isVideoFile=f=>Boolean(f)&&(/^(video\/(mp4|webm|ogg|quicktime|x-m4v))$/.test(f.type||'')||/\.(mp4|webm|mov|m4v|ogg)$/i.test(f.name||''));
+const FZ_VIDEO_ACCEPT='image/jpeg,image/png,image/webp,image/gif,video/*,.mov,.m4v,.mp4,.webm';
+const isVideoFile=f=>Boolean(f)&&((f.type||'').startsWith('video/')||/\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(f.name||''));
 const isMediaFile=f=>Boolean(f)&&(['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)||isVideoFile(f));
 const FZ_VIDEO_PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640"><rect width="100%" height="100%" fill="#1c1a18"/><circle cx="256" cy="320" r="54" fill="none" stroke="#c8a24a" stroke-width="4"/><path d="M238 288 L292 320 L238 352 Z" fill="#c8a24a"/></svg>');
 const thumbSrc=src=>(siteSettings.thumbs&&siteSettings.thumbs[src])||(isVideoSrc(src)?FZ_VIDEO_PLACEHOLDER:fzWeserv(src));
@@ -1190,7 +1190,7 @@ function renderBlockEditor(){
       makeField('Etichetta pulsante','text','buttonLabel',b.buttonLabel),
       makeField('Link pulsante','url','buttonUrl',b.buttonUrl),
       makeUpload('Oppure carica un’immagine','image/jpeg,image/png,image/webp,image/gif',async f=>{const u=await uploadImage(f);b.imageUrl=u.src;setEditorStatus('Immagine della finestra caricata. Ricordati di salvare il sito.')}),
-      makeUpload('Oppure carica un file video (MP4, WebM, MOV · max 50 MB)','video/mp4,video/webm,video/quicktime,video/x-m4v,.mov,.m4v',async f=>{const u=await uploadMediaFile(f);b.type='video';b.videoUrl=u.src;setEditorStatus('File video caricato. Ricordati di salvare il sito.')}),
+      makeUpload('Oppure carica un file video (MP4, WebM, MOV · max 50 MB)','video/*,.mov,.m4v,.mp4,.webm',async f=>{const u=await uploadMediaFile(f);b.type='video';b.videoUrl=u.src;setEditorStatus('File video caricato. Ricordati di salvare il sito.')}),
       layLbl
     );
 
@@ -1476,7 +1476,7 @@ function syncUploadPreview(){
   if(prev){
     prev.replaceChildren();
     files.slice(0,8).forEach(f=>{const u=URL.createObjectURL(f);
-      if(isVideoFile(f)){const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';v.title=f.name;prev.appendChild(v)}
+      if(isVideoFile(f)){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.title=f.name;v.addEventListener('loadedmetadata',()=>{try{v.currentTime=Math.min(.1,(v.duration||1)/2)}catch{}},{once:true});v.src=u;prev.appendChild(v)}
       else{const im=new Image();im.alt=f.name;im.src=u;im.onload=()=>URL.revokeObjectURL(u);prev.appendChild(im)}});
   }
   if(hint){
@@ -2098,14 +2098,14 @@ async function moveWork(index,dir){
 async function uploadMediaFile(file,presetPath){
   const mimes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/ogg':'ogg','video/quicktime':'mov','video/x-m4v':'m4v'};
   const nameExt=(file?.name||'').split('.').pop().toLowerCase();
-  const ext=mimes[file?.type]||(['mp4','webm','mov','m4v','ogg'].includes(nameExt)?nameExt:null);
+  const ext=mimes[file?.type]||(['mp4','webm','mov','m4v','ogg','3gp'].includes(nameExt)?nameExt:((file?.type||'').startsWith('video/')?'mp4':null));
   if(!file||!ext)throw new Error('Usa un file immagine (JPG, PNG, WebP, GIF) o video (MP4, WebM, MOV).');
   if(file.size>50*1024*1024)throw new Error('Ogni file può pesare al massimo 50 MB.');
   if(!supabaseClient)throw new Error('Supabase non configurato.');
   const path=presetPath||`${crypto.randomUUID()}.${ext}`;
-  const ctype=file.type||({mov:'video/quicktime',m4v:'video/x-m4v',mp4:'video/mp4',webm:'video/webm',ogg:'video/ogg'})[ext]||'application/octet-stream';
+  const ctype=({mov:'video/quicktime',m4v:'video/x-m4v',mp4:'video/mp4',webm:'video/webm',ogg:'video/ogg','3gp':'video/3gpp'})[ext]||file.type||'application/octet-stream';
   const {error}=await supabaseClient.storage.from('gallery').upload(path,file,{cacheControl:'31536000',contentType:ctype,upsert:false});
-  if(error)throw error;
+  if(error)throw new Error(/mime|content.?type|not allowed/i.test(error.message||'')?`Formato non accettato dal server (${ctype}). Prova MP4 o MOV.`:/size|too large|exceeded/i.test(error.message||'')?'File troppo grande: massimo 50 MB.':`Caricamento non riuscito: ${error.message}`);
   const {data}=supabaseClient.storage.from('gallery').getPublicUrl(path);
   return {path,src:data.publicUrl};
 }
@@ -2159,14 +2159,14 @@ function captureVideoPoster(file){
       }catch{fin(null)}
     },{once:true});
     v.addEventListener('error',()=>fin(null),{once:true});
-    setTimeout(()=>fin(null),8000);
+    setTimeout(()=>fin(null),4000);
   });
 }
 async function uploadImage(file){
   if(isVideoFile(file)){
     /* Video: originale intatto (mai ricodificato) + poster in parallelo */
     const base=crypto.randomUUID();
-    const ext=(file.name.split('.').pop()||'mp4').toLowerCase();
+    const ext=({ 'video/quicktime':'mov','video/x-m4v':'m4v','video/webm':'webm','video/ogg':'ogg'}[file.type])||((file.name.split('.').pop()||'').toLowerCase().match(/^(mp4|webm|mov|m4v|ogg)$/)?.[1])||'mp4';
     const posterP=captureVideoPoster(file).then(async poster=>{
       if(!poster||!supabaseClient)return null;
       const {error}=await supabaseClient.storage.from('gallery').upload(base+'-thumb.webp',poster,{cacheControl:'31536000',contentType:'image/webp',upsert:true});

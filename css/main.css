@@ -136,7 +136,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .inline-input-btn{display:flex;gap:6px;align-items:center;min-width:0}
 .inline-input-btn input{flex:1;min-width:0}
 .upload-preview{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.upload-preview img{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#121110}
+.upload-preview img,.upload-preview video{width:48px;height:48px;aspect-ratio:1;object-fit:cover;flex:0 0 auto;border-radius:8px;border:1px solid var(--line);background:#121110}
 .editor-button{background:#121110;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-size:12px;padding:6px 10px;cursor:pointer;transition:.18s;white-space:nowrap}
 .editor-button:hover{border-color:var(--accent);color:var(--accent)}
 .editor-button.primary{background:var(--accent);border-color:var(--accent);color:#121110;font-weight:600}
@@ -1120,3 +1120,10 @@ html{overflow-anchor:none}
 .fan-card{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .fan-card.fz-dragging,.fan-card.fz-springing{animation-play-state:paused;transition:box-shadow .2s;transform:translate(var(--drag-x,0px),calc(var(--ty) + var(--drag-y,0px))) rotate(calc(var(--r) + var(--drag-rot,0deg))) scale(var(--drag-s,1));z-index:20!important;box-shadow:0 34px 66px rgba(0,0,0,.62);cursor:grabbing}
 @media(prefers-reduced-motion:reduce){#siteTitle .fz-lt{transform:none!important}}
+
+/* Video cards: same aspect as image cards, never long strip */
+.card video{aspect-ratio:4/5;height:auto}
+.fi video{aspect-ratio:4/5;height:auto}
+.percorso-card video{width:150px;height:150px;aspect-ratio:1;object-fit:contain;border-radius:14px}
+.category-preview .float-card video{width:auto;height:clamp(118px,16vw,170px);aspect-ratio:512/724;object-fit:cover;border-radius:16px}
+@media(max-width:640px){.category-preview .float-card video{height:clamp(96px,26vw,116px)}.percorso-card video{width:122px;height:122px}}
