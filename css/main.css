@@ -809,3 +809,11 @@ nav#filters.fz-liquid button.on,nav#filters.fz-liquid button:hover{border-color:
 
 /* Categoria: stesso titolo hero della home (kicker + #siteTitle, testo da settings) */
 body.cat-view:not(.ve) header{padding:28px 0 14px}
+
+/* Anteprima: niente jitter al refresh — box riservato prima del load
+   (aspect-ratio fisso, larghezza derivata dall'altezza), fade solo opacity */
+.category-preview .float-card{flex:0 0 auto}
+.category-preview .float-card img{aspect-ratio:512/724;width:auto;height:clamp(118px,16vw,170px);min-width:0;max-width:none;object-fit:cover;transition:opacity .12s ease}
+@media(max-width:640px){.category-preview .float-card img{height:clamp(96px,26vw,116px)}}
+/* Categoria: nessuna anteprima/box di anteprima, nessuno spazio riservato */
+body.cat-view:not(.ve) .showcase,body.cat-view:not(.ve) #floatStage,body.cat-view:not(.ve) .category-preview,body.cat-view:not(.ve) .showcase-hint{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
