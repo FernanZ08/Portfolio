@@ -16,7 +16,7 @@ const defaultSiteSettings={
   instagramUrl:'',
   copyright:'© 2026 FernanZ · Tutti i diritti sulle opere appartengono all’autore; uso commerciale vietato.',
   heroPrefix:'Disegno',heroWords:'IMMAGINI, Personaggi, STORIE, Nature morte, SKETCH, MOSTRI',
-  blocks:[],canvas:[],domOverrides:{},featuredIds:null,
+  blocks:[],canvas:[],domOverrides:{},featuredIds:null,thumbs:{},catIntros:{},
   pageBg:{mode:'none',color:'#121110',color2:'#2a2118',angle:160,imageUrl:'',overlay:.35,size:'cover',fixed:false},
   columns:3,maxWidth:1120,bg:'#121110',panel:'#1c1a18',ink:'#e8e2d8',muted:'#9a917f',accent:'#c8a24a'
 };
@@ -66,6 +66,8 @@ function applyPageBg(){
   else{body.style.backgroundImage='';body.style.backgroundColor='';body.style.backgroundSize='';body.style.backgroundAttachment=''}
 }
 const workCategoryId=w=>w.category||(w.tag==='Study'?'study':'num');
+const thumbFor=w=>(siteSettings.thumbs&&siteSettings.thumbs[w.src])||w.src;
+window.fzThumbFor=thumbFor;
 const numberFromTag=tag=>{const m=String(tag||'').match(/^#(\d+)$/);return m?Number(m[1]):null};
 const blockId=()=>crypto.randomUUID();
 const fzCacheSettings=v=>{try{localStorage.setItem('fz.site.v1',JSON.stringify(v))}catch{}};
@@ -294,7 +296,7 @@ function renderGallery(){
       btn.dataset.category=cat.id;btn.dataset.workId=w.id;btn.dataset.workIndex=works.indexOf(w);
       btn.setAttribute('aria-label',`Open ${w.title}`);
       btn.style.cssText=`--left:${pos.left};--top:${pos.top};--drift-x:${pos.x};--drift-y:${pos.y};--rotation:${pos.rotation};--end-rotation:${pos.endRotation};--duration:${pos.duration};--delay:${pos.delay};z-index:${floatPositions.length-i}`;
-      const img=document.createElement('img');img.src=w.src;img.alt=w.title;
+      const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=thumbFor(w);img.alt=w.title;img.onerror=()=>{if(img.src!==w.src)img.src=w.src};
       btn.appendChild(img);
       btn.onclick=()=>openLb(+btn.dataset.workIndex);
       stage.appendChild(btn);floatCards.push(btn);
@@ -304,20 +306,26 @@ function renderGallery(){
     gallery.className='category-gallery';gallery.dataset.category=cat.id;
     const gTitle=document.createElement('h2');gTitle.textContent=cat.name;
     const cGrid=document.createElement('div');cGrid.className='category-grid';
-    gallery.append(gTitle,cGrid);
+    gallery.append(gTitle);
+    const intro=(siteSettings.catIntros&&siteSettings.catIntros[cat.id])||cat.description||'';
+    if(intro){const ip=document.createElement('p');ip.className='cat-intro';ip.textContent=intro;gallery.appendChild(ip)}
+    gallery.appendChild(cGrid);
 
     catWorks.forEach(w=>{
       const i=works.indexOf(w),d=drifts[i%5];
       const fig=document.createElement('figure');
       fig.className='card';fig.dataset.i=i;fig.dataset.f=cat.id;
       fig.style.cssText=`--gallery-x:${d.x};--gallery-y:${d.y};--gallery-rotation:${d.r};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
-      const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=w.src;img.alt=w.title;
+      const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=thumbFor(w);img.alt=w.title;img.onerror=()=>{if(img.src!==w.src)img.src=w.src};
       const cap=document.createElement('figcaption');cap.className='cap';
       const capText=document.createElement('div');capText.className='work-caption';
       const b=document.createElement('b');b.textContent=w.title;capText.appendChild(b);
-      if(w.description||w.note_tag){
+      const yr=((w.description||'')+' '+(w.title||'')).match(/\b(19|20)\d{2}\b/)?.[0];
+      const meta=[yr,w.note_tag].filter(Boolean).join(' · ');
+      if(meta){const m=document.createElement('p');m.className='work-meta';m.textContent=meta;capText.appendChild(m)}
+      if(w.description){
         const p=document.createElement('p');p.className='description';
-        p.textContent=[w.note_tag?`[${w.note_tag}]`:'',w.description||''].filter(Boolean).join(' · ');
+        p.textContent=w.description;
         capText.appendChild(p);
       }
       const tag=document.createElement('span');tag.textContent=w.tag;
@@ -789,6 +797,8 @@ function hydrateSiteSettings(stored){
   if(stored.domOverrides&&typeof stored.domOverrides==='object')next.domOverrides=window.cleanDomOverrides?window.cleanDomOverrides(stored.domOverrides):{};
   if(stored.pageBg&&typeof stored.pageBg==='object')next.pageBg=cleanPageBg(stored.pageBg);
   next.featuredIds=cleanFeaturedIds(stored.featuredIds);
+  if(stored.thumbs&&typeof stored.thumbs==='object')next.thumbs=Object.fromEntries(Object.entries(stored.thumbs).filter(([k,v])=>typeof k==='string'&&typeof v==='string').slice(0,500));
+  if(stored.catIntros&&typeof stored.catIntros==='object')next.catIntros=Object.fromEntries(Object.entries(stored.catIntros).filter(([k,v])=>typeof v==='string').map(([k,v])=>[k,v.slice(0,240)]));
   if(typeof stored.heroPrefix==='string')next.heroPrefix=stored.heroPrefix.slice(0,60);
   if(typeof stored.heroWords==='string')next.heroWords=stored.heroWords.slice(0,400);
   siteSettings=next;
@@ -819,7 +829,7 @@ document.getElementById('siteSettingsForm').onsubmit=async e=>{
     canvas:siteSettings.canvas||[],
     domOverrides:siteSettings.domOverrides||{},
     blocks:(siteSettings.blocks||[]).map(b=>({...b})),
-    pageBg:cleanPageBg(siteSettings.pageBg),featuredIds:cleanFeaturedIds(siteSettings.featuredIds),
+    pageBg:cleanPageBg(siteSettings.pageBg),featuredIds:cleanFeaturedIds(siteSettings.featuredIds),thumbs:siteSettings.thumbs||{},catIntros:siteSettings.catIntros||{},
     heroPrefix:siteSettings.heroPrefix||defaultSiteSettings.heroPrefix,heroWords:siteSettings.heroWords||defaultSiteSettings.heroWords,
     columns:+v.columns,
     maxWidth:+v.maxWidth
@@ -954,7 +964,9 @@ function renderCategoryEditor(){
       categories=categories.filter(x=>x.id!==c.id);
       renderCategoryEditor();renderEditor();renderGallery();setEditorStatus('Categoria eliminata.');
     };
-    row.append(nameIn,badge,save,del);list.appendChild(row);
+    const introIn=document.createElement('input');introIn.type='text';introIn.maxLength=240;introIn.placeholder='Introduzione (una riga)';introIn.value=(siteSettings.catIntros&&siteSettings.catIntros[c.id])||'';introIn.setAttribute('aria-label',`Introduzione categoria ${c.name}`);
+    introIn.onchange=async()=>{siteSettings.catIntros={...(siteSettings.catIntros||{}),[c.id]:introIn.value.trim()};await persistSitePayload({...siteSettings},'Introduzione categoria salvata.');renderGallery()};
+    row.append(nameIn,introIn,badge,save,del);list.appendChild(row);
   });
 }
 
@@ -1434,9 +1446,35 @@ async function uploadMediaFile(file){
   return {path,src:data.publicUrl};
 }
 
+async function makeThumb(file){
+  if(file.type==='image/gif')return null;
+  try{
+    const bmp=await createImageBitmap(file);
+    const scale=Math.min(1,640/Math.max(bmp.width,bmp.height));
+    if(scale>=1&&file.type==='image/webp')return null;
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));
+    cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+    return await new Promise(r=>cv.toBlob(r,'image/webp',.8));
+  }catch{return null}
+}
 async function uploadImage(file){
   if(!file||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Usa un’immagine JPG, PNG, WebP o GIF.');
-  return uploadMediaFile(file);
+  const up=await uploadMediaFile(file);
+  const tb=await makeThumb(file);
+  if(tb&&supabaseClient){
+    try{
+      const tpath=up.path.replace(/\.[^.]+$/,'')+'-thumb.webp';
+      const {error}=await supabaseClient.storage.from('gallery').upload(tpath,tb,{cacheControl:'3600',contentType:'image/webp',upsert:true});
+      if(!error){
+        const {data}=supabaseClient.storage.from('gallery').getPublicUrl(tpath);
+        up.thumb=data.publicUrl;
+        siteSettings.thumbs={...(siteSettings.thumbs||{}),[up.src]:up.thumb};
+        persistSitePayload({...siteSettings},'Miniatura creata.').catch(()=>{});
+      }
+    }catch{}
+  }
+  return up;
 }
 
 async function loadWorks(seedIfEmpty=false){
