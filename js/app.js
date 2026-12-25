@@ -2761,7 +2761,10 @@ else {
   btn.setAttribute('aria-label','Pesca una carta');btn.title='Pesca una carta';
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.6L16 11l-2.8.4L12 14l-1.2-2.6L8 11l2.8-.4Z"/></svg>';
   const ov=document.createElement('div');ov.id='drawOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pesca una carta');
-  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><div class="draw-mono">F</div><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  ov.innerHTML='<button id="drawClose" type="button" aria-label="Chiudi">×</button><div class="draw-particles" aria-hidden="true"></div><div class="draw-scene"><div class="draw-card" id="drawCard" role="button" tabindex="0" aria-label="Gira la carta"><div class="draw-face draw-back"><svg class="draw-orn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2Z"/><circle cx="12" cy="12" r="1.6"/></svg><div class="draw-name">FernanZ</div><div class="draw-hint">Tocca per girare</div></div><div class="draw-face draw-front"><img id="drawImg" alt=""><div class="draw-title" id="drawTitle"></div></div></div></div><button id="drawAgain" type="button">Pesca un’altra</button>';
+  /* Particelle dorate che salgono lente dietro la carta */
+  const dust=ov.querySelector('.draw-particles');
+  for(let i=0;i<18;i++){const p=document.createElement('i');const s=3+Math.random()*5;p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;dust.appendChild(p)}
   document.body.append(btn,ov);
   const card=ov.querySelector('#drawCard'),img=ov.querySelector('#drawImg'),title=ov.querySelector('#drawTitle');
   let curWork=null,flipped=false;
@@ -2769,8 +2772,9 @@ else {
     const pool=works.filter(w=>w&&w.src&&!/\.mp4($|\?)/i.test(w.src));
     if(!pool.length)return;
     let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&curWork&&w.id===curWork.id);
-    curWork=w;flipped=false;card.classList.remove('flipped');
-    img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||'';
+    curWork=w;const wasFlipped=flipped;flipped=false;card.classList.remove('flipped');
+    const paint=()=>{img.src=thumbFor(w);img.alt=w.title||'';title.textContent=w.title||''};
+    if(wasFlipped)setTimeout(paint,460);else paint();
   }
   btn.onclick=()=>{draw();ov.classList.add('open');document.body.style.overflow='hidden'};
   const close=()=>{ov.classList.remove('open');if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow=''};
