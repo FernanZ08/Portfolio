@@ -217,6 +217,14 @@ function renderGallery(){
     const preview=document.createElement('section');
     preview.className='category-preview';preview.dataset.category=cat.id;
     const pTitle=document.createElement('h2');pTitle.textContent=cat.name;
+    pTitle.tabIndex=0;pTitle.setAttribute('role','link');
+    pTitle.setAttribute('aria-label',`Vai alla categoria ${cat.name}`);
+    const goToCategory=()=>{
+      if(document.body.classList.contains('ve'))return;
+      document.querySelector(`.category-gallery[data-category="${CSS.escape(cat.id)}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    pTitle.onclick=goToCategory;
+    pTitle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goToCategory()}};
     const stage=document.createElement('div');stage.className='float-stage';
     preview.append(pTitle,stage);floatStage.appendChild(preview);
 
