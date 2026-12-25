@@ -1,8 +1,8 @@
 (function(){
   const d=document.documentElement;
-  d.classList.add('fz-load-t','fz-load-g');
+  d.classList.add('fz-load-t');
   window.fzReady=k=>d.classList.remove(k);
-  setTimeout(()=>{window.fzReady('fz-load-t');window.fzReady('fz-load-g')},4500);
+  setTimeout(()=>{window.fzReady('fz-load-t')},2500);
   try{
     const s=JSON.parse(localStorage.getItem('fz.site.v1')||'null');
     if(!s||typeof s!=='object')return;
@@ -23,6 +23,7 @@
         link.href=c.toDataURL('image/png');
       }catch(e){}
     };
-    img.src='icon.svg';
+    var go=function(){img.src='icon.svg'};
+    if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1500);
   }catch(e){}
 })();
