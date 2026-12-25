@@ -1100,3 +1100,14 @@ html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba
 @media print{body::before,#inkTrail{display:none}}
 
 .lb-actions #lbZoomReset{display:inline-flex;align-items:center;gap:7px}
+
+/* --- Cambio opera: paging 1:1 + dissolvenza inchiostro oro --- */
+#lb .lb-neighbor{position:absolute;left:50%;top:50%;max-width:96%;max-height:100%;border-radius:6px;pointer-events:none;will-change:transform,opacity}
+#lb .lb-neighbor[hidden],#lb .lb-ink-edge[hidden],#lb .lb-ink-canvas[hidden]{display:none}
+#lb .lb-ink-edge{position:absolute;left:0;top:50%;width:64px;margin-left:-32px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(232,196,106,.55),rgba(200,162,74,.22) 45%,transparent 72%);filter:blur(6px)}
+#lb .lb-ink-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lb.paging .lb-hot-layer,#lb.paging .lb-hot-note{opacity:0;pointer-events:none}
+#lb.lb-fade-in .lb-stage{animation:lbFadeIn .22s ease}
+@keyframes lbFadeIn{from{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#lb.lb-fade-in .lb-stage{animation:lbFadeIn .18s ease}}
