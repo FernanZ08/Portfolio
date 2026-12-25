@@ -86,7 +86,7 @@ function syncCta(){
 let fanSig='',featSig='';
 const siteTitleEl=$('#siteTitle'),fan=mk('div','fan','fan');fan.hidden=true;siteTitleEl?.after(fan);
 const WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
-const wl=mk('div','wl','wl');wl.setAttribute('aria-hidden','true');wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span><span>, ecc</span>';fan.after(wl);
+const wl=mk('div','wl','wl');wl.setAttribute('aria-hidden','true');wl.innerHTML='<span>Disegno</span><span class="w">'+WORDS[0]+'</span>';fan.after(wl);
 let wi=0;const ws=wl.querySelector('.w');
 if(!reduce&&ws)setInterval(()=>{
   if(!ws.animate||document.hidden)return;wi=(wi+1)%WORDS.length;
