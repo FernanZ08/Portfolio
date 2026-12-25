@@ -694,3 +694,24 @@ body.ve .feat-dots{display:none}
 }
 .float-card.changing img,.fan-card.changing img{opacity:0}
 .card:active img,.fan-card:active img,.float-card:active img{transition-duration:.15s}
+
+/* --- Anteprima categoria: deriva contenuta nel proprio riquadro ---
+   I valori condivisi (--drift-x/y fino a 22/32px, rotazione fino a 13deg)
+   facevano uscire le immagini dalla sezione, fino a toccare quelle della
+   categoria sopra/sotto. Qui la deriva e' ridotta a una frazione
+   (x*0.2 max 4.4px, y*0.2 max 6.4px, rotazione*0.15 max ~2deg) e il
+   palco ha respiro verticale proprio: escursione + ombra restano dentro
+   il bordo della sezione, e le sezioni vicine non si toccano mai. */
+.category-preview{margin:10px 0 6px;padding:20px 0}
+.category-preview .float-stage{gap:clamp(14px,2vw,20px);padding:14px 8px}
+.category-preview .float-card{animation-name:driftAnteprima}
+.category-preview .float-card img{box-shadow:0 10px 22px rgba(0,0,0,.42)}
+.category-preview .float-card:hover img,.category-preview .float-card:focus-visible img{box-shadow:0 14px 28px rgba(0,0,0,.55)}
+@keyframes driftAnteprima{
+  from{transform:translate3d(0,0,0) rotate(calc(var(--rotation)*.15))}
+  to{transform:translate3d(calc(var(--drift-x)*.2),calc(var(--drift-y)*.2),0) rotate(calc(var(--end-rotation)*.15))}
+}
+@media(max-width:640px){
+  .category-preview{padding:16px 0}
+  .category-preview .float-stage{gap:12px;padding:12px 6px}
+}
