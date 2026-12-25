@@ -2501,7 +2501,13 @@ function showLbMedia(src,opts={}){
       requestAnimationFrame(()=>{ov.style.opacity='1'});
       setTimeout(()=>{if(lbMediaSrc===src)lbImg.src=src;ov.remove()},200);
     };
-    showLb._swap=setTimeout(()=>{if(pre.decode)pre.decode().then(swap).catch(swap);else swap()},520);
+    /* Swap originale solo a chrome assestata e in idle: mai sul fotogramma
+       di atterraggio del FLIP (era il micro-scattino finale). */
+    showLb._swap=setTimeout(()=>{
+      const go=()=>{const run=()=>requestAnimationFrame(swap);
+        if(pre.decode)pre.decode().then(run).catch(run);else run()};
+      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:700});else go();
+    },980);
   }
   if(lbImg.complete&&lbImg.naturalWidth){lbMeasure();lbPaint()}
 }
@@ -2552,7 +2558,7 @@ function lbToggleZoom(clientX,clientY){
   else lbZoomAt(2.5,clientX,clientY,true);
 }
 let lbThumbSig='';
-function buildLbThumbs(){
+function buildLbThumbs(instant){
   const strip=document.getElementById('lbThumbs');if(!strip)return;
   const sig=works.map(w=>w.id+w.src).join('|');
   if(sig!==lbThumbSig){
@@ -2566,7 +2572,7 @@ function buildLbThumbs(){
     });
   }
   strip.querySelectorAll('.lb-thumb').forEach((t,i)=>t.classList.toggle('on',i===cur));
-  const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:'smooth'});
+  const onT=strip.querySelector('.lb-thumb.on');if(onT&&!strip.dataset.dragging)strip.scrollTo({left:onT.offsetLeft-(strip.clientWidth-onT.offsetWidth)/2,behavior:instant?'auto':'smooth'});
 }
 function showLb(dir=0){
   const w=works[cur];if(!w)return;
@@ -2586,7 +2592,11 @@ function showLb(dir=0){
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
     history.replaceState(null,'','#opera/'+encodeURIComponent(w.id));
-  buildLbThumbs();
+  /* Apertura: miniature costruite durante il volo FLIP (chrome nascosta),
+     non in sincrono prima ne' sul fotogramma finale. Altezza strip
+     riservata in CSS: lo stage non cambia misura. */
+  if(window.__fzOpening)requestAnimationFrame(()=>buildLbThumbs(true));
+  else buildLbThumbs();
 }
 let lbReturnHash='',lbPushed=false;
 function openLb(i,opts={}){
@@ -2811,7 +2821,7 @@ else {
      distorsione); il ritaglio cover della card si interpola con clip-path
      inset fino a zero in lightbox (e viceversa in chiusura). Raggio dentro
      clip-path round, compensato per la scala finale. */
-  function flipClone(src,from,to,ratio,fromR,toR,dur,done){
+  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd){
     const uncropped=rect=>{
       const s=Math.max(rect.width/ratio,rect.height); /* h = w/ratio */
       const w=ratio*s,h=s;
@@ -2830,7 +2840,10 @@ else {
     document.body.classList.add('fz-flipping');
     let finished=false;
     const fin=()=>{if(finished)return;finished=true;document.body.classList.remove('fz-flipping');
-      done&&done();requestAnimationFrame(()=>c.remove())};
+      done&&done();requestAnimationFrame(()=>requestAnimationFrame(()=>c.remove()))};
+    /* Chrome in dissolvenza gia' nell'ultimo ~30% del volo: niente
+       comparsa a scatto dopo l'atterraggio. */
+    if(nearEnd)setTimeout(()=>{if(!finished)nearEnd()},Math.max(0,dur-150));
     const anim=c.animate([
       {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR)},
       {transform:`translate3d(${U1.left-U0.left}px,${U1.top-U0.top}px,0) scale(${k})`,clipPath:clip(i1,toR/k)}
@@ -2860,9 +2873,8 @@ else {
     lb.classList.add('fz-flip-chrome');
     flipClone(flipSrc.src,from,to,ratio,16,6,460,()=>{
       target.style.opacity='1'; /* sotto il clone, poi il clone sparisce */
-      lb.classList.remove('fz-flip-chrome');
       setTimeout(()=>{target.style.transition='';target.style.opacity='';if(el)el.style.opacity=''},60);
-    });
+    },()=>lb.classList.remove('fz-flip-chrome'));
     return true;
   };
   window.fzFlipOut=()=>{
