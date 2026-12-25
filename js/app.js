@@ -365,9 +365,9 @@ const logoutButton=document.getElementById('logoutButton');
 const editorStatus=document.getElementById('editorStatus');
 const managerTitle=document.getElementById('managerTitle');
 const managerNote=document.getElementById('managerNote');
-const fabCluster=document.getElementById('fabCluster');const fabAddWork=document.getElementById('fabAddWork');const fabEditWorks=document.getElementById('fabEditWorks');
+const fabCluster=document.getElementById('fabCluster');const fabToggle=document.getElementById('fabToggle');const fabMenu=document.getElementById('fabMenu');const fabAddWork=document.getElementById('fabAddWork');const fabEditWorks=document.getElementById('fabEditWorks');
 const setEditorStatus=m=>{editorStatus.textContent=m};
-let fabPanelOpen=false;
+let fabPanelOpen=false;let fabMenuOpen=false;
 
 function syncStudioCounters(){
   const wc=document.getElementById('studioWorksCount');
@@ -379,17 +379,28 @@ function syncStudioCounters(){
 function syncFabState(){
   const open=fabPanelOpen&&!manager.hidden&&canEdit();
   fabPanelOpen=open;
+  if(open||!canEdit())fabMenuOpen=false;
   manager.classList.toggle('fab-mode',open);
-  fabCluster.classList.toggle('is-open',open);
+  fabCluster.classList.toggle('is-open',open||fabMenuOpen);
+  fabMenu.hidden=!fabMenuOpen;
+  fabToggle.textContent=(open||fabMenuOpen)?'×':'+';
+  fabToggle.classList.toggle('is-open',open||fabMenuOpen);
+  fabToggle.setAttribute('aria-expanded',String(open||fabMenuOpen));
+  fabToggle.title=open?'Chiudi schermata opere':fabMenuOpen?'Chiudi menu opere':'Aggiungi e gestisci opere';
 }
 
+function syncManageToggle(label){
+  const t=document.getElementById('manageToggle');
+  t.setAttribute('aria-label',label);t.title=label;
+  t.classList.toggle('is-logged',Boolean(currentUser));
+}
 function closeManagerPanel(){
   const toggle=document.getElementById('manageToggle');
-  fabPanelOpen=false;
+  fabPanelOpen=false;fabMenuOpen=false;
   manager.hidden=true;
   manager.classList.remove('fab-mode');
   toggle.setAttribute('aria-expanded','false');
-  toggle.textContent=currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi';
+  syncManageToggle(currentRole==='viewer'?'Account':currentUser?'Modifica sito':'Accedi');
   syncFabState();
 }
 
@@ -421,10 +432,10 @@ function switchAdminTab(tab){
 
 function openManagerOnTab(tab='site',fromFab=false){
   const toggle=document.getElementById('manageToggle');
-  fabPanelOpen=fromFab&&canEdit();
+  fabPanelOpen=fromFab&&canEdit();fabMenuOpen=false;
   manager.hidden=false;
   toggle.setAttribute('aria-expanded','true');
-  toggle.textContent='Chiudi';
+  syncManageToggle('Chiudi');
   syncFabState();
   window.fzSyncPanelPos?.('manager');
   if(canEdit()){if(tab==='home')showAdminHome();else switchAdminTab(tab)}
@@ -436,6 +447,17 @@ document.getElementById('manageToggle').onclick=e=>{
   openManagerOnTab('home',false);
 };
 
+fabToggle.onclick=()=>{
+  if(!canEdit())return;
+  if(fabPanelOpen&&!manager.hidden){closeManagerPanel();return}
+  fabMenuOpen=!fabMenuOpen;syncFabState();
+};
+document.addEventListener('click',e=>{
+  if(fabMenuOpen&&!fabCluster.contains(e.target)){fabMenuOpen=false;syncFabState()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&fabMenuOpen){fabMenuOpen=false;syncFabState()}
+});
 fabAddWork.onclick=()=>{
   if(!canEdit())return;
   openManagerOnTab('images',true);
@@ -455,7 +477,7 @@ function setEditorAccess(user,role=null){
   const editOk=canEdit();
   editorTools.hidden=!editOk;
   fabCluster.hidden=!editOk;
-  if(!editOk){fabPanelOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
+  if(!editOk){fabPanelOpen=false;fabMenuOpen=false;manager.classList.remove('fab-mode');selectedWorkIds.clear();openWorkSettingsIds.clear()}
   managerTitle.textContent=user?(editOk?(fabPanelOpen?'Gestione opere e categorie':'Gestione e modifica sito'):'Sola visualizzazione'):'Accedi';
   managerNote.hidden=true;
   managerNote.textContent=user?(editOk?`Accesso con ruolo ${currentRole}. Puoi modificare i contenuti del sito.`:'Il tuo ruolo consente solo di visualizzare il sito.'):'';
@@ -467,7 +489,7 @@ function setEditorAccess(user,role=null){
   document.getElementById('userManager').hidden=!isAdmin;
   document.getElementById('usersTab').hidden=!isAdmin;document.getElementById('adminUsersTile').hidden=!isAdmin;
   const toggle=document.getElementById('manageToggle');
-  toggle.textContent=toggle.getAttribute('aria-expanded')==='true'?'Chiudi':editOk?'Modifica sito':user?'Account':'Accedi';
+  syncManageToggle(toggle.getAttribute('aria-expanded')==='true'?'Chiudi':editOk?'Modifica sito':user?'Account':'Accedi');
   if(editOk){
     if(fabPanelOpen)switchAdminTab('images');else showAdminHome();
     renderCategoryEditor();renderEditor();renderFeaturedEditor();renderSiteSettingsForm();

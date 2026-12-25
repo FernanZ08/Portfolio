@@ -30,7 +30,7 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .gallery-toolbar button:hover{border-color:var(--accent);color:var(--accent)}
 .empty-filter-msg{text-align:center;color:var(--muted);font-size:14px;padding:36px 16px;border:1px dashed var(--line);border-radius:14px;background:rgba(28,26,24,.35);margin:16px 0 36px}
 
-.manage-toggle{position:fixed;top:16px;right:20px;z-index:42;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
+.manage-toggle{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));z-index:46;box-shadow:0 8px 24px rgba(0,0,0,.45);background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer}
 .manage-toggle:hover{border-color:var(--accent);color:var(--accent)}
 
 #fabAddWork{position:fixed;right:20px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s,filter .2s,background .2s,color .2s}
@@ -394,7 +394,7 @@ body.ve #ve-guides{display:block}
   .custom-block{grid-template-columns:1fr;padding:18px 0}.custom-block.reverse>.block-media{order:0}
 }
 @media(max-width:640px){
-  .manage-toggle{top:10px;right:10px}
+  .manage-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
   #manager{top:56px;right:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 68px);padding:16px}
   #fabAddWork{right:14px;bottom:14px;width:48px;height:48px;font-size:26px}
   .category-grid{grid-template-columns:repeat(min(2,var(--gallery-columns)),minmax(0,1fr));gap:10px}
@@ -536,21 +536,39 @@ body.ve .ci{cursor:pointer}
 .ve-move-handle .fz-ic,.ve-resize-handle .fz-ic{width:20px;height:20px}
 .fz-resize-grip .fz-ic{width:14px;height:14px}
 .editor-button:has(>.fz-ic){display:inline-grid;place-items:center;min-width:34px;min-height:34px}
-/* --- FAB basso-destra: solo Aggiungi / Modifica opere --- */
-#fabAddWork{display:none}
+/* --- FAB basso-destra: solo + con menu Aggiungi / Modifica opere --- */
 #fabCluster{position:fixed;right:20px;bottom:20px;z-index:44;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 #fabCluster[hidden],body.ve #fabCluster{display:none}
-#fabCluster button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .18s,filter .18s}
-#fabCluster button:hover{transform:translateY(-2px);filter:brightness(1.06)}
-#fabCluster #fabAddWork{display:inline-flex;background:var(--accent);color:#121110}
+#fabMenu{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#fabMenu[hidden]{display:none}
+#fabMenu button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .18s,filter .18s}
+#fabMenu button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+#fabMenu #fabAddWork{position:static;width:auto;height:auto;display:inline-flex;background:var(--accent);color:#121110;font-size:13px}
 #fabEditWorks{background:var(--panel);color:var(--accent);border:1px solid var(--accent)}
-/* Niente pulsante flottante a sinistra: Editor visuale resta in Modifica sito */
-#ve-tg{display:none!important}
-/* FAB: pannello solo opere, niente rail sinistra */
+#fabToggle{width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#121110;font:inherit;font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .2s,filter .2s,background .2s,color .2s}
+#fabToggle:hover{transform:scale(1.07);filter:brightness(1.06)}
+#fabToggle.is-open{background:var(--panel);color:var(--accent);border:2px solid var(--accent);font-size:24px}
+/* Editor visuale torna in alto a sinistra, come prima; Modifica sito resta in alto a destra */
 #manager.fab-mode #adminHome,#manager.fab-mode #adminBackBar{display:none!important}
 #manager.fab-mode #editorTools.admin-in-pane{display:block}
 /* --- Miniature lightbox: trascinamento affidabile --- */
 #lbThumbs{touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}
 #lbThumbs:active{cursor:grabbing}
 .lb-thumb img{pointer-events:none;-webkit-user-drag:none}
-@media(max-width:640px){#fabCluster{right:14px;bottom:14px}#fabCluster button{padding:11px 15px;font-size:12px}}
+@media(max-width:640px){#fabCluster{right:14px;bottom:14px}#fabMenu button{padding:11px 15px;font-size:12px}#fabToggle{width:48px;height:48px;font-size:26px}#fabToggle.is-open{font-size:22px}}
+
+/* --- Accedi/Modifica: solo icona persona, niente testo --- */
+.manage-toggle{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.manage-toggle .fz-ic{width:21px;height:21px}
+.manage-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none}
+.manage-toggle.is-logged .manage-dot{display:block}
+.manage-toggle{position:fixed}
+/* --- Home: meno spazio vuoto sotto hero --- */
+header{padding:38px 0 18px}
+h1{margin:12px 0 4px}
+nav#filters{margin:16px 0 6px}
+.showcase{margin-top:10px}
+.fan{margin:12px 0 4px;min-height:clamp(100px,22vw,220px)}
+.wl{margin-top:6px}
+.feat{padding:32px 0 16px}
+@media(max-width:640px){header{padding:28px 0 12px}.showcase{margin-top:12px}}
