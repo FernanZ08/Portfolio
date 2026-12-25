@@ -144,7 +144,9 @@ nav#filters button.on,nav#filters button:hover{border-color:var(--accent);color:
 .editor-button:disabled{opacity:.45;cursor:not-allowed}
 .editor-button.danger:hover{border-color:#d66;color:#f99}
 #uploadStatus{margin:6px 0 0}
-#editorTools[hidden],#loginForm[hidden],#logoutButton[hidden],.admin-pane[hidden],.site-subpane[hidden],.category-gallery[hidden],.category-preview[hidden],.fan[hidden],.feat[hidden]{display:none}
+#editorTools[hidden]{display:none!important}
+body:not(.can-edit) #editorTools,body:not(.can-edit) #fabCluster,body:not(.can-edit) #ve-tg,body:not(.can-edit) #thm,body:not(.can-edit) #editOpenedWork{display:none!important}
+#loginForm[hidden],#logoutButton[hidden],.admin-pane[hidden],.site-subpane[hidden],.category-gallery[hidden],.category-preview[hidden],.fan[hidden],.feat[hidden]{display:none}
 
 .category-presets,.preset-bar,.block-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
 .cat-app-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.38);color:var(--accent);font-size:13px;line-height:1;flex-shrink:0}
