@@ -1791,3 +1791,74 @@ html[data-theme=light] #lb .close{background:rgba(10,26,28,.82);border-color:rgb
 html[data-theme=light] #lb{background:rgba(217,236,236,.72)}
 @media(max-width:640px){#anniViewBar,#catViewBar{padding-left:60px}}
 body.anni-view:not(.ve) .studio-stats,body.cat-view:not(.ve) .studio-stats{display:none!important}
+
+/* --- z40 Mescola evidente: taglio in due pacchetti + riffle
+   incrociato sopra/sotto + squadra + carta sopra sotto le altre.
+   Solo transform; spessore mazzo con pseudo-elementi statici. --- */
+.fzc::before,.fzc::after{content:"";position:absolute;inset:0;border-radius:18px;border:1px solid rgba(216,178,90,.45);background:repeating-linear-gradient(45deg,#171410 0 14px,#1e1a13 14px 28px);opacity:0;pointer-events:none;z-index:-1;transition:opacity .25s ease}
+.fzc::before{transform:translate(6px,6px) rotate(1.6deg)}
+.fzc::after{transform:translate(12px,12px) rotate(3.2deg)}
+.fzc-stage.is-pile .fzc::before,.fzc-stage.is-pile .fzc::after{opacity:1}
+.fzc-stage[data-phase] .fzc{transition-duration:.34s}
+.fzc-stage[data-phase="split"] .fzc[data-slot="0"]{transform:translate(-136%,-56%) rotate(-17deg) scale(.94)}
+.fzc-stage[data-phase="split"] .fzc[data-slot="1"]{transform:translate(-50%,-60%) rotate(-3deg) scale(.94)}
+.fzc-stage[data-phase="split"] .fzc[data-slot="2"]{transform:translate(36%,-56%) rotate(17deg) scale(.94)}
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="0"]{transform:translate(24%,-44%) rotate(13deg) scale(.95)}
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="1"]{transform:translate(-50%,-54%) rotate(2deg) scale(.94)}
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="2"]{transform:translate(-124%,-62%) rotate(-13deg) scale(.95)}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="0"]{transform:translate(-124%,-62%) rotate(-13deg) scale(.95)}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="1"]{transform:translate(-50%,-54%) rotate(-2deg) scale(.94)}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="2"]{transform:translate(24%,-44%) rotate(13deg) scale(.95)}
+.fzc-stage[data-phase="square"] .fzc{transform:translate(-50%,-50%) rotate(0deg) scale(.97)}
+.fzc-stage.is-pile .fzc.is-under{transform:translate(30%,-80%) rotate(19deg) scale(.92)}
+@media(max-width:640px){
+  .fzc-stage[data-phase="split"] .fzc[data-slot="0"]{transform:translate(-110%,-56%) rotate(-14deg) scale(.94)}
+  .fzc-stage[data-phase="split"] .fzc[data-slot="2"]{transform:translate(10%,-56%) rotate(14deg) scale(.94)}
+  .fzc-stage[data-phase="riffle1"] .fzc[data-slot="0"]{transform:translate(6%,-44%) rotate(11deg) scale(.95)}
+  .fzc-stage[data-phase="riffle1"] .fzc[data-slot="2"]{transform:translate(-106%,-62%) rotate(-11deg) scale(.95)}
+  .fzc-stage[data-phase="riffle2"] .fzc[data-slot="0"]{transform:translate(-106%,-62%) rotate(-11deg) scale(.95)}
+  .fzc-stage[data-phase="riffle2"] .fzc[data-slot="2"]{transform:translate(6%,-44%) rotate(11deg) scale(.95)}
+}
+/* --- z40 miniature orizzontali ORIZZONTALI: occupano 2 colonne
+   con proporzione 8/5, stessa altezza di riga delle verticali 4/5
+   (niente buchi), immagine intera in orizzontale, ordine invariato.
+   Percorso/anni idem: rettangolo orizzontale, non quadrato. --- */
+.category-grid .card.is-land{grid-column:span 2;aspect-ratio:8/5}
+.percorso-card.is-land img,.percorso-card.is-land video{width:168px;height:105px;aspect-ratio:8/5}
+@media(max-width:640px){.percorso-card.is-land img,.percorso-card.is-land video{width:140px;height:88px}}
+/* --- z40 lightbox fluido: niente ombra grande durante volo/paging,
+   layer promosso solo mentre aperto --- */
+#lb.fz-flip-chrome #lbImg,#lb.paging #lbImg,#lb.paging .lb-neighbor{box-shadow:none}
+#lb.open #lbImg{will-change:transform}
+/* --- z40 lightbox: titolo piu' piccolo e piu' in basso, chrome
+   compatta, immagine piu' grande --- */
+#lb{padding:10px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+#lb .bar{margin-top:4px;gap:16px}
+#lbTitle{font-size:14px;font-weight:650;min-height:28px;padding:3px 12px;margin-top:2px}
+#lb .lb-badges{margin-top:3px}
+#lb .lb-category,#lb .lb-meta-pill{min-height:22px;font-size:11px;padding:2px 9px}
+#lb #count{font-size:12px;min-height:1.25em;line-height:1.25}
+#lb .description{font-size:12.5px;min-height:1.35em;margin-top:2px}
+.lb-actions{margin-top:4px}
+.lb-actions button{min-height:40px}
+#lbThumbs{height:50px;margin-top:4px;padding-top:6px}
+@media(max-width:640px){#lb{padding:8px 8px calc(6px + env(safe-area-inset-bottom,0px))}#lbTitle{font-size:13px;min-height:26px}#lbThumbs{height:44px}}
+
+/* z40 riffle a cascata (non in blocco) + telefono dentro schermo */
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="0"]{transition-delay:0s}
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="1"]{transition-delay:.05s}
+.fzc-stage[data-phase="riffle1"] .fzc[data-slot="2"]{transition-delay:.1s}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="2"]{transition-delay:0s}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="1"]{transition-delay:.05s}
+.fzc-stage[data-phase="riffle2"] .fzc[data-slot="0"]{transition-delay:.1s}
+@media(max-width:640px){
+  .fzc-stage[data-phase="split"] .fzc[data-slot="0"]{transform:translate(-104%,-56%) rotate(-13deg) scale(.94)}
+  .fzc-stage[data-phase="split"] .fzc[data-slot="2"]{transform:translate(4%,-56%) rotate(13deg) scale(.94)}
+  .fzc-stage[data-phase="riffle1"] .fzc[data-slot="0"]{transform:translate(0%,-44%) rotate(10deg) scale(.95)}
+  .fzc-stage[data-phase="riffle1"] .fzc[data-slot="2"]{transform:translate(-100%,-62%) rotate(-10deg) scale(.95)}
+  .fzc-stage[data-phase="riffle2"] .fzc[data-slot="0"]{transform:translate(-100%,-62%) rotate(-10deg) scale(.95)}
+  .fzc-stage[data-phase="riffle2"] .fzc[data-slot="2"]{transform:translate(0%,-44%) rotate(10deg) scale(.95)}
+}
+
+/* z40 carta orizzontale: larghezza animata anche desktop/tablet */
+.fzc{transition:transform .45s cubic-bezier(.22,.9,.28,1),opacity .3s ease,width .45s cubic-bezier(.22,.9,.28,1)}

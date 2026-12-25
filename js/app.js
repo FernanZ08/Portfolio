@@ -309,6 +309,22 @@ function fzDomPrecompute(list){
   idle(step);
 }
 window.fzDomPrecompute=fzDomPrecompute;
+/* Proporzioni opere: cache locale, cosi' le orizzontali sono
+   orizzontali subito (anche sotto la piega, prima del lazy load) */
+const FZ_AR_KEY='fz-aspects-v1';let fzArCache={};try{fzArCache=JSON.parse(localStorage.getItem(FZ_AR_KEY)||'{}')||{}}catch(e){fzArCache={}}
+function fzArSave(){try{localStorage.setItem(FZ_AR_KEY,JSON.stringify(fzArCache))}catch(e){}}
+function fzArApply(w,ar){if(!w||!ar)return;fzArCache[w.src]=Math.round(ar*1000)/1000;
+  document.querySelectorAll('[data-work-id="'+CSS.escape(w.id)+'"]').forEach(h=>{if(h.matches('.card,.percorso-card,.fan-card,.fi,.float-card')){h.classList.toggle('is-land',ar>1.08);if(ar>1.08)h.style.setProperty('--ar',ar.toFixed(3))}})}
+let fzArBusy=false;
+function fzAspectProbe(list){if(fzArBusy||!Array.isArray(list))return;
+  const q=list.filter(w=>w&&w.src&&!isVideoSrc(w.src)&&!fzArCache[w.src]);if(!q.length)return;fzArBusy=true;
+  const idle=fn=>{if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:1200});else setTimeout(fn,120)};
+  const step=()=>{const w=q.shift();if(!w){fzArBusy=false;fzArSave();return}
+    const im=new Image();im.decoding='async';im.fetchPriority='low';
+    im.onload=()=>{if(im.naturalWidth){fzArApply(w,im.naturalWidth/im.naturalHeight);if(q.length%8===0)fzArSave()}idle(step)};
+    im.onerror=()=>idle(step);im.src=thumbFor(w)};
+  idle(step);idle(step);idle(step);idle(step)}
+window.fzAspectProbe=fzAspectProbe;
 /* Orizzontali: marca la card appena note le dimensioni reali */
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG'||!t.naturalWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.naturalWidth>t.naturalHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.naturalWidth/t.naturalHeight).toFixed(3))}}},true);
 document.addEventListener('loadedmetadata',e=>{const t=e.target;if(t.tagName!=='VIDEO'||!t.videoWidth)return;const host=t.closest?.('.card,.fan-card,.fi,.float-card,.percorso-card');if(host){const land=t.videoWidth>t.videoHeight*1.08;host.classList.toggle('is-land',land);if(land){host.style.setProperty('--ar',(t.videoWidth/t.videoHeight).toFixed(3))}}},true);
@@ -507,7 +523,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261225z39';
+    sc.src='js/visual-editor.js?v=20261225z40';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -921,7 +937,7 @@ function renderGallery(){
     catWorks.forEach((w,wi)=>{
       const i=works.indexOf(w),d=drifts[i%5];
       const fig=document.createElement('figure');
-      fig.className='card';fig.dataset.i=i;fig.dataset.f=cat.id;fig.dataset.workId=w.id;
+      fig.className='card'+((fzArCache[w.src]||0)>1.08?' is-land':'');fig.dataset.i=i;fig.dataset.f=cat.id;fig.dataset.workId=w.id;if(fzArCache[w.src]>1.08)fig.style.setProperty('--ar',fzArCache[w.src])
       fig.style.cssText=`--gallery-x:${d.x};--gallery-y:${d.y};--gallery-rotation:${d.r};--gallery-duration:${5.5+(i%5)*.6}s;--gallery-delay:-${(i%7)*.7}s`;
       const img=fzMediaEl(w);if(img.tagName==='IMG')fzImgPrio(img,(currentCatView===cat.id&&wi<2)?'eager':(catIdx===0&&wi<3?'auto':'low'));
       const cap=document.createElement('figcaption');cap.className='cap';
@@ -1145,7 +1161,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z39';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261225z40';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1368,7 +1384,7 @@ function renderFromWorksCache(){
     const trashIds=new Set(cleanTrash(siteSettings.trash).map(e=>e.work.id));
     works=c.w.filter(w=>w&&typeof w.id==='string'&&typeof w.src==='string'&&!trashIds.has(w.id));
     if(!works.length)return false;
-    renderGallery();renderEditor();fzDomPrecompute(works);
+    renderGallery();renderEditor();fzDomPrecompute(works);fzAspectProbe(works);
     return true;
   }catch{return false}
 }
@@ -1405,7 +1421,7 @@ async function loadWorksInner(seedIfEmpty=false){
     const same=sig(fresh)===sig(works);
     works=fresh;
     if(!same){renderGallery();renderEditor()}else fzCacheWorks();
-    fzDomPrecompute(works);syncOperaFromHash();return;
+    fzDomPrecompute(works);fzAspectProbe(works);syncOperaFromHash();return;
   }
   if(seedIfEmpty&&'indexedDB' in window){
     const legacy=await new Promise(res=>{
@@ -1431,7 +1447,7 @@ async function loadWorksInner(seedIfEmpty=false){
     }
   }
   if(!works.length)works=[];
-  renderGallery();renderEditor();fzDomPrecompute(works);syncOperaFromHash();
+  renderGallery();renderEditor();fzDomPrecompute(works);fzAspectProbe(works);syncOperaFromHash();
 }
 
 loginForm.onsubmit=async e=>{e.preventDefault();if(!supabaseClient)return;const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});if(error)setEditorStatus(`Accesso non riuscito: ${error.message}`)};
@@ -2048,7 +2064,6 @@ function lbPreloadNeighbors(){
   [lbNeighbor(-1),lbNeighbor(1)].forEach(i=>{
     const n=works[i];
     if(!n||n===works[cur])return;
-    fzDomColor(n,()=>{},'high'); /* alone pronto prima del paging */
     if(isVideoSrc(n.src))return;
     lbPreloadSrc(thumbSrc(n.src));
     if(save)return;
@@ -2159,12 +2174,12 @@ function lbMeasure(){
   const nw=lbImg.naturalWidth||sw,nh=lbImg.naturalHeight||sh;
   /* Niente tetto a 1: la miniatura 512 e l'originale occupano lo stesso
      rettangolo stage-fit, cosi' lo scambio non fa saltare la dimensione */
-  const k=Math.min(sw*.96/nw,sh/nh);
+  const k=Math.min(sw*.99/nw,sh/nh);
   lbBaseW=nw*k;lbBaseH=nh*k;
   if(lbSizeLock&&works[cur]&&works[cur].id===lbSizeLock.id){
     /* Atterraggio paging: stessa misura della vicina in arrivo.
        Solo riduci se il nuovo palco e' piu' basso (niente crop). */
-    const cap=Math.min(1,sw*.96/lbSizeLock.w,sh/lbSizeLock.h);
+    const cap=Math.min(1,sw*.99/lbSizeLock.w,sh/lbSizeLock.h);
     lbBaseW=lbSizeLock.w*cap;lbBaseH=lbSizeLock.h*cap;
   }
   /* Alone stessa forma dell'immagine: verticale per i ritratti,
@@ -2210,7 +2225,7 @@ function buildLbThumbs(instant){
     list.forEach(i=>{const w=works[i];
       const b=document.createElement('button');b.type='button';b.className='lb-thumb';b.dataset.i=i;
       b.setAttribute('aria-label',w.title||('Opera '+(i+1)));
-      const im=fzMediaEl(w);im.alt='';if(im.tagName==='IMG'){im.loading='lazy';im.draggable=false}
+      const im=fzMediaEl(w);im.alt='';if(im.tagName==='IMG'){im.loading='lazy';im.decoding='async';im.fetchPriority='low';im.draggable=false}
       b.appendChild(im);fzVideoBadge(b,w);b.onclick=e=>{e.stopPropagation();if(i!==cur)lbGoTo(i)};
       strip.appendChild(b);
     });
@@ -2240,8 +2255,8 @@ function showLb(dir=0,opts={}){
   clearTimeout(showLb._pre);showLb._pre=setTimeout(()=>{
     if(gen!==lbGen)return;
     const run=()=>{if(gen===lbGen)lbPreloadNeighbors()};
-    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else run();
-  },250);
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});else run();
+  },450);
   if(!isVideoSrc(w.src))window.fzHotspots?.(w);
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
@@ -2249,7 +2264,8 @@ function showLb(dir=0,opts={}){
   /* Apertura: miniature costruite durante il volo FLIP (chrome nascosta),
      non in sincrono prima ne' sul fotogramma finale. Altezza strip
      riservata in CSS: lo stage non cambia misura. */
-  buildLbThumbs(window.__fzOpening||opts.instantThumbs);
+  if(window.__fzOpening&&!opts.instantThumbs){const g=lbGen;setTimeout(()=>{if(g===lbGen&&lb.classList.contains('open'))buildLbThumbs(true)},480)}
+  else buildLbThumbs(opts.instantThumbs);
 }
 let lbReturnHash='',lbPushed=false;
 /* Precarica l'originale gia' al tocco sulla card: all'apertura il
@@ -2263,8 +2279,7 @@ const fzPressWarm=e=>{
   /* Al tocco/hover: colore sincrono dalla miniatura gia' a schermo
      se possibile, altrimenti download+canvas ad alta priorita'
      (upgrade anche se era in coda idle a bassa priorita'). */
-  if(!fzDomSync(w,host.querySelector('img')))fzDomColor(w,()=>{},'high');
-  if(e.type==='pointerdown'&&!isVideoSrc(w.src)){const p=new Image();p.decoding='async';p.fetchPriority='high';p.src=w.src}
+  if(e.type==='pointerdown'&&!isVideoSrc(w.src))lbPreloadSrc(largeFor(w),'high')
 };
 document.addEventListener('pointerdown',fzPressWarm,true);
 document.addEventListener('pointerover',fzPressWarm,true);
@@ -2320,7 +2335,7 @@ function lbFitSize(nw,nh){
   const cs=getComputedStyle(lbStage);
   const sw=(lbStage.clientWidth||innerWidth)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const sh=(lbStage.clientHeight||innerHeight*.74)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const k=Math.min(sw*.96/(nw||sw),sh/(nh||sh));
+  const k=Math.min(sw*.99/(nw||sw),sh/(nh||sh));
   return{w:(nw||sw)*k,h:(nh||sh)*k};
 }
 function lbPageStart(dir,target){
@@ -2778,7 +2793,7 @@ else {
     const cs=getComputedStyle(lbStage);
     const sw=lbStage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const sh=lbStage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-    const tw=Math.min(sw*.96,sh*ratio);
+    const tw=Math.min(sw*.99,sh*ratio);
     target.style.width=tw+'px';target.style.height=(tw/ratio)+'px';
     lbBaseW=tw;lbBaseH=tw/ratio;
     const to=target.getBoundingClientRect();
@@ -3091,27 +3106,37 @@ else {
     if(state!=='fan'||!works.length)return;
     if(reduced){deal();return}
     const my=++run;state='shuffling';
-    hint.textContent='Mescolo…';
+    hint.textContent='Mescolo\u2026';
     const top=cards.findIndex(c=>c.dataset.slot==='1');
     const others=[0,1,2].filter(i=>i!==top);
+    const phase=async(name,ms)=>{if(name)stage.dataset.phase=name;else delete stage.dataset.phase;await wait(ms);return my===run};
+    /* 1) raccogli nel mazzo, scambia i contenuti a dorso in su */
     stage.classList.add('is-pile');
-    await wait(340);if(my!==run)return;
-    loadDeal(takeNext());                 /* dorso in su: scambio invisibile */
-    cards[top].classList.add('is-under'); /* esce di lato, sopra tutto */
-    cards[top].style.zIndex=6;
-    await wait(300);if(my!==run)return;
-    cards[top].style.zIndex=0;            /* ora e' sotto: rientra nel mazzo */
-    cards[top].classList.remove('is-under');
-    await wait(300+carteCfg().pileMs/2);if(my!==run)return;
+    if(!await phase(null,260))return;
+    loadDeal(takeNext());
+    /* 2) TAGLIO: il mazzo si divide in due pacchetti ai lati */
+    if(!await phase('split',360))return;
+    /* 3) RIFFLE: i pacchetti si incrociano alternandosi sopra/sotto,
+          due volte, come nelle app di carte: si vede il mescolamento */
+    cards[0].style.zIndex=6;cards[2].style.zIndex=4;
+    if(!await phase('riffle1',340))return;
+    cards[0].style.zIndex=4;cards[2].style.zIndex=6;
+    if(!await phase('riffle2',340))return;
+    /* 4) SQUADRA il mazzo al centro (piccolo rimbalzo) */
+    if(!await phase('square',240+carteCfg().pileMs/2))return;
+    delete stage.dataset.phase;
+    /* 5) la carta sopra esce e rientra SOTTO le altre */
+    cards[top].classList.add('is-under');cards[top].style.zIndex=7;
+    await wait(320);if(my!==run)return;
+    cards[top].style.zIndex=0;cards[top].classList.remove('is-under');
+    await wait(280);if(my!==run)return;
+    /* 6) distribuzione scaglionata: 3 carte nuove, non le stesse */
     const slots=[];slots[top]=0;slots[others[0]]=1;slots[others[1]]=2;
-    /* distribuzione scaglionata dal mazzo: si vede che sono
-       3 carte nuove pescate, non le stesse riordinate */
     stage.classList.add('is-dealing');
     setFan(slots);stage.classList.remove('is-pile');
     await wait(620);if(my!==run)return;
     stage.classList.remove('is-dealing');
-    toFan();
-    prepareNext();
+    toFan();prepareNext();
   }
 
   /* --- Scelta: centro, gira (横图 a meta' giro diventa横版) --- */
@@ -3143,7 +3168,7 @@ else {
   function close(){
     run++;state='closed';
     ov.hidden=true;document.body.classList.remove('fzc-open');
-    stage.classList.remove('is-pile','is-revealed','is-dealing');
+    stage.classList.remove('is-pile','is-revealed','is-dealing');delete stage.dataset.phase;
     cards.forEach((c,i)=>{c.className='fzc';c.dataset.slot=i;c.style.zIndex=''});
     hint.textContent='Scegli una carta';again.textContent='Mescola';
     if(!document.getElementById('lb').classList.contains('open'))document.body.style.overflow='';
