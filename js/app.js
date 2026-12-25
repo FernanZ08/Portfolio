@@ -2517,7 +2517,7 @@ function showLbMedia(src,opts={}){
       ov.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       document.body.appendChild(ov);
       requestAnimationFrame(()=>{if(gen===lbGen)ov.style.opacity='1';else ov.remove()});
-      setTimeout(()=>{if(gen===lbGen&&lbMediaSrc===src)lbImg.src=src;ov.remove()},200);
+      setTimeout(()=>{if(gen===lbGen&&lbMediaSrc===src)lbImg.src=src;ov.remove()},260);
     };
     const go=()=>{const run=()=>{if(gen===lbGen)requestAnimationFrame(swap)};
       if(pre.decode)pre.decode().then(run).catch(run);else run()};
@@ -2540,13 +2540,15 @@ const lbPointers=new Map();
 let lbGesture=null,lbLastTap={t:0,x:0,y:0};
 
 function lbMeasure(){
-  const sw=lbStage.clientWidth||innerWidth,sh=lbStage.clientHeight||innerHeight*.74;
+  const cs=getComputedStyle(lbStage);
+  const sw=(lbStage.clientWidth||innerWidth)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const sh=(lbStage.clientHeight||innerHeight*.74)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   const nw=lbImg.naturalWidth||sw,nh=lbImg.naturalHeight||sh;
   /* Niente tetto a 1: la miniatura 512 e l'originale occupano lo stesso
      rettangolo stage-fit, cosi' lo scambio non fa saltare la dimensione */
   const k=Math.min(sw*.96/nw,sh/nh);
   lbBaseW=nw*k;lbBaseH=nh*k;
-  if(lbImg.naturalWidth)lbImg.style.width=lbBaseW+'px';
+  if(lbImg.naturalWidth){lbImg.style.width=lbBaseW+'px';lbImg.style.height=lbBaseH+'px'}
 }
 function lbClampPan(){
   const sw=lbStage.clientWidth||innerWidth,sh=lbStage.clientHeight||innerHeight;
@@ -2619,8 +2621,7 @@ function showLb(dir=0){
   /* Apertura: miniature costruite durante il volo FLIP (chrome nascosta),
      non in sincrono prima ne' sul fotogramma finale. Altezza strip
      riservata in CSS: lo stage non cambia misura. */
-  if(window.__fzOpening)requestAnimationFrame(()=>buildLbThumbs(true));
-  else buildLbThumbs();
+  buildLbThumbs(window.__fzOpening);
 }
 let lbReturnHash='',lbPushed=false;
 function openLb(i,opts={}){
@@ -2833,10 +2834,20 @@ else {
     if(!media||document.body.classList.contains('ve'))return;
     const r=media.getBoundingClientRect();
     if(r.width<=20)return;
+    /* Rettangolo VERO non ruotato (fan/float sono ruotate: il bounding
+       box e' piu' grande e il clone partirebbe gia' deformato), angolo
+       e raggio reali della sorgente per il primo frame identico. */
+    const hm=new DOMMatrixReadOnly(getComputedStyle(host).transform==='none'?'':getComputedStyle(host).transform);
+    const mm=new DOMMatrixReadOnly(getComputedStyle(media).transform==='none'?'':getComputedStyle(media).transform);
+    const ang=Math.atan2(hm.b,hm.a)*180/Math.PI;
+    const ms=Math.hypot(mm.a,mm.b)||1;
+    const uw=media.offsetWidth*ms,uh=media.offsetHeight*ms;
+    const rect={left:r.left+r.width/2-uw/2,top:r.top+r.height/2-uh/2,width:uw,height:uh};
+    const rad=Math.max(...[host,media,media.parentElement].filter(Boolean).map(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius)||0));
     const id=host.dataset.workId||(host.dataset.i!=null&&works[+host.dataset.i]?.id)||'';
     const w=works.find(x=>x.id===id);
     const src=media.tagName==='VIDEO'?(w?posterFor(w):''):(media.currentSrc||media.src);
-    flipSrc={el:media,rect:r,src,id,t:Date.now(),
+    flipSrc={el:media,rect,src,id,t:Date.now(),ang,rad,
       nw:media.naturalWidth||media.videoWidth||0,nh:media.naturalHeight||media.videoHeight||0};
   },true);
   window.fzFlipThumb=()=>(flipSrc&&Date.now()-flipSrc.t<1500&&flipSrc.src)?flipSrc.src:'';
@@ -2849,7 +2860,7 @@ else {
   /* Navigazione/chiusura durante il volo: il clone della vecchia opera
      sparisce subito (con ripristino opacita'), non resta sopra la nuova. */
   window.fzFlipCancel=()=>{flipGen++;if(flipCancelFn){const f=flipCancelFn;flipCancelFn=null;f()}};
-  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd,onCancel){
+  function flipClone(src,from,to,ratio,fromR,toR,dur,done,nearEnd,onCancel,fromA=0,toA=0){
     const gen=++flipGen;
     const uncropped=rect=>{
       const s=Math.max(rect.width/ratio,rect.height); /* h = w/ratio */
@@ -2863,8 +2874,12 @@ else {
     const i0=insets(U0,from),i1=insets(U1,to);
     const clip=(ins,r)=>`inset(${ins[0]}% ${ins[1]}% ${ins[2]}% ${ins[3]}% round ${r}px)`;
     const c=document.createElement('img');c.decoding='async';c.fetchPriority='high';c.src=src;c.alt='';c.className='fz-flip';
-    c.style.left=U0.left+'px';c.style.top=U0.top+'px';c.style.width=U0.width+'px';c.style.height=U0.height+'px';
-    c.style.clipPath=clip(i0,fromR);
+    /* Box layout = rettangolo finale non ritagliato; il moto e'
+       translate(centro) rotate scala: primo frame identico alla card
+       (anche ruotata), ultimo frame identico al target, nessuna
+       sovra-elongazione/settle in mezzo. */
+    c.style.left='0px';c.style.top='0px';c.style.width=U1.width+'px';c.style.height=U1.height+'px';
+    c.style.clipPath=clip(i0,fromR*k);
     document.body.appendChild(c);
     document.body.classList.add('fz-flipping');
     let finished=false;
@@ -2879,14 +2894,13 @@ else {
     if(nearEnd)setTimeout(()=>{if(!finished&&gen===flipGen)nearEnd()},Math.round(dur*.35));
     /* Primo frame: clone fermo ESATTAMENTE sopra la card (paint sincrono),
        il moto parte al frame dopo: niente pop di offset/scala all'apertura.
-       Curva tipo spring iOS cubic-bezier(.32,.72,0,1) + settle 0.3% finale. */
+       Curva tipo spring iOS cubic-bezier(.32,.72,0,1), monotona: niente settle. */
     void c.offsetWidth;
-    const dx=U1.left-U0.left,dy=U1.top-U0.top;
+    const tf=(U,a,sc)=>`translate3d(${U.left+U.width/2}px,${U.top+U.height/2}px,0) rotate(${a}deg) scale(${sc}) translate3d(${-U1.width/2}px,${-U1.height/2}px,0)`;
     const anim=c.animate([
-      {transform:'translate3d(0,0,0) scale(1)',clipPath:clip(i0,fromR),offset:0,easing:'cubic-bezier(.32,.72,0,1)'},
-      {transform:`translate3d(${dx*1.003}px,${dy*1.003}px,0) scale(${k*1.003})`,clipPath:clip(i1,toR/k),offset:.86,easing:'cubic-bezier(.05,.7,.1,1)'},
-      {transform:`translate3d(${dx}px,${dy}px,0) scale(${k})`,clipPath:clip(i1,toR/k),offset:1}
-    ],{duration:dur,fill:'forwards'});
+      {transform:tf(U0,fromA,1/k),clipPath:clip(i0,fromR*k),offset:0},
+      {transform:tf(U1,toA,1),clipPath:clip(i1,toR),offset:1}
+    ],{duration:dur,fill:'forwards',easing:'cubic-bezier(.32,.72,0,1)'});
     anim.pause();anim.currentTime=0;
     requestAnimationFrame(()=>{if(!finished&&gen===flipGen)anim.play()});
     anim.onfinish=fin;
@@ -2903,21 +2917,31 @@ else {
        Se la miniatura non e' ancora decodificata, prima fissa la larghezza
        stage-fit col ratio noto dalla card. */
     const ratio=(flipSrc.nw&&flipSrc.nh)?flipSrc.nw/flipSrc.nh:from.width/from.height;
-    const stage=lbStage.getBoundingClientRect();
-    target.style.width=Math.min(stage.width*.96,stage.height*ratio)+'px';
+    /* Chrome PRIMA della misura: annulla lo scale(.96) dello stage in
+       transizione. Misurare prima dava un target ~4% piu' piccolo del
+       reale: clone atterrava, poi l'immagine vera (e lo swap originale
+       via lbMeasure) si allargava di nuovo = "si ingrandisce ancora". */
+    lb.classList.add('fz-flip-chrome');
+    const cs=getComputedStyle(lbStage);
+    const sw=lbStage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const sh=lbStage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    const tw=Math.min(sw*.96,sh*ratio);
+    target.style.width=tw+'px';target.style.height=(tw/ratio)+'px';
+    lbBaseW=tw;lbBaseH=tw/ratio;
     const to=target.getBoundingClientRect();
-    if(to.width<20||to.height<20)return false;
+    if(to.width<20||to.height<20){lb.classList.remove('fz-flip-chrome');return false}
     /* Sincrono, prima del paint: niente flash dell'immagine finale ne'
        dei controlli; il backdrop sfuma sotto il clone. */
     target.style.transition='none';target.style.opacity='0';
+    target.classList.add('fz-no-shadow'); /* ombra/glow entrano in fade, niente pop */
     if(el&&el.isConnected)el.style.opacity='0';
-    lb.classList.add('fz-flip-chrome');
-    flipClone(flipSrc.src,from,to,ratio,16,6,440,()=>{
+    flipClone(flipSrc.src,from,to,ratio,flipSrc.rad??16,6,440,()=>{
       target.style.opacity='1'; /* sotto il clone, poi il clone sparisce */
+      requestAnimationFrame(()=>target.classList.remove('fz-no-shadow'));
       setTimeout(()=>{target.style.transition='';target.style.opacity='';if(el)el.style.opacity=''},60);
     },()=>lb.classList.remove('fz-flip-chrome'),()=>{
-      target.style.transition='';target.style.opacity='';if(el)el.style.opacity='';
-    });
+      target.style.transition='';target.style.opacity='';target.classList.remove('fz-no-shadow');if(el)el.style.opacity='';
+    },flipSrc.ang||0,0);
     return true;
   };
   window.fzFlipOut=()=>{
@@ -2936,8 +2960,13 @@ else {
       el=host?.querySelector('img,video')||null;
     }
     if(!el)return false;
-    const to=el.getBoundingClientRect();
-    if(to.width<20||to.bottom<0||to.top>innerHeight||to.right<0||to.left>innerWidth)return false;
+    const br=el.getBoundingClientRect();
+    if(br.width<20||br.bottom<0||br.top>innerHeight||br.right<0||br.left>innerWidth)return false;
+    const host=el.closest('.card,.float-card,.fan-card,.fi,#percorso button')||el;
+    const hm=new DOMMatrixReadOnly(getComputedStyle(host).transform==='none'?'':getComputedStyle(host).transform);
+    const toAng=Math.atan2(hm.b,hm.a)*180/Math.PI;
+    const toRad=Math.max(...[host,el,el.parentElement].filter(Boolean).map(x=>parseFloat(getComputedStyle(x).borderTopLeftRadius)||0));
+    const to={left:br.left+br.width/2-el.offsetWidth/2,top:br.top+br.height/2-el.offsetHeight/2,width:el.offsetWidth,height:el.offsetHeight};
     const target=isVideoSrc(mediaSrc)?lbVideo:lbImg;
     const from=target.getBoundingClientRect();
     if(from.width<20)return false;
@@ -2946,13 +2975,13 @@ else {
     target.style.transition='none';target.style.opacity='0';
     lb.classList.add('fz-flip-chrome');
     el.style.opacity='0';
-    flipClone(src,from,to,ratio,6,16,400,()=>{
+    flipClone(src,from,to,ratio,6,toRad||16,400,()=>{
       el.style.transition='none';el.style.opacity='1'; /* sotto il clone */
       lb.classList.remove('fz-flip-chrome');
       setTimeout(()=>{el.style.transition='';el.style.opacity='';target.style.transition='';target.style.opacity=''},60);
     },null,()=>{
       el.style.transition='';el.style.opacity='';target.style.transition='';target.style.opacity='';
-    });
+    },0,toAng);
     return true;
   };
   /* 4) Sipario categoria: pannello scuro con bordo oro + nome a lettere */
