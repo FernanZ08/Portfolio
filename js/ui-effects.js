@@ -116,7 +116,38 @@ function buildFan(list){
   });
   window.applyDomOverrides?.();
 }
-/* Ventaglio stabile: niente rimescolamento periodico (faceva saltare le cinque anteprime in alto e ripartire fanIn). Resta solo il galleggiamento fanFloat. */
+/* Ventaglio: ogni 15s cinque nuove anteprime, dissolvenza incrociata sfalsata
+   carta per carta (niente rebuild: fanIn/fanFloat non ripartono, nessun salto).
+   In pausa se pagina nascosta, lightbox aperto, editor visuale o vista categoria. */
+let fanRotating=false;
+async function rotateFan(){
+  if(fanRotating||reduce||document.hidden||fan.hidden||body.classList.contains('ve')||body.classList.contains('cat-view')||document.getElementById('lb')?.classList.contains('open'))return;
+  const cards=[...fan.querySelectorAll('.fan-card')];if(!cards.length||works.length<=cards.length)return;
+  fanRotating=true;
+  try{
+    const fresh=works.filter(w=>!fanIds.includes(w.id));
+    const pool=fresh.length>=cards.length?fresh:works.filter(w=>w.id!==fanIds[0]);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const next=pool.slice(0,cards.length);
+    /* Precarica/decodifica prima: la dissolvenza parte solo a immagini pronte. */
+    const medias=next.map(w=>{const im=window.fzMediaEl?window.fzMediaEl(w):new Image();if(im.tagName==='IMG')im.draggable=false;return im});
+    await Promise.all(medias.map(im=>im.tagName==='IMG'&&im.decode?im.decode().catch(()=>{}):Promise.resolve()));
+    if(document.hidden||body.classList.contains('ve')||document.getElementById('lb')?.classList.contains('open'))return;
+    fanIds=next.map(w=>w.id);
+    cards.forEach((card,i)=>{
+      const w=next[i],im=medias[i];if(!w||!im)return;
+      setTimeout(()=>{
+        if(!card.isConnected)return;
+        im.classList.add('fz-fan-new');card.append(im);
+        card.dataset.workId=w.id;card.setAttribute('aria-label',w.title||'Opera');
+        card.querySelector('.fz-vbadge')?.remove();window.fzVideoBadge?.(card,w);window.fzDomWatch?.(card,w);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add('on')));
+        setTimeout(()=>{card.querySelectorAll('img,video').forEach(old=>{if(old!==im)old.remove()});im.classList.remove('fz-fan-new','on')},950);
+      },i*140);
+    });
+  }finally{setTimeout(()=>{fanRotating=false},cards.length*140+1000)}
+}
+if(!reduce)setInterval(rotateFan,15000);
 
 const hd=$('header');
 hd?.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hd.getBoundingClientRect();fan.style.setProperty('--mx',(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));fan.style.setProperty('--my',(((e.clientY-r.top)/r.height-.5)*2).toFixed(2))});
