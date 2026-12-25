@@ -863,3 +863,9 @@ main .wrap.fz-stagger .card:nth-child(n+6){animation-delay:200ms}
 .lb-processo-rail .lb-processo-thumb.on{border-color:var(--accent);background:rgba(200,162,74,.12)}
 .lb-processo-rail .lb-processo-thumb.on span{color:var(--accent)}
 @media(max-width:640px){.lb-processo-rail{left:6px;width:58px;padding:8px 4px;max-height:64dvh}.lb-processo-rail .lb-processo-thumb img{width:42px;height:42px}.lb-processo-rail .lb-processo-thumb span{max-width:48px;font-size:9px}.lb-processo-rail .lb-processo-title{font-size:9px}}
+
+/* Lightbox zoom: a ingrandimento attivo nascondi miniature e Condividi
+   (restano zoom -/%/+ e Ripristina); tornano a zoom 100%.
+   Lo spazio resta riservato: niente salto di layout dell'immagine. */
+#lbThumbs,.lb-actions #lbShare{transition:opacity .25s ease,visibility .25s}
+#lb.zoomed #lbThumbs,#lb.zoomed .lb-actions #lbShare{opacity:0;visibility:hidden;pointer-events:none}
