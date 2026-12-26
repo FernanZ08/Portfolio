@@ -322,10 +322,18 @@ function featFx(){
 let fr=0;track?.addEventListener('scroll',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(featFx)},{passive:true});
 addEventListener('resize',featFx);
 label?.addEventListener('click',()=>{if(active)openLb(+active.dataset.i)});
-let sx=0,sl=0,down=false;
-track?.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;sx=e.clientX;sl=track.scrollLeft;moved=0});
-addEventListener('pointermove',e=>{if(!down||!track)return;const dx=e.clientX-sx;if(Math.abs(dx)>4){moved=Math.abs(dx);track.classList.add('drag')}if(track.classList.contains('drag'))track.scrollLeft=sl-dx});
-addEventListener('pointerup',()=>{if(!down)return;down=false;track?.classList.remove('drag');setTimeout(()=>{moved=0},60)});
+let sx=0,sl=0,down=false,featSamples=[],featRaf=0;
+track?.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;cancelAnimationFrame(featRaf);down=true;sx=e.clientX;sl=track.scrollLeft;moved=0;featSamples=[{x:e.clientX,t:performance.now()}]});
+addEventListener('pointermove',e=>{if(!down||!track)return;const dx=e.clientX-sx,now=performance.now();featSamples.push({x:e.clientX,t:now});while(featSamples.length>2&&now-featSamples[0].t>110)featSamples.shift();if(Math.abs(dx)>4){moved=Math.abs(dx);track.classList.add('drag')}if(track.classList.contains('drag'))track.scrollLeft=sl-dx});
+addEventListener('pointerup',()=>{if(!down)return;down=false;track?.classList.remove('drag');setTimeout(()=>{moved=0},60);
+  if(reduce||!track||moved<=4)return;
+  const a=featSamples[0],b=featSamples[featSamples.length-1];if(!a||!b||b.t<=a.t)return;
+  let v=-(b.x-a.x)/(b.t-a.t)*16; /* px/frame, scroll opposto al drag */
+  if(Math.abs(v)<1.2)return;
+  let last=performance.now();
+  const step=t=>{const dt=Math.min(32,t-last)/16.7;last=t;track.scrollLeft+=v*dt;v*=Math.pow(.94,dt);
+    if(Math.abs(v)>.35&&(track.scrollLeft>0&&track.scrollLeft<track.scrollWidth-track.clientWidth))featRaf=requestAnimationFrame(step)};
+  featRaf=requestAnimationFrame(step)});
 
 function buildFeat(list){
   if(!track)return;track.textContent='';feat.hidden=!list.length;active=null;
@@ -338,13 +346,6 @@ function buildFeat(list){
   requestAnimationFrame(()=>{if(track.children.length){const m=track.children[Math.floor(track.children.length/2)];track.scrollLeft=Math.max(0,m.offsetLeft+m.offsetWidth/2-track.clientWidth/2)}featFx()});
 }
 
-let cur=mk('div',null,'cur');cur.setAttribute('aria-hidden','true');cur.textContent='Apri';body.append(cur);
-const hasCur=matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce;
-if(hasCur){
-  body.classList.add('has-cur');let cx=0,cy=0,tx=0,ty=0,on=false;
-  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=e.clientX;ty=e.clientY;const t=e.target.closest?.('.card,.fan-card,.fi,.float-card');const show=Boolean(t)&&!body.classList.contains('ve')&&!t.closest?.('#manager');if(show!==on){on=show;cur.classList.toggle('on',on)}},{passive:true});
-  (function loop(){cx+=(tx-cx)*.22;cy+=(ty-cy)*.22;cur.style.transform=`translate3d(${cx}px,${cy}px,0)`;requestAnimationFrame(loop)})();
-}
 document.addEventListener('pointermove',e=>{if(reduce||e.pointerType==='touch')return;const c=e.target.closest?.('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*3).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*3).toFixed(2)+'deg')},{passive:true});
 document.addEventListener('pointerleave',e=>{const c=e.target.closest?.('.card');if(!c)return;c.style.removeProperty('--rx');c.style.removeProperty('--ry')},true);
 
@@ -421,41 +422,7 @@ sync();
     upd();
   }
   if(reduce)return;
-  /* Inchiostro solo con puntatore fine (mouse/penna): su tablet/touch niente,
-     col dito la traccia risulta spostata e copre il contenuto. */
-  /* Fascio di luce: si attiva al primo vero movimento mouse/penna
+  /* Niente effetto cursore: solo rilevamento mouse vero per gli hover
      (iPad+mouse puo' non dichiarare pointer:fine). Touch: niente. */
-  /* Solo sfondo pagina: mai in lightbox, editor, pannelli o input. */
-  const dot=document.createElement('div');dot.id='fzDot';dot.setAttribute('aria-hidden','true');
-  const ring=document.createElement('div');ring.id='fzRing';ring.setAttribute('aria-hidden','true');
-  body.append(dot,ring);
-  let tx=innerWidth/2,ty=innerHeight/2,rx=tx,ry=ty,raf=0,shown=false;
-  const blocked=e=>{
-    if(document.hidden||body.classList.contains('ve'))return true;
-    if(document.querySelector('#lb.open,#drawOv.open,#pres:not([hidden])'))return true;
-    const t=e.target;
-    return Boolean(t&&t.closest&&t.closest('#manager,#ve-dock,#ve-ins,#ve-layers,input,textarea,select,[contenteditable]'));
-  };
-  const hide=()=>{shown=false;dot.style.opacity=ring.style.opacity=0;body.classList.remove('fz-cur-on')};
-  function loop(){
-    rx+=(tx-rx)*.18;ry+=(ty-ry)*.18;
-    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;
-    raf=(Math.abs(tx-rx)>.1||Math.abs(ty-ry)>.1)?requestAnimationFrame(loop):0;
-  }
-  addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'){hide();return}
-    body.classList.add('has-mouse');
-    if(blocked(e)){hide();return}
-    tx=e.clientX;ty=e.clientY;
-    dot.style.transform=`translate3d(${tx}px,${ty}px,0)`;
-    if(!shown){shown=true;rx=tx;ry=ty;dot.style.opacity=ring.style.opacity=1;body.classList.add('fz-cur-on')}
-    const hot=e.target.closest&&e.target.closest('button,a,.card,.fan-card,.fi,.float-card,.fzc,#siteTitle');
-    ring.classList.toggle('is-hot',Boolean(hot));
-    if(!raf)raf=requestAnimationFrame(loop);
-  },{passive:true});
-  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')ring.classList.add('is-down')},{passive:true});
-  addEventListener('pointerup',()=>ring.classList.remove('is-down'),{passive:true});
-  document.documentElement.addEventListener('pointerleave',hide);
-  addEventListener('pointercancel',hide,{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='touch')body.classList.add('has-mouse')},{passive:true});
 })();
