@@ -134,14 +134,19 @@ if(siteTitleEl&&!reduce){
   /* Hover titolo: lettere vicine al mouse ingrandiscono e diventano gialle, niente salto. */
   siteTitleEl.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||body.classList.contains('ve'))return;
-    body.classList.add('has-mouse');
+    body.classList.add('has-mouse');siteTitleEl.classList.add('fz-hot');
     ltState.forEach(o=>{const d=Math.hypot(e.clientX+scrollX-o.cx,e.clientY+scrollY-o.cy),f=Math.pow(Math.max(0,1-d/150),1.4);
       o.el.style.setProperty('--g',f.toFixed(2));
       o.el.style.transform=f?`translateY(${(-3*f).toFixed(1)}px) scale(${(1+.18*f).toFixed(3)})`:'';
     });
   },{passive:true});
   siteTitleEl.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')cacheLt()});
-  siteTitleEl.addEventListener('pointerleave',()=>ltState.forEach(o=>{o.el.style.transform='';o.el.style.removeProperty('--g')}));
+  const clearLt=()=>{siteTitleEl.classList.remove('fz-hot');ltState.forEach(o=>{o.el.style.transform='';o.el.style.removeProperty('--g')})};
+  siteTitleEl.addEventListener('pointerleave',clearLt);
+  /* bug: chiudendo un overlay il titolo restava giallo (hover/--g residui su iPad+mouse) */
+  addEventListener('pointerdown',e=>{if(!siteTitleEl.contains(e.target))clearLt()},{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&siteTitleEl.classList.contains('fz-hot')&&!siteTitleEl.contains(e.target))clearLt()},{passive:true});
+  addEventListener('scroll',clearLt,{passive:true});
 
   new MutationObserver(()=>{if(siteTitleEl.textContent!==ltRaw||!siteTitleEl.querySelector('.fz-lt'))splitTitle()}).observe(siteTitleEl,{childList:true,characterData:true,subtree:true});
   addEventListener('resize',cacheLt);
@@ -421,64 +426,36 @@ sync();
   /* Fascio di luce: si attiva al primo vero movimento mouse/penna
      (iPad+mouse puo' non dichiarare pointer:fine). Touch: niente. */
   /* Solo sfondo pagina: mai in lightbox, editor, pannelli o input. */
-  const cv=document.createElement('canvas');cv.id='inkTrail';cv.style.display='none';cv.setAttribute('aria-hidden','true');
-  body.appendChild(cv);
-  const cx=cv.getContext('2d');
-  const DPR=Math.min(devicePixelRatio||1,1.5);
-  function size(){cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cx.setTransform(DPR,0,0,DPR,0,0)}
-  size();addEventListener('resize',size);
-  const LIFE=1000,MAX=140,pts=[];
-  let raf=0,last=null;
+  const dot=document.createElement('div');dot.id='fzDot';dot.setAttribute('aria-hidden','true');
+  const ring=document.createElement('div');ring.id='fzRing';ring.setAttribute('aria-hidden','true');
+  body.append(dot,ring);
+  let tx=innerWidth/2,ty=innerHeight/2,rx=tx,ry=ty,raf=0,shown=false;
   const blocked=e=>{
     if(document.hidden||body.classList.contains('ve'))return true;
     if(document.querySelector('#lb.open,#drawOv.open,#pres:not([hidden])'))return true;
     const t=e.target;
     return Boolean(t&&t.closest&&t.closest('#manager,#ve-dock,#ve-ins,#ve-layers,input,textarea,select,[contenteditable]'));
   };
-  function draw(now){
-    raf=0;
-    cx.clearRect(0,0,innerWidth,innerHeight);
-    while(pts.length&&now-pts[0].t>LIFE)pts.shift();
-    if(pts.length<2){if(pts.length)raf=requestAnimationFrame(draw);return}
-    const light=document.documentElement.dataset.theme==='light';
-    cx.lineCap='round';cx.lineJoin='round';
-    for(let i=1;i<pts.length;i++){
-      const a=pts[i-1],b=pts[i],age=(now-b.t)/LIFE;
-      if(age>=1)continue;
-      const fade=1-age;
-      /* pennello: piu' lento = piu' largo, coda che si assottiglia */
-      const wdt=Math.max(.6,Math.min(7,140/(b.v+18)))*(.35+.65*fade);
-      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      cx.shadowBlur=10*fade;cx.shadowColor=light?'rgba(45,212,191,.8)':'rgba(255,205,90,.9)';
-      cx.strokeStyle=light?`rgba(20,184,166,${(.30*fade).toFixed(3)})`:`rgba(255,190,70,${(.34*fade).toFixed(3)})`;
-      cx.lineWidth=wdt*2.6;cx.beginPath();cx.moveTo(a.px??a.x,a.py??a.y);cx.quadraticCurveTo(a.x,a.y,mx,my);cx.stroke();
-      cx.shadowBlur=6*fade;
-      cx.strokeStyle=light?`rgba(204,251,241,${(.75*fade).toFixed(3)})`:`rgba(255,240,200,${(.85*fade).toFixed(3)})`;
-      cx.lineWidth=Math.max(.7,wdt*.55);cx.beginPath();cx.moveTo(a.px??a.x,a.py??a.y);cx.quadraticCurveTo(a.x,a.y,mx,my);cx.stroke();
-      cx.shadowBlur=0;
-      b.px=mx;b.py=my;
-    }
-    raf=requestAnimationFrame(draw);
+  const hide=()=>{shown=false;dot.style.opacity=ring.style.opacity=0;body.classList.remove('fz-cur-on')};
+  function loop(){
+    rx+=(tx-rx)*.18;ry+=(ty-ry)*.18;
+    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;
+    raf=(Math.abs(tx-rx)>.1||Math.abs(ty-ry)>.1)?requestAnimationFrame(loop):0;
   }
-  const clearTrail=()=>{pts.length=0;last=null;if(raf)cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,innerWidth,innerHeight)};
   addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'){clearTrail();return}
-    body.classList.add('has-mouse');cv.style.display='';
-    if(blocked(e)){last=null;return}
-    const now=performance.now(),x=e.clientX,y=e.clientY;
-    if(last){
-      const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy);
-      if(dist<3)return;
-      if(dist>180){last={x,y,t:now};return} /* salto: niente linea attraverso lo schermo */
-      const v=dist/Math.max(1,now-last.t)*16; /* px per frame circa */
-      pts.push({x,y,t:now,v});
-      if(pts.length>MAX)pts.splice(0,pts.length-MAX);
-      if(!raf)raf=requestAnimationFrame(draw);
-    }
-    last={x,y,t:now};
+    if(e.pointerType==='touch'){hide();return}
+    body.classList.add('has-mouse');
+    if(blocked(e)){hide();return}
+    tx=e.clientX;ty=e.clientY;
+    dot.style.transform=`translate3d(${tx}px,${ty}px,0)`;
+    if(!shown){shown=true;rx=tx;ry=ty;dot.style.opacity=ring.style.opacity=1;body.classList.add('fz-cur-on')}
+    const hot=e.target.closest&&e.target.closest('button,a,.card,.fan-card,.fi,.float-card,.fzc,#siteTitle');
+    ring.classList.toggle('is-hot',Boolean(hot));
+    if(!raf)raf=requestAnimationFrame(loop);
   },{passive:true});
-  addEventListener('pointerleave',()=>{last=null});
-  addEventListener('pointerdown',e=>{if(e.pointerType==='touch')clearTrail()},{passive:true});
-  addEventListener('pointercancel',e=>{if(e.pointerType==='touch')clearTrail()},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pts.length=0;last=null;cx.clearRect(0,0,innerWidth,innerHeight)}});
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')ring.classList.add('is-down')},{passive:true});
+  addEventListener('pointerup',()=>ring.classList.remove('is-down'),{passive:true});
+  document.documentElement.addEventListener('pointerleave',hide);
+  addEventListener('pointercancel',hide,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
 })();

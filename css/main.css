@@ -2178,22 +2178,33 @@ html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
 #anniView input,#anniView textarea,#anniView [contenteditable=true]{user-select:text;-webkit-user-select:text}
 #anniView img,#stk img,#filters img,.fan img,.feat-track img,#lbThumbs img,.card img{-webkit-user-drag:none}
 #siteTitle{transition:color .25s ease}
-body:not(.ve) #siteTitle:hover,body:not(.ve) #siteTitle:focus-visible{color:#e8c46a}
-body:not(.ve) #siteTitle:hover .fz-lt,body:not(.ve) #siteTitle:focus-visible .fz-lt{color:#e8c46a}
-html[data-theme=light] body:not(.ve) #siteTitle:hover,html[data-theme=light] body:not(.ve) #siteTitle:focus-visible,html[data-theme=light] body:not(.ve) #siteTitle:hover .fz-lt,html[data-theme=light] body:not(.ve) #siteTitle:focus-visible .fz-lt{color:#a67c00}
 
-/* z49 hover mouse (body.has-mouse = vero mouse rilevato, anche iPad+mouse):
-   titolo giallo+ingrandito vicino al cursore, carte/bottoni scale+cornice selezione */
+/* z50: cornice selezione con box-shadow (segue il border-radius, niente outline squadrato Safari) */
 #siteTitle .fz-lt{transition:transform .28s cubic-bezier(.22,.9,.28,1),color .28s ease;transform-origin:50% 85%}
-body.has-mouse:not(.ve) #siteTitle:hover{color:inherit}
-body.has-mouse:not(.ve) #siteTitle:hover .fz-lt{color:color-mix(in srgb,#f2c94c calc(var(--g,0)*100%),currentColor)}
-html[data-theme=light] body.has-mouse:not(.ve) #siteTitle:hover .fz-lt{color:color-mix(in srgb,#a67c00 calc(var(--g,0)*100%),currentColor)}
+body.has-mouse:not(.ve) #siteTitle.fz-hot .fz-lt{color:color-mix(in srgb,#f2c94c calc(var(--g,0)*100%),currentColor)}
+html[data-theme=light] body.has-mouse:not(.ve) #siteTitle.fz-hot .fz-lt{color:color-mix(in srgb,#a67c00 calc(var(--g,0)*100%),currentColor)}
 body.has-mouse button:not(:disabled){transition:scale .18s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease,background-color .2s ease,opacity .2s ease,transform .25s ease}
 body.has-mouse button:not(:disabled):hover{scale:1.045}
-body.has-mouse .card,body.has-mouse .fan-card,body.has-mouse .fi,body.has-mouse .fzc{outline:2px solid transparent;outline-offset:3px;transition:scale .2s ease,outline-color .2s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease,opacity .3s ease}
-body.has-mouse .card:hover{scale:1.02;outline-color:rgba(232,196,106,.95);box-shadow:0 0 0 1px rgba(232,196,106,.55),0 28px 60px rgba(0,0,0,.55)}
-body.has-mouse .fan-card:hover,body.has-mouse .fi:hover{scale:1.04;outline-color:rgba(232,196,106,.95);z-index:9}
-body.has-mouse .fzc:hover{scale:1.035;outline-color:rgba(232,196,106,.95);border-radius:14px}
-body.has-mouse #stk button:hover,body.has-mouse #filters button:hover,body.has-mouse #pageNav button:hover{outline:2px solid rgba(232,196,106,.8);outline-offset:2px}
-html[data-theme=light] body.has-mouse .card:hover,html[data-theme=light] body.has-mouse .fan-card:hover,html[data-theme=light] body.has-mouse .fi:hover,html[data-theme=light] body.has-mouse .fzc:hover{outline-color:rgba(10,122,92,.9)}
-@media(prefers-reduced-motion:reduce){body.has-mouse button:hover,body.has-mouse .card:hover,body.has-mouse .fan-card:hover,body.has-mouse .fi:hover,body.has-mouse .fzc:hover{scale:1}}
+body.has-mouse .card,body.has-mouse .fan-card,body.has-mouse .fi,body.has-mouse .fzc{transition:scale .2s ease,box-shadow .22s ease,transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s ease,opacity .3s ease}
+body.has-mouse .fi{border-radius:16px}
+body.has-mouse .fzc{border-radius:14px}
+body.has-mouse .card:hover{scale:1.02;box-shadow:0 0 0 2px rgba(232,196,106,.95),0 28px 60px rgba(0,0,0,.55)}
+body.has-mouse .fan-card:hover,body.has-mouse .fi:hover{scale:1.04;box-shadow:0 0 0 2px rgba(232,196,106,.95),0 30px 60px rgba(0,0,0,.55);z-index:9}
+body.has-mouse .fzc:hover{scale:1.035;box-shadow:0 0 0 2px rgba(232,196,106,.95)}
+body.has-mouse #stk button:hover,body.has-mouse #filters button:hover,body.has-mouse #pageNav button:hover{box-shadow:0 0 0 2px rgba(232,196,106,.85)}
+html[data-theme=light] body.has-mouse .card:hover,html[data-theme=light] body.has-mouse .fan-card:hover,html[data-theme=light] body.has-mouse .fi:hover,html[data-theme=light] body.has-mouse .fzc:hover{box-shadow:0 0 0 2px rgba(10,122,92,.9),0 24px 50px rgba(13,84,74,.35)}
+/* opera: micro zoom immagine al passaggio mouse (oltre al già esistente .card) */
+body.has-mouse .fan-card img,body.has-mouse .fi img,body.has-mouse .float-card img{transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .25s}
+body.has-mouse .fan-card:hover img,body.has-mouse .fi:hover img,body.has-mouse .float-card:hover img{transform:scale(1.045)}
+body.has-mouse .card:hover img{transform:scale(1.045)}
+/* cursore punto+anello, niente scia */
+#fzDot,#fzRing{position:fixed;left:0;top:0;z-index:56;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .2s}
+#fzDot{width:5px;height:5px;margin:-2.5px;background:#f2c94c;box-shadow:0 0 6px rgba(242,201,76,.8)}
+#fzRing{width:30px;height:30px;margin:-15px;border:1px solid rgba(232,196,106,.75);transition:opacity .2s,width .22s ease,height .22s ease,margin .22s ease,border-color .22s ease,background-color .22s ease}
+#fzRing.is-hot{width:46px;height:46px;margin:-23px;border-color:rgba(242,201,76,.95);background:rgba(242,201,76,.07)}
+#fzRing.is-down{width:22px;height:22px;margin:-11px}
+html[data-theme=light] #fzDot{background:#0a7a5c;box-shadow:0 0 6px rgba(10,122,92,.6)}
+html[data-theme=light] #fzRing{border-color:rgba(10,122,92,.7)}
+html[data-theme=light] #fzRing.is-hot{border-color:rgba(10,122,92,.95);background:rgba(10,122,92,.07)}
+body.has-mouse.fz-cur-on,body.has-mouse.fz-cur-on a,body.has-mouse.fz-cur-on button,body.has-mouse.fz-cur-on .card,body.has-mouse.fz-cur-on .fan-card{cursor:none}
+@media(prefers-reduced-motion:reduce){body.has-mouse button:hover,body.has-mouse .card:hover,body.has-mouse .fan-card:hover,body.has-mouse .fi:hover,body.has-mouse .fzc:hover{scale:1}#fzDot,#fzRing{display:none}}
