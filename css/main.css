@@ -2220,3 +2220,17 @@ html[data-theme=light] body.has-mouse .category-preview .float-card:hover img,ht
 html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(14,116,144,.65)}
 html[data-theme=light] .wl .wl-prefix{color:transparent;-webkit-text-stroke:1.5px rgba(14,116,144,.65)}
 html[data-theme=light] .wl .w{color:#0e7c86;-webkit-text-stroke:0}
+/* z55: dopo il primo drag niente fanIn (ripartiva a opacity 0 a fine molla:
+   la carta spariva e ricompariva). Resta solo il float; drag/molla fermi. */
+.fan-card.fz-no-in{animation:fanFloat calc(3.2s + var(--i)*.35s) ease-in-out calc(-1.2s - var(--i)*.2s) infinite alternate;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .3s,translate .3s ease-out,opacity .25s,scale .2s ease}
+body.has-mouse .fan-card.fz-no-in{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,translate .3s ease-out,opacity .3s ease,scale .2s ease}
+.fan-card.fz-no-in.fz-dragging,.fan-card.fz-no-in.fz-springing{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){.fan-card.fz-no-in{animation:none}}
+/* z55 Visite (solo admin) */
+.visit-list{display:grid;gap:8px;margin-top:10px}
+#manager .visit-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22);flex-wrap:wrap}
+.visit-when{font-variant-numeric:tabular-nums;white-space:nowrap}
+.visit-where{color:var(--muted);flex:1;min-width:90px}
+.visit-who{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.visit-who.on{color:var(--accent);border-color:var(--accent)}
+html[data-theme=light] #manager .visit-row{background:#fff}

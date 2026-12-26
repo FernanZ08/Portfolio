@@ -611,7 +611,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261226z54';
+    sc.src='js/visual-editor.js?v=20261226z55';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1159,7 +1159,7 @@ function closeManagerPanel(){
   syncFabState();
 }
 
-const ADMIN_TITLES={images:'Opere e categorie',users:'Utenti e permessi',site:'Modifica sito'};
+const ADMIN_TITLES={images:'Opere e categorie',users:'Utenti e permessi',visits:'Visite',site:'Modifica sito'};
 let currentAdminKey='';
 function syncAdminRail(){
   document.querySelectorAll('#adminHome .admin-tile').forEach(t=>{
@@ -1182,7 +1182,7 @@ function switchAdminTab(tab){
   {const h=document.getElementById('adminHome');if(h)h.hidden=false}syncAdminRail();
   {const h=document.getElementById('adminBackBar');if(h)h.hidden=false}
   {const h=document.getElementById('adminSectionTitle');if(h)h.textContent=ADMIN_TITLES[tab]||''}
-  if(tab==='users'&&currentRole!=='admin')return;
+  if((tab==='users'||tab==='visits')&&currentRole!=='admin')return;
   document.querySelectorAll('[data-admin-tab]').forEach(t=>t.classList.toggle('active',t.dataset.adminTab===tab));
   document.querySelectorAll('[data-admin-pane]').forEach(p=>{p.hidden=p.dataset.adminPane!==tab});
 }
@@ -1241,7 +1241,7 @@ function setEditorAccess(user,role=null){
     :'Editor: puoi modificare testi, aspetto e finestre del sito.'}
   const isAdmin=currentRole==='admin';
   {const h=document.getElementById('userManager');if(h)h.hidden=!isAdmin}
-  {const h=document.getElementById('usersTab');if(h)h.hidden=!isAdmin}{const h=document.getElementById('adminUsersTile');if(h)h.hidden=!isAdmin}
+  {const h=document.getElementById('usersTab');if(h)h.hidden=!isAdmin}{const h=document.getElementById('adminUsersTile');if(h)h.hidden=!isAdmin}{const h=document.getElementById('adminVisitsTile');if(h)h.hidden=!isAdmin}
   const toggle=document.getElementById('manageToggle');
   syncManageToggle(toggle.getAttribute('aria-expanded')==='true'?'Chiudi':editOk?'Modifica sito':user?'Account':'Accedi');
   if(editOk&&!window.__fzAdmin){
@@ -1263,7 +1263,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261226z54';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261226z55';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1566,7 +1566,29 @@ logoutButton.onclick=async()=>{
   setEditorAccess(null);closeManagerPanel();
 };
 
+/* Visite: una riga per apertura pagina, solo data/ora (server), citta',
+   paese e accesso effettuato. Nessun IP salvato, nessun fingerprint;
+   la citta' arriva da ipapi.co (gratis, senza chiave) e se fallisce
+   resta vuota. Un errore di scrittura non disturba mai la visita. */
+let fzVisitRecorded=false;
+async function recordVisit(user){
+  if(fzVisitRecorded||!supabaseClient)return;
+  fzVisitRecorded=true;
+  try{
+    if(/^(localhost|127\.|::1)/.test(location.hostname)&&sessionStorage.getItem('fzVisitTest')!=='1')return;
+    let city=null,country=null;
+    try{
+      const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),2500);
+      const r=await fetch('https://ipapi.co/json/',{signal:ctl.signal});clearTimeout(timer);
+      if(r.ok){const j=await r.json();
+        const clean=v=>typeof v==='string'&&v.trim()?v.trim().slice(0,80):null;
+        city=clean(j.city);country=clean(j.country_name);}
+    }catch{}
+    await supabaseClient.from('visits').insert({city,country,logged_in:Boolean(user)});
+  }catch{}
+}
 async function loadUserSession(user){
+  recordVisit(user);
   const gen=++fzAuthGen;
   let role=null;
   if(user){

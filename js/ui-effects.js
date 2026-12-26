@@ -252,7 +252,7 @@ function fanClearDrag(card){
 }
 function springFan(card,x,y,vx,vy){
   fanSprings.get(card)?.();
-  card.classList.add('fz-springing');
+  card.classList.add('fz-springing','fz-no-in');
   let raf=0,last=performance.now(),cancelled=false;
   fanSprings.set(card,()=>{cancelled=true;cancelAnimationFrame(raf);card.classList.remove('fz-springing')});
   const step=t=>{
@@ -271,6 +271,7 @@ if(!reduce){
   fan.addEventListener('pointerdown',e=>{
     if(body.classList.contains('ve')||e.button>0)return;
     const card=e.target.closest?.('.fan-card');if(!card)return;
+    card.classList.add('fz-no-in'); /* prima di fermare la molla: fanIn non deve ripartire (opacity 0) */
     fanSprings.get(card)?.();fanSprings.delete(card);
     const cur=card._fzDrag||{x:0,y:0};
     fanDrag={card,id:e.pointerId,mouse:e.pointerType!=='touch',sx:e.clientX-cur.x,sy:e.clientY-cur.y,x:cur.x,y:cur.y,active:false,samples:[{x:e.clientX,y:e.clientY,t:performance.now()}]};
@@ -288,7 +289,7 @@ if(!reduce){
          Touch: verticale = scroll pagina, come prima. */
       if(!d.mouse&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.2){fanDrag=null;return}
       if(d.mouse?Math.hypot(dx,dy)>3:(Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)*.8)){
-        d.active=true;d.card.classList.add('fz-dragging');
+        d.active=true;d.card.classList.add('fz-dragging','fz-no-in'); /* mai riavviare fanIn (opacity 0) dopo drag/molla */
         try{d.card.setPointerCapture(e.pointerId)}catch{}
       }else return;
     }
@@ -312,10 +313,11 @@ if(!reduce){
    carta per carta (niente rebuild: fanIn/fanFloat non ripartono, nessun salto).
    In pausa se pagina nascosta, lightbox aperto, editor visuale o vista categoria. */
 let fanRotating=false;
+const fanBusy=()=>!!fanDrag||!!fan.querySelector('.fz-dragging,.fz-springing');
 async function rotateFan(){
-  if(fanRotating||reduce||document.hidden||fan.hidden||fan.querySelector('.fz-dragging,.fz-springing')||body.classList.contains('ve')||body.classList.contains('cat-view')||document.getElementById('lb')?.classList.contains('open'))return;
+  if(fanRotating||reduce||document.hidden||fan.hidden||fanBusy()||body.classList.contains('ve')||body.classList.contains('cat-view')||document.getElementById('lb')?.classList.contains('open'))return;
   const cards=[...fan.querySelectorAll('.fan-card')];if(!cards.length||works.length<=cards.length)return;
-  fanRotating=true;
+  fanRotating=true;let started=false;
   try{
     const fresh=works.filter(w=>!fanIds.includes(w.id));
     const pool=fresh.length>=cards.length?fresh:works.filter(w=>w.id!==fanIds[0]);
@@ -324,18 +326,21 @@ async function rotateFan(){
     /* Precarica/decodifica prima: la dissolvenza parte solo a immagini pronte. */
     const medias=next.map(w=>{const im=window.fzMediaEl?window.fzMediaEl(w):new Image();if(im.tagName==='IMG')im.draggable=false;return im});
     await Promise.all(medias.map(im=>im.tagName==='IMG'&&im.decode?im.decode().catch(()=>{}):Promise.resolve()));
-    if(document.hidden||body.classList.contains('ve')||document.getElementById('lb')?.classList.contains('open'))return;
+    /* Il drag puo' iniziare durante la precarica: niente cambio sotto il dito. */
+    if(document.hidden||fanBusy()||body.classList.contains('ve')||body.classList.contains('cat-view')||document.getElementById('lb')?.classList.contains('open'))return;
     fanIds=next.map(w=>w.id);
     cards.forEach((card,i)=>{
       const w=next[i],im=medias[i];if(!w||!im)return;
-      setTimeout(()=>{
+      const swap=()=>{
         if(!card.isConnected)return;
-        fanApplyAr(card,im);im.classList.add('fz-fan-new');card.append(im);
+        if(fanBusy()){setTimeout(swap,400);return} /* rimanda finche' drag/molla non finiscono */
+        fanApplyAr(card,im);im.classList.add('fz-fan-new','loaded');card.append(im);
         card.dataset.workId=w.id;card.setAttribute('aria-label',w.title||'Opera');
         card.querySelector('.fz-vbadge')?.remove();window.fzVideoBadge?.(card,w);window.fzDomWatch?.(card,w);
         requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add('on')));
-        setTimeout(()=>{card.querySelectorAll('img,video').forEach(old=>{if(old!==im)old.remove()});im.classList.remove('fz-fan-new','on')},950);
-      },i*140);
+        setTimeout(()=>{card.querySelectorAll('img,video').forEach(old=>{if(old!==im)old.remove()});im.classList.remove('fz-fan-new','on')},1000);
+      };
+      setTimeout(swap,i*140);
     });
   }finally{setTimeout(()=>{fanRotating=false},cards.length*140+1000)}
 }
@@ -422,9 +427,9 @@ function sync(){
   meta();syncAbout();syncCta();reveal();onScroll();watchMotion();markScrollable();window.makeChipsDraggable?.(stk,{select:true});
   if(body.classList.contains('cat-view')&&!body.classList.contains('ve'))return
   const fanCur=fanIds.map(id=>works.find(w=>w.id===id)).filter(Boolean);
-  if(fanCur.length<Math.min(5,works.length)&&!fanDrag){
+  if(fanCur.length<Math.min(5,works.length)&&!fanBusy()){
     buildFan(fanCur.length?fanCur.concat(works.filter(w=>!fanIds.includes(w.id))).slice(0,5):pickFan());
-  }else{
+  }else if(!fanBusy()&&!fanRotating){ /* niente rebuild/src nuovo durante drag, molla o rotazione */
     fan.querySelectorAll('.fan-card').forEach((c,i)=>{const w=fanCur[i],im=c.querySelector('img,video');if(!w||!im)return;const src=window.fzIsVideo?.(w.src)&&!window.fzPosterFor?.(w)?w.src+'#t=0.1':(window.fzThumbFor?window.fzThumbFor(w):w.src);if(im.getAttribute('src')!==src)im.src=src;c.setAttribute('aria-label',w.title||'Opera')});
   }
   const fIds=typeof cleanFeaturedIds==='function'?cleanFeaturedIds(siteSettings.featuredIds):null;
