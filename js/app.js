@@ -611,7 +611,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261226z52';
+    sc.src='js/visual-editor.js?v=20261226z53';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1250,7 +1250,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261226z52';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261226z53';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -2154,7 +2154,7 @@ function lbCachedReady(src){const e=src&&lbPreCache.get(src);return Boolean(e&&e
 function lbPreloadNeighbors(){
   if(!lb.classList.contains('open')||lbList().length<2)return;
   const conn=navigator.connection,save=Boolean(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')));
-  [lbNeighbor(-1),lbNeighbor(1)].forEach(i=>{
+  [lbNeighbor(-1),lbNeighbor(1),lbNeighbor(-2),lbNeighbor(2)].forEach(i=>{
     const n=works[i];
     if(!n||n===works[cur])return;
     if(isVideoSrc(n.src))return;
@@ -2163,7 +2163,7 @@ function lbPreloadNeighbors(){
     const large=lbPreloadSrc(largeFor(n));
     /* Originale solo dopo la 1600w decodificata e se il vicino
        e' ancora vicino: niente banda rubata all'opera corrente. */
-    large?.promise.then(()=>{if(lb.classList.contains('open')&&(works[lbNeighbor(-1)]===n||works[lbNeighbor(1)]===n))lbPreloadSrc(n.src)});
+    large?.promise.then(()=>{if(lb.classList.contains('open')&&[lbNeighbor(-1),lbNeighbor(1)].some(j=>works[j]===n))lbPreloadSrc(n.src)});
   });
 }
 /* Media lightbox: immagine (con zoom) o video (controlli nativi, autoplay muto) */
@@ -2328,7 +2328,7 @@ function buildLbThumbs(instant){
 }
 function showLb(dir=0,opts={}){
   const w=works[cur];if(!w)return;
-  if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.();lb.classList.remove('lb-fade-in');void lb.offsetWidth;lb.classList.add('lb-fade-in');setTimeout(()=>lb.classList.remove('lb-fade-in'),240)}
+  if(dir&&lb.classList.contains('open')){window.fzFlipCancel?.()}
   resetLbImageScale();
   const catId=workCategoryId(w),cat=categories.find(c=>c.id===catId);
   /* Chrome PRIMA della misura immagine: titolo/descrizione/meta
@@ -2349,7 +2349,7 @@ function showLb(dir=0,opts={}){
     if(gen!==lbGen)return;
     const run=()=>{if(gen===lbGen)lbPreloadNeighbors()};
     if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});else run();
-  },450);
+  },60);
   if(!isVideoSrc(w.src))window.fzHotspots?.(w);
   editOpenedWork.hidden=!canEdit();editOpenedWork.dataset.workId=w.id;
   if(lb.classList.contains('open')&&operaFromHash()!==w.id)
@@ -2358,7 +2358,7 @@ function showLb(dir=0,opts={}){
      non in sincrono prima ne' sul fotogramma finale. Altezza strip
      riservata in CSS: lo stage non cambia misura. */
   if(window.__fzOpening&&!opts.instantThumbs){const g=lbGen;setTimeout(()=>{if(g===lbGen&&lb.classList.contains('open'))buildLbThumbs(true)},480)}
-  else buildLbThumbs(opts.instantThumbs);
+  else buildLbThumbs(opts.instantThumbs||dir!==0);
 }
 let lbReturnHash='',lbPushed=false;
 /* Precarica l'originale gia' al tocco sulla card: all'apertura il
@@ -2586,7 +2586,7 @@ lbStage.addEventListener('wheel',e=>{if(lb.classList.contains('lb-video'))return
   if(now<lbWheelLockUntil||lbPage||lbProcessIdx>=0)return;
   if(now-lbWheelAt>350||Math.sign(delta)!==Math.sign(lbWheelAcc))lbWheelAcc=0;
   lbWheelAt=now;lbWheelAcc+=delta;
-  if(Math.abs(lbWheelAcc)>=60){const dir=lbWheelAcc>0?1:-1;lbWheelAcc=0;lbWheelLockUntil=now+480;lbStep(dir)}
+  if(Math.abs(lbWheelAcc)>=60){const dir=lbWheelAcc>0?1:-1;lbWheelAcc=0;lbWheelLockUntil=now+340;lbStep(dir)}
 },{passive:false});
 
 /* Pointer unificati: 1 dito/mouse = pan (o swipe a 100%), 2 dita = pinch */
@@ -2736,8 +2736,8 @@ editOpenedWork.onclick=()=>{
   setTimeout(()=>row.classList.remove('editing'),2500);
 };
 (function(){const strip=document.getElementById('lbThumbs');if(!strip)return;let pid=null,sx=0,sl=0,moved=false,suppressUntil=0,samples=[],raf=0;
-strip.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);pid=e.pointerId;sx=e.clientX;sl=strip.scrollLeft;moved=false;samples=[{x:e.clientX,t:performance.now()}];strip.dataset.dragging='1';try{strip.setPointerCapture(pid)}catch(_){}});
-strip.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,now=performance.now();samples.push({x:e.clientX,t:now});while(samples.length>2&&now-samples[0].t>110)samples.shift();if(Math.abs(dx)>4)moved=true;if(moved){strip.scrollLeft=sl-dx;e.preventDefault()}});
+strip.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);pid=e.pointerId;sx=e.clientX;sl=strip.scrollLeft;moved=false;samples=[{x:e.clientX,t:performance.now()}];strip.dataset.dragging='1'});
+strip.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,now=performance.now();samples.push({x:e.clientX,t:now});while(samples.length>2&&now-samples[0].t>110)samples.shift();if(Math.abs(dx)>4&&!moved){moved=true;try{strip.setPointerCapture(pid)}catch(_){}}if(moved){strip.scrollLeft=sl-dx;e.preventDefault()}});
 const end=e=>{if(e.pointerId!==pid)return;pid=null;delete strip.dataset.dragging;if(moved){suppressUntil=Date.now()+250;
   const A=samples[0],B=samples[samples.length-1];
   if(A&&B&&B.t>A.t&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let v=-(B.x-A.x)/(B.t-A.t)*16,last=performance.now();
@@ -2746,7 +2746,7 @@ const end=e=>{if(e.pointerId!==pid)return;pid=null;delete strip.dataset.dragging
   moved=false};
 strip.addEventListener('pointerup',end);strip.addEventListener('pointercancel',end);
 strip.addEventListener('dragstart',e=>e.preventDefault());
-strip.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.preventDefault();e.stopPropagation()}},true);})();
+strip.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.preventDefault();e.stopPropagation();return}const t=e.target.closest?.('.lb-thumb');if(t&&+t.dataset.i!==cur){e.stopPropagation();lbGoTo(+t.dataset.i)}},true);})();
 document.getElementById('lbShare')?.addEventListener('click',async e=>{
   e.stopPropagation();
   const w=works[cur];if(!w)return;

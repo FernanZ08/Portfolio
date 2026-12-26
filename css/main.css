@@ -2178,7 +2178,7 @@ html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
 /* z50: cornice selezione con box-shadow (segue il border-radius, niente outline squadrato Safari) */
 #siteTitle .fz-lt{transition:transform .28s cubic-bezier(.22,.9,.28,1),color .28s ease;transform-origin:50% 85%}
 body.has-mouse:not(.ve) #siteTitle.fz-hot .fz-lt{color:color-mix(in srgb,#f2c94c calc(var(--g,0)*100%),currentColor)}
-html[data-theme=light] body.has-mouse:not(.ve) #siteTitle.fz-hot .fz-lt{color:color-mix(in srgb,#a67c00 calc(var(--g,0)*100%),currentColor)}
+html[data-theme=light] body.has-mouse:not(.ve) #siteTitle.fz-hot .fz-lt{color:color-mix(in srgb,#0e8aa7 calc(var(--g,0)*100%),currentColor)}
 body.has-mouse button:not(:disabled){transition:scale .18s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease,background-color .2s ease,opacity .2s ease,transform .25s ease}
 body.has-mouse button:not(:disabled):hover{scale:1.045}
 body.has-mouse .card,body.has-mouse .fan-card,body.has-mouse .fi,body.has-mouse .fzc{transition:scale .2s ease,box-shadow .22s ease,transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s ease,opacity .3s ease}
@@ -2199,3 +2199,5 @@ body.has-mouse .fan-card:hover img,body.has-mouse .fi:hover img,body.has-mouse .
 body.has-mouse .card:hover img{transform:scale(1.045)}
 /* cursore personalizzato rimosso: resta il cursore di sistema */
 @media(prefers-reduced-motion:reduce){body.has-mouse button:hover,body.has-mouse .card:hover,body.has-mouse .fan-card:hover,body.has-mouse .fi:hover,body.has-mouse .fzc:hover{scale:1}}
+
+html[data-theme=light] #lb .lb-thumb.on{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.55)}
