@@ -1087,7 +1087,7 @@ html{overflow-anchor:none}
 #siteTitle .fz-word{display:inline-block;white-space:nowrap}
 #siteTitle .fz-lt{display:inline-block;will-change:transform;color:color-mix(in srgb,var(--accent) calc(var(--g,0)*85%),currentColor)}
 .fan-card{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-.fan-card.fz-dragging,.fan-card.fz-springing{animation-play-state:paused;transition:box-shadow .2s;transform:translate(var(--drag-x,0px),calc(var(--ty) + var(--drag-y,0px))) rotate(calc(var(--r) + var(--drag-rot,0deg))) scale(var(--drag-s,1));z-index:20!important;box-shadow:0 34px 66px rgba(0,0,0,.62);cursor:grabbing}
+.fan-card.fz-dragging,.fan-card.fz-springing{animation:none;translate:none;transition:box-shadow .2s;will-change:transform;transform:translate(var(--drag-x,0px),calc(var(--ty) + var(--drag-y,0px))) rotate(calc(var(--r) + var(--drag-rot,0deg))) scale(var(--drag-s,1));z-index:20!important;box-shadow:0 34px 66px rgba(0,0,0,.62);cursor:grabbing}
 @media(prefers-reduced-motion:reduce){#siteTitle .fz-lt{transform:none!important}}
 
 /* Video cards: same aspect as image cards, never long strip */

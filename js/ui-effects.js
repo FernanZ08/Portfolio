@@ -42,6 +42,42 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 topb.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 
+/* Rotella mouse (Chrome/iPad: delta piccoli, scroll nativo faticoso):
+   amplifica e interpola verso il target. Solo pagina: lightbox, pannelli
+   scrollabili, campi e Ctrl+rotella (zoom) restano nativi. */
+if(!reduce){
+  let wTarget=null,wRaf=0;
+  const wStop=()=>{cancelAnimationFrame(wRaf);wRaf=0;wTarget=null};
+  const wStep=()=>{
+    const max=Math.max(0,root.scrollHeight-innerHeight);wTarget=clamp(wTarget,0,max);
+    const d=wTarget-scrollY;
+    if(Math.abs(d)<.6){scrollTo({top:wTarget,behavior:'instant'});wStop();return}
+    scrollTo({top:scrollY+d*.22,behavior:'instant'});wRaf=requestAnimationFrame(wStep);
+  };
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||body.classList.contains('ve'))return;
+    if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    let el=e.target;
+    while(el&&el!==body&&el!==root){
+      if(el.id==='lb'||el.matches?.('input,textarea,select,[contenteditable]'))return;
+      if(el.scrollHeight>el.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)){
+        const can=e.deltaY>0?el.scrollTop<el.scrollHeight-el.clientHeight-1:el.scrollTop>0;
+        if(can)return;
+      }
+      el=el.parentElement;
+    }
+    e.preventDefault();
+    let px=e.deltaMode===1?e.deltaY*40:e.deltaMode===2?e.deltaY*innerHeight*.9:e.deltaY;
+    if(Math.abs(px)<140)px*=1.7; /* notch mouse piccolo su iPad/Chrome */
+    if(wTarget===null)wTarget=scrollY;
+    wTarget=clamp(wTarget+px,0,Math.max(0,root.scrollHeight-innerHeight));
+    if(!wRaf)wRaf=requestAnimationFrame(wStep);
+  },{passive:false});
+  addEventListener('pointerdown',wStop,{passive:true});
+  addEventListener('keydown',wStop);
+  addEventListener('touchstart',wStop,{passive:true});
+}
+
 function buildStk(){
   const f=$('#filters');if(!f)return;stk.textContent='';
   f.querySelectorAll('button').forEach(b=>{const c=mk('button',b.className);c.type='button';c.textContent=b.textContent;c.onclick=()=>b.click();stk.append(c)});
@@ -234,22 +270,24 @@ if(!reduce){
     const card=e.target.closest?.('.fan-card');if(!card)return;
     fanSprings.get(card)?.();fanSprings.delete(card);
     const cur=card._fzDrag||{x:0,y:0};
-    fanDrag={card,id:e.pointerId,sx:e.clientX-cur.x,sy:e.clientY-cur.y,x:cur.x,y:cur.y,active:false,samples:[{x:e.clientX,y:e.clientY,t:performance.now()}]};
+    fanDrag={card,id:e.pointerId,mouse:e.pointerType!=='touch',sx:e.clientX-cur.x,sy:e.clientY-cur.y,x:cur.x,y:cur.y,active:false,samples:[{x:e.clientX,y:e.clientY,t:performance.now()}]};
+    if(fanDrag.mouse){try{card.setPointerCapture(e.pointerId)}catch{}}
   });
   fan.addEventListener('pointermove',e=>{
     const d=fanDrag;if(!d||e.pointerId!==d.id)return;
+    const ce=e.getCoalescedEvents?.();if(ce?.length)e=ce[ce.length-1]; /* ultimo punto: zero ritardo */
     const dx=e.clientX-d.sx,dy=e.clientY-d.sy,now=performance.now();
     d.samples.push({x:e.clientX,y:e.clientY,t:now});
     while(d.samples.length>2&&now-d.samples[0].t>120)d.samples.shift();
     if(!d.active){
       if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.2){fanDrag=null;return} /* scroll verticale: passa */
-      if(Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)*.8){
+      if(Math.abs(dx)>(d.mouse?3:8)&&Math.abs(dx)>=Math.abs(dy)*(d.mouse?.35:.8)){
         d.active=true;d.card.classList.add('fz-dragging');
         try{d.card.setPointerCapture(e.pointerId)}catch{}
       }else return;
     }
     e.preventDefault();
-    d.x=dx;d.y=dy*.55;fanSetDrag(d.card,d.x,d.y);
+    d.x=dx;d.y=d.mouse?dy:dy*.55;fanSetDrag(d.card,d.x,d.y);
   });
   const fanRelease=e=>{
     const d=fanDrag;if(!d||e.pointerId!==d.id)return;fanDrag=null;
@@ -257,7 +295,7 @@ if(!reduce){
     d.card.classList.remove('fz-dragging');
     fanSuppressClick=Date.now()+400;
     const s=d.samples,a=s[0],b=s[s.length-1],dt=Math.max(16,b.t-a.t)/1000;
-    const vx=clamp((b.x-a.x)/dt,-1700,1700),vy=clamp((b.y-a.y)/dt,-1700,1700)*.55;
+    const vx=clamp((b.x-a.x)/dt,-1700,1700),vy=clamp((b.y-a.y)/dt,-1700,1700)*(d.mouse?1:.55);
     springFan(d.card,d.x,d.y,vx,vy);
   };
   fan.addEventListener('pointerup',fanRelease);
