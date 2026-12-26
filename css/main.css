@@ -2201,3 +2201,22 @@ body.has-mouse .card:hover img{transform:scale(1.045)}
 @media(prefers-reduced-motion:reduce){body.has-mouse button:hover,body.has-mouse .card:hover,body.has-mouse .fan-card:hover,body.has-mouse .fi:hover,body.has-mouse .fzc:hover{scale:1}}
 
 html[data-theme=light] #lb .lb-thumb.on{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.55)}
+
+/* z54 drag fluido: le transition hover (specificita' has-mouse) non
+   devono inseguire il drag; anteprima categoria: cornice oro hover */
+body.has-mouse .fan-card.fz-dragging,body.has-mouse .fan-card.fz-springing{transition:none}
+body.has-mouse .fan-card.fz-dragging img,body.has-mouse .fan-card.fz-springing img{transition:none}
+.feat-track.drag .fi-in{transition:none}
+.feat-track.drag .fi img{transition:none}
+#lbThumbs[data-dragging] .lb-thumb{transition:none}
+.anni-tl-fill{transform-origin:left center}
+.anni-tl-handle{will-change:transform}
+body.has-mouse .category-preview .float-card:hover img,body.has-mouse .category-preview .float-card:focus-visible img{box-shadow:0 0 0 2px rgba(232,196,106,.95),0 22px 46px rgba(0,0,0,.6)}
+html[data-theme=light] body.has-mouse .category-preview .float-card:hover img,html[data-theme=light] body.has-mouse .category-preview .float-card:focus-visible img{box-shadow:0 0 0 2px rgba(10,122,92,.9),0 20px 42px rgba(13,84,74,.35)}
+/* z54: Disegno fisso cavo, parola scorrevole piena */
+.wl{color:transparent;-webkit-text-stroke:1.5px var(--muted)}
+.wl .wl-prefix{color:transparent;-webkit-text-stroke:1.5px var(--muted)}
+.wl .w{color:var(--accent);-webkit-text-stroke:0}
+html[data-theme=light] .wl{color:transparent;-webkit-text-stroke:1.5px rgba(14,116,144,.65)}
+html[data-theme=light] .wl .wl-prefix{color:transparent;-webkit-text-stroke:1.5px rgba(14,116,144,.65)}
+html[data-theme=light] .wl .w{color:#0e7c86;-webkit-text-stroke:0}
