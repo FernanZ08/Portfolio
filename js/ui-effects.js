@@ -93,8 +93,7 @@ function syncCta(){
 let fanIds=[],featSig='';
 const siteTitleEl=$('#siteTitle'),fan=$('#fan')||mk('div','fan','fan');if(!fan.isConnected){fan.hidden=true;siteTitleEl?.after(fan)}
 
-/* Titolo cinetico: niente entrata a cascata; le lettere saltano solo quando
-   dito/mouse le attraversa, con molla e alone oro, poi tornano a posto.
+/* Titolo: niente salto lettere; hover oro stabile (CSS).
    Testo esatto preservato (spazi/newline come nodi di testo): l'editor
    legge/scrive textContent come prima; aria-label sul titolo intero. */
 let ltState=[],ltRaw=null,ltRaf=0,ltLastT=0,ltPtr=null;
@@ -132,27 +131,21 @@ function ltLoop(){
 }
 if(siteTitleEl&&!reduce){
   splitTitle();
+  /* Hover titolo: lettere vicine al mouse ingrandiscono e diventano gialle, niente salto. */
+  siteTitleEl.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||body.classList.contains('ve'))return;
+    body.classList.add('has-mouse');
+    ltState.forEach(o=>{const d=Math.hypot(e.clientX+scrollX-o.cx,e.clientY+scrollY-o.cy),f=Math.pow(Math.max(0,1-d/150),1.4);
+      o.el.style.setProperty('--g',f.toFixed(2));
+      o.el.style.transform=f?`translateY(${(-3*f).toFixed(1)}px) scale(${(1+.18*f).toFixed(3)})`:'';
+    });
+  },{passive:true});
+  siteTitleEl.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')cacheLt()});
+  siteTitleEl.addEventListener('pointerleave',()=>ltState.forEach(o=>{o.el.style.transform='';o.el.style.removeProperty('--g')}));
+
   new MutationObserver(()=>{if(siteTitleEl.textContent!==ltRaw||!siteTitleEl.querySelector('.fz-lt'))splitTitle()}).observe(siteTitleEl,{childList:true,characterData:true,subtree:true});
   addEventListener('resize',cacheLt);
   document.fonts?.ready?.then(cacheLt);
-  /* Passivo: reagisce soltanto, non blocca mai lo scroll verticale. */
-  siteTitleEl.addEventListener('pointermove',e=>{
-    if(body.classList.contains('ve'))return;
-    const now=performance.now(),px=e.pageX,py=e.pageY;
-    let speed=0;
-    if(ltPtr&&now>ltPtr.t)speed=Math.hypot(px-ltPtr.x,py-ltPtr.y)/(now-ltPtr.t)*1000;
-    ltPtr={x:px,y:py,t:now};
-    if(!ltState.length)splitTitle();
-    let hit=false;
-    ltState.forEach(o=>{
-      const dx=px-o.cx,dy=py-o.cy,rad=Math.max(56,o.w*1.7),d=Math.hypot(dx,dy*1.4);
-      if(d<rad&&now>o.cool){
-        const f=1-d/rad,imp=(210+Math.min(speed,1400)*.3)*f;
-        o.vy-=imp;o.vr+=(dx>=0?1:-1)*imp*.045;o.cool=now+280;hit=true;
-      }
-    });
-    if(hit)ltLoop();
-  },{passive:true});
 }
 
 const DEF_WORDS=['IMMAGINI','Personaggi','STORIE','Nature morte','SKETCH','MOSTRI'];
@@ -425,10 +418,10 @@ sync();
   if(reduce)return;
   /* Inchiostro solo con puntatore fine (mouse/penna): su tablet/touch niente,
      col dito la traccia risulta spostata e copre il contenuto. */
-  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
-  /* Inchiostro: pennellata oro che segue il mouse e svanisce in ~1s.
-     Solo sfondo pagina: mai in lightbox, editor visuale, pannelli o input. */
-  const cv=document.createElement('canvas');cv.id='inkTrail';cv.setAttribute('aria-hidden','true');
+  /* Fascio di luce: si attiva al primo vero movimento mouse/penna
+     (iPad+mouse puo' non dichiarare pointer:fine). Touch: niente. */
+  /* Solo sfondo pagina: mai in lightbox, editor, pannelli o input. */
+  const cv=document.createElement('canvas');cv.id='inkTrail';cv.style.display='none';cv.setAttribute('aria-hidden','true');
   body.appendChild(cv);
   const cx=cv.getContext('2d');
   const DPR=Math.min(devicePixelRatio||1,1.5);
@@ -455,13 +448,14 @@ sync();
       const fade=1-age;
       /* pennello: piu' lento = piu' largo, coda che si assottiglia */
       const wdt=Math.max(.6,Math.min(7,140/(b.v+18)))*(.35+.65*fade);
-      cx.strokeStyle=light?`rgba(11,110,99,${(.34*fade).toFixed(3)})`:`rgba(216,178,90,${(.42*fade).toFixed(3)})`;
-      cx.lineWidth=wdt;
-      cx.beginPath();
       const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      cx.moveTo(a.px??a.x,a.py??a.y);
-      cx.quadraticCurveTo(a.x,a.y,mx,my);
-      cx.stroke();
+      cx.shadowBlur=10*fade;cx.shadowColor=light?'rgba(45,212,191,.8)':'rgba(255,205,90,.9)';
+      cx.strokeStyle=light?`rgba(20,184,166,${(.30*fade).toFixed(3)})`:`rgba(255,190,70,${(.34*fade).toFixed(3)})`;
+      cx.lineWidth=wdt*2.6;cx.beginPath();cx.moveTo(a.px??a.x,a.py??a.y);cx.quadraticCurveTo(a.x,a.y,mx,my);cx.stroke();
+      cx.shadowBlur=6*fade;
+      cx.strokeStyle=light?`rgba(204,251,241,${(.75*fade).toFixed(3)})`:`rgba(255,240,200,${(.85*fade).toFixed(3)})`;
+      cx.lineWidth=Math.max(.7,wdt*.55);cx.beginPath();cx.moveTo(a.px??a.x,a.py??a.y);cx.quadraticCurveTo(a.x,a.y,mx,my);cx.stroke();
+      cx.shadowBlur=0;
       b.px=mx;b.py=my;
     }
     raf=requestAnimationFrame(draw);
@@ -469,6 +463,7 @@ sync();
   const clearTrail=()=>{pts.length=0;last=null;if(raf)cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,innerWidth,innerHeight)};
   addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'){clearTrail();return}
+    body.classList.add('has-mouse');cv.style.display='';
     if(blocked(e)){last=null;return}
     const now=performance.now(),x=e.clientX,y=e.clientY;
     if(last){

@@ -1069,7 +1069,7 @@ body::before{content:"";position:fixed;inset:-24px 0;z-index:-1;pointer-events:n
 html[data-theme=light] body::before{background-image:radial-gradient(circle,rgba(122,92,32,.09) 1px,transparent 1.35px),radial-gradient(circle,rgba(60,50,35,.05) .8px,transparent 1.15px)}
 /* --- Traccia d'inchiostro: canvas sopra la pagina, sotto lightbox/pannelli --- */
 #inkTrail{position:fixed;inset:0;width:100vw;height:100dvh;z-index:40;pointer-events:none}
-@media(hover:none),(pointer:coarse){#inkTrail{display:none}}
+/* inkTrail creato solo da mouse/penna via JS */
 @media(prefers-reduced-motion:reduce){body::before{transform:none}#inkTrail{display:none}}
 @media print{body::before,#inkTrail{display:none}}
 
@@ -2172,3 +2172,28 @@ html[data-theme=light] .fz-curtain-name{color:#0c3b3f}
 #lb .bar{margin-top:8px}
 #lb .bar #prev,#lb .bar #next{top:15px}
 @media(max-width:640px){#lbTitle{font-size:17px;min-height:27px}#lb .bar #prev,#lb .bar #next{top:13.5px}}
+
+/* z49 mouse drag: niente selezione testo blu nelle aree trascinabili */
+#anniView,#stk,#filters,.fan,.feat-track,#lb .lb-stage,#lbThumbs,.card,.fzc-stage{user-select:none;-webkit-user-select:none}
+#anniView input,#anniView textarea,#anniView [contenteditable=true]{user-select:text;-webkit-user-select:text}
+#anniView img,#stk img,#filters img,.fan img,.feat-track img,#lbThumbs img,.card img{-webkit-user-drag:none}
+#siteTitle{transition:color .25s ease}
+body:not(.ve) #siteTitle:hover,body:not(.ve) #siteTitle:focus-visible{color:#e8c46a}
+body:not(.ve) #siteTitle:hover .fz-lt,body:not(.ve) #siteTitle:focus-visible .fz-lt{color:#e8c46a}
+html[data-theme=light] body:not(.ve) #siteTitle:hover,html[data-theme=light] body:not(.ve) #siteTitle:focus-visible,html[data-theme=light] body:not(.ve) #siteTitle:hover .fz-lt,html[data-theme=light] body:not(.ve) #siteTitle:focus-visible .fz-lt{color:#a67c00}
+
+/* z49 hover mouse (body.has-mouse = vero mouse rilevato, anche iPad+mouse):
+   titolo giallo+ingrandito vicino al cursore, carte/bottoni scale+cornice selezione */
+#siteTitle .fz-lt{transition:transform .28s cubic-bezier(.22,.9,.28,1),color .28s ease;transform-origin:50% 85%}
+body.has-mouse:not(.ve) #siteTitle:hover{color:inherit}
+body.has-mouse:not(.ve) #siteTitle:hover .fz-lt{color:color-mix(in srgb,#f2c94c calc(var(--g,0)*100%),currentColor)}
+html[data-theme=light] body.has-mouse:not(.ve) #siteTitle:hover .fz-lt{color:color-mix(in srgb,#a67c00 calc(var(--g,0)*100%),currentColor)}
+body.has-mouse button:not(:disabled){transition:scale .18s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease,background-color .2s ease,opacity .2s ease,transform .25s ease}
+body.has-mouse button:not(:disabled):hover{scale:1.045}
+body.has-mouse .card,body.has-mouse .fan-card,body.has-mouse .fi,body.has-mouse .fzc{outline:2px solid transparent;outline-offset:3px;transition:scale .2s ease,outline-color .2s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease,opacity .3s ease}
+body.has-mouse .card:hover{scale:1.02;outline-color:rgba(232,196,106,.95);box-shadow:0 0 0 1px rgba(232,196,106,.55),0 28px 60px rgba(0,0,0,.55)}
+body.has-mouse .fan-card:hover,body.has-mouse .fi:hover{scale:1.04;outline-color:rgba(232,196,106,.95);z-index:9}
+body.has-mouse .fzc:hover{scale:1.035;outline-color:rgba(232,196,106,.95);border-radius:14px}
+body.has-mouse #stk button:hover,body.has-mouse #filters button:hover,body.has-mouse #pageNav button:hover{outline:2px solid rgba(232,196,106,.8);outline-offset:2px}
+html[data-theme=light] body.has-mouse .card:hover,html[data-theme=light] body.has-mouse .fan-card:hover,html[data-theme=light] body.has-mouse .fi:hover,html[data-theme=light] body.has-mouse .fzc:hover{outline-color:rgba(10,122,92,.9)}
+@media(prefers-reduced-motion:reduce){body.has-mouse button:hover,body.has-mouse .card:hover,body.has-mouse .fan-card:hover,body.has-mouse .fi:hover,body.has-mouse .fzc:hover{scale:1}}
