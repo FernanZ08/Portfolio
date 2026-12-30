@@ -99,7 +99,11 @@ function applyPageBg(){
 }
 const workCategoryId=w=>w.category||(w.tag==='Study'?'study':'num');
 /* Miniature: thumb salvata se c'è, altrimenti proxy weserv 512w WebP (stesso URL ovunque = cache condivisa). Originale solo in lightbox/PDF. */
-const fzWeserv=(src,w=512)=>typeof src==='string'&&/^https?:\/\//i.test(src)&&!src.includes('images.weserv.nl')?`https://images.weserv.nl/?url=${encodeURIComponent(src)}&w=${w}&output=webp&q=80`:src;
+/* Copie locali in media/ (recuperate dalla cache weserv il 2026-12-30, quota egress Supabase esaurita):
+   se esiste la copia locale la si usa per la visualizzazione; w.src resta l'originale Supabase (download/admin). */
+const FZ_LOCAL_MEDIA=new Set(["050a1694-9083-43c3-bb0a-64c85750479b", "05aca94b-7229-42c0-a0ef-db6fed260b38", "134c63d9-b784-4224-930e-916dbe3349e1", "174f3e14-6075-4e2f-a4f2-61b0abf8c09d", "1d20ddc2-f81a-4367-bf35-8c6d5f9bf106", "1f55fa2c-a818-43d9-8d40-f4c4e9b81062", "2153e1d3-4563-47c8-a2e1-5d4554e89478", "234cae65-1680-4169-87dd-1a8e6d08a684", "25684273-8ec0-41df-bdfe-a14618489ac3", "2eda281d-996d-47c6-a133-ca76009d389f", "337a49fd-da65-4a1b-9722-88e8354f26fc", "38d56dcf-4e08-4194-9559-5d84cfad9678", "47acc35f-8b4b-44f8-9e4c-32b835ee584a", "4b2cc696-623a-488f-9db6-fc0a28c243cc", "50349e63-6e9b-4ece-8e4a-a45b0b346c80", "5124977d-0aa2-42ea-98ab-c68a3f0cd75a", "526d77fc-ec4a-4b8d-af71-d42092941cb8", "5adc8790-21c5-4d40-bb42-47756b215108", "5cc54e2a-2ebe-4613-b1ec-e6a2037a273f", "5e58cf9e-fcce-4556-a150-fec80f9ccbb0", "65b078b4-28eb-4381-81ae-bd00afc7301b", "6e43d510-a679-4d70-ad43-ac405c61995e", "7194d15d-abc7-4cbe-a81a-b50ef6de9ec0", "74c745ec-ab31-46a7-b74e-51382c1d4a28", "757c92e0-391c-45d4-b479-46ceb1173e21", "7b67aab1-f7ef-498b-aa00-0b352873324f", "7bd856f3-4359-4e26-9b7b-9ab08e7290c1", "7bdd2b41-3a56-43c6-90b6-2a62be1494c6", "815625bf-69cc-4017-aa66-963ce88e02b5", "89092a00-dedc-4510-9a52-f5e9a4d81bbd", "89f1173d-77b0-4ee2-b447-58b275eab557", "8d35f393-19b3-4efb-966c-fb6aa56452a4", "8e043ce6-e5b7-4cf1-a0cf-d6704a472df4", "99549084-102f-4433-8def-2ed4e696a5cd", "9be6acb4-87f7-4147-9973-fa2eb9acb086", "9ecd6853-5e8c-4599-94f6-f25c39c247d9", "a1497d6d-bd63-437a-9ca5-a5e0d534a664", "afc90d9e-7582-4fe9-91e4-7cf1a782ec28", "b1bdbd3e-806e-489a-9b89-52609e9b96a6", "b2c9e26a-4915-4022-a930-d8a5e3c0f592", "b91afad5-5df5-4b8e-9590-5a5c35289967", "c9428f76-94bf-48dc-8242-ae90ba5dd871", "e13a4008-5c61-4f19-9fe8-7e6893ac0811", "e2c17019-12e7-4996-af7e-c077a646dee7", "e2d92c44-e0da-41fd-9902-b5b14f6488c0", "eb59d6d4-0185-4df1-a5be-7195ec03cd3f", "f2906f65-1dd6-4e90-8e9a-2214c0cb6f22", "f9360b19-6e78-4973-9bca-f3fbb5ef006c", "faf18b0c-481f-4870-97ff-5d2ad52b5aa9"]);
+const fzLocalMedia=src=>{if(typeof src!=='string')return '';const m=src.match(/\/gallery\/([0-9a-f-]{36})(?:-thumb)?\.(?:jpe?g|png|webp)(?:\?|#|$)/i);return m&&FZ_LOCAL_MEDIA.has(m[1].toLowerCase())?'media/'+m[1].toLowerCase()+'.svg':''};
+const fzWeserv=(src,w=512)=>fzLocalMedia(src)||(typeof src==='string'&&/^https?:\/\//i.test(src)&&!src.includes('images.weserv.nl')?`https://images.weserv.nl/?url=${encodeURIComponent(src)}&w=${w}&output=webp&q=80`:src);
 /* Video: mai weserv, mai in un <img>. Poster = miniatura salvata all'upload
    (primo fotogramma); senza poster si usa un <video preload=metadata>. */
 const FZ_VIDEO_RE=/\.(mp4|webm|mov|m4v|ogg|3gp)(\?|#|$)/i;
@@ -108,7 +112,7 @@ const FZ_VIDEO_ACCEPT='image/jpeg,image/png,image/webp,image/gif,image/heic,imag
 const isVideoFile=f=>Boolean(f)&&((f.type||'').startsWith('video/')||/\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(f.name||''));
 const isMediaFile=f=>Boolean(f)&&(['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'].includes(f.type)||/\.(heic|heif)$/i.test(f.name||'')||isVideoFile(f));
 const FZ_VIDEO_PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640"><rect width="100%" height="100%" fill="#1c1a18"/><circle cx="256" cy="320" r="54" fill="none" stroke="#c8a24a" stroke-width="4"/><path d="M238 288 L292 320 L238 352 Z" fill="#c8a24a"/></svg>');
-const thumbSrc=src=>isVideoSrc(src)?((siteSettings.thumbs&&siteSettings.thumbs[src])||FZ_VIDEO_PLACEHOLDER):(/\.gif(\?|#|$)/i.test(src)?((siteSettings.thumbs&&siteSettings.thumbs[src])||src):fzWeserv(src));
+const thumbSrc=src=>isVideoSrc(src)?(fzLocalMedia(src)||(siteSettings.thumbs&&siteSettings.thumbs[src])||FZ_VIDEO_PLACEHOLDER):(/\.gif(\?|#|$)/i.test(src)?((siteSettings.thumbs&&siteSettings.thumbs[src])||src):fzWeserv(src));
 /* Video >50MB: caricato automaticamente a blocchi <50MB + manifest
    .fzchunks.mp4 (JSON). In riproduzione i blocchi vengono scaricati
    in parallelo e ricomposti in un Blob identico all'originale:
@@ -158,7 +162,7 @@ async function fzStoragePathsForSrc(src){
 window.fzIsChunkedVideo=isChunkedVideoSrc;window.fzSetVideoSrc=fzSetVideoSrc;window.fzClearVideoSrc=fzClearVideoSrc;
 window.fzChunkedBlob=fzChunkedBlob;window.fzStoragePathsForSrc=fzStoragePathsForSrc;
 const thumbFor=w=>thumbSrc(w.src);
-const posterFor=w=>(siteSettings.thumbs&&siteSettings.thumbs[w.src])||'';
+const posterFor=w=>fzLocalMedia(w.src)||(siteSettings.thumbs&&siteSettings.thumbs[w.src])||'';
 const largeFor=w=>isVideoSrc(w.src)?w.src:fzWeserv(w.src,1600);
 window.fzThumbFor=thumbFor;window.fzThumbSrc=thumbSrc;window.fzLargeFor=largeFor;
 window.fzIsVideo=isVideoSrc;window.fzPosterFor=posterFor;
@@ -423,7 +427,7 @@ function fzMediaEl(w){
     img.sizes='(max-width:640px) 34vw,(max-width:1100px) 31vw,380px';
   }
   img.src=th;img.alt=w.title||'';
-  img.onerror=()=>{if(!isVideoSrc(w.src)&&img.src!==w.src){img.removeAttribute('srcset');img.src=w.src}};
+  img.onerror=()=>{if(!isVideoSrc(w.src)){const fb=fzLocalMedia(w.src);if(fb&&!img.src.endsWith(fb)){img.removeAttribute('srcset');img.src=fb}}};
   return img;
 }
 window.fzMediaEl=fzMediaEl;
@@ -611,7 +615,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261226z55';
+    sc.src='js/visual-editor.js?v=20261230z57';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1263,7 +1267,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261226z55';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261230z57';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1490,11 +1494,28 @@ function renderFromWorksCache(){
     return true;
   }catch{return false}
 }
-function handleLoadFailure(){
-  const hadCache=works.length>0||renderFromWorksCache();
+let fzFallbackTried=false;
+async function renderFromBundledFallback(){
+  if(fzFallbackTried)return false;fzFallbackTried=true;
+  try{
+    const r=await fetch('data/fallback.json?v=20261230z57',{cache:'force-cache'});
+    if(!r.ok)return false;
+    const snap=await r.json();
+    if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
+    if(Array.isArray(snap?.categories)&&snap.categories.length)categories=snap.categories.map(c=>{const {symbol:_ignored,...rest}=c;return rest});
+    const trashIds=new Set(cleanTrash(siteSettings.trash).map(e=>e.work.id));
+    works=(Array.isArray(snap?.works)?snap.works:[]).filter(w=>w&&typeof w.id==='string'&&typeof w.src==='string'&&!trashIds.has(w.id)).sort((a,b)=>a.position-b.position).map(w=>({...w,note_tag:w.note_tag||''}));
+    if(!works.length)return false;
+    renderFilters();renderGallery();renderEditor();fzDomPrecompute(works);fzAspectProbe(works);syncOperaFromHash();
+    return true;
+  }catch{return false}
+}
+async function handleLoadFailure(){
+  let hadCache=works.length>0||renderFromWorksCache();
+  if(!hadCache)hadCache=await renderFromBundledFallback();
   if(!works.length)renderGallery(); /* rimuove lo skeleton */
   showLoadNotice(hadCache
-    ?'Connessione non riuscita: stai vedendo l’ultima versione salvata su questo dispositivo.'
+    ?'Connessione non riuscita: stai vedendo l’ultima versione salvata.'
     :'Connessione non riuscita: impossibile caricare le opere.');
 }
 document.getElementById('loadRetryBtn')?.addEventListener('click',async()=>{
@@ -2508,7 +2529,7 @@ function lbPageStart(dir,target){
   };
   img.hidden=false;img.style.opacity='';img.style.visibility='hidden';
   img.style.width='';img.style.height='';img.style.left='0';img.style.top='0';
-  img.onerror=()=>{if(lbPage&&img.getAttribute('src')!==w.src&&!isVideoSrc(w.src))img.src=w.src};
+  img.onerror=()=>{const fb=fzLocalMedia(w.src);if(lbPage&&fb&&img.getAttribute('src')!==fb&&!isVideoSrc(w.src))img.src=fb};
   img.onload=size;
   img.src=src;
   if(img.complete&&img.naturalWidth)size();
