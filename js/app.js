@@ -615,7 +615,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261230z57';
+    sc.src='js/visual-editor.js?v=20261230z58';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1267,7 +1267,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261230z57';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20261230z58';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1498,7 +1498,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20261230z57',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20261230z58',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -2224,7 +2224,7 @@ function lbPreloadNeighbors(){
     const large=lbPreloadSrc(largeFor(n));
     /* Originale solo dopo la 1600w decodificata e se il vicino
        e' ancora vicino: niente banda rubata all'opera corrente. */
-    large?.promise.then(()=>{if(lb.classList.contains('open')&&[lbNeighbor(-1),lbNeighbor(1)].some(j=>works[j]===n))lbPreloadSrc(n.src)});
+    large?.promise.then(()=>{if(!fzLocalMedia(n.src)&&lb.classList.contains('open')&&[lbNeighbor(-1),lbNeighbor(1)].some(j=>works[j]===n))lbPreloadSrc(n.src)});
   });
 }
 /* Media lightbox: immagine (con zoom) o video (controlli nativi, autoplay muto) */
@@ -2252,10 +2252,14 @@ function showLbMedia(src,opts={}){
      miniature sono gia' cambiati (il bug "resta sulla foto prima").
      Subito la miniatura della nuova opera (di solito in cache da
      galleria/strip), poi l'originale in crossfade quando decodificato. */
-  const immediate=flipThumb||(lbCachedReady(src)?src:(w&&src===w.src&&lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(src)));
-  lbImg.onerror=()=>{if(gen===lbGen&&lbImg.getAttribute('src')!==src)lbImg.src=src};
+  /* Copia locale in media/: si mostra quella e NON si tira l'originale
+     Supabase (quota egress esaurita = 402, lo swap lo rendeva vuoto).
+     L'originale resta per il download (w.src intatto). */
+  const local=fzLocalMedia(src);
+  const immediate=local||flipThumb||(lbCachedReady(src)?src:(w&&src===w.src&&lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(src)));
+  lbImg.onerror=()=>{if(gen!==lbGen)return;const fb=local||src;if(lbImg.getAttribute('src')!==fb)lbImg.src=fb};
   lbImg.src=immediate;lbImg.alt=(w&&w.title)||'';
-  if(immediate!==src){
+  if(immediate!==src&&!local){
     /* Originale: download e decode partono SUBITO (anche in apertura
        FLIP); lo swap avviene appena decodificato e fuori dal volo,
        con timer di sicurezza: mai bloccati sulla miniatura in attesa
@@ -2508,7 +2512,7 @@ function lbPageStart(dir,target){
   const stageW=lbStage.clientWidth||innerWidth,stageH=lbStage.clientHeight||innerHeight*.74;
   /* Sorgente piu' nitida gia' decodificata: originale > 1600w > miniatura */
   const src=isVideoSrc(w.src)?(posterFor(w)||thumbSrc(w.src))
-    :(lbCachedReady(w.src)?w.src:(lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(w.src)));
+    :(fzLocalMedia(w.src)||(lbCachedReady(w.src)?w.src:(lbCachedReady(largeFor(w))?largeFor(w):thumbSrc(w.src))));
   const known=lbPreCache.get(src);
   /* pageW con gap garantito (>=28px tra le due foto) se le misure
      sono note; mai cambiato a drag iniziato (salto visivo). */
@@ -3116,7 +3120,7 @@ else {
     const zoom=2.4,size=lens.offsetWidth||160;
     lens.hidden=false;
     lens.style.left=(e.clientX-sr.left)+'px';lens.style.top=(e.clientY-sr.top)+'px';
-    lens.style.backgroundImage=`url("${works[cur]?.src||lbImg.src}")`;
+    lens.style.backgroundImage=`url("${lbImg.currentSrc||lbImg.src||works[cur]?.src}")`;
     lens.style.backgroundSize=(ir.width*zoom)+'px '+(ir.height*zoom)+'px';
     lens.style.backgroundPosition=`${-(x*zoom-size/2)}px ${-(y*zoom-size/2)}px`;
   }
