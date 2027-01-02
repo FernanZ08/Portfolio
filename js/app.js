@@ -616,7 +616,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20270102z64';
+    sc.src='js/visual-editor.js?v=20270102z65';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1268,7 +1268,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z64';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z65';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1516,7 +1516,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20270102z64',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z65',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -3459,7 +3459,12 @@ else {
         const added=[];
         for(const [i,f] of files.entries()){
           if(f.size>25*1024*1024)throw new Error('File troppo grande (max 25 MB): '+f.name);
-          const up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:f});
+          const buf=await f.arrayBuffer();
+          let up;
+          for(let attempt=0;;attempt++){
+            try{up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:buf});break;}
+            catch(err){if(attempt>=2)throw err;await new Promise(r=>setTimeout(r,800));}
+          }
           if(!up.ok)throw new Error('Caricamento non riuscito ('+up.status+')');
           const {url}=await up.json();
           const numV=document.getElementById('newNumber').value;
