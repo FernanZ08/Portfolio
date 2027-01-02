@@ -2,8 +2,9 @@ const CONTENT_KEYS=['kicker','title','subtitle','showcaseHint','aboutTitle','abo
 const APPEARANCE_KEYS=['columns','maxWidth','bg','panel','ink','muted','accent'];
 const COLOR_KEYS=['bg','panel','ink','muted','accent'];
 const defaultCategories=[
-  {id:'num',name:'Serie numerata',position:0,is_system:true},
-  {id:'study',name:'Studio',position:1,is_system:true}
+  {id:'num',name:'Inktober 2026',position:0,is_system:true},
+  {id:'study',name:'Kpop fanart',position:1,is_system:true},
+  {id:'8674070f-e8ab-4673-9257-5177c8bfb217',name:'Anime fanart',position:2,is_system:false}
 ];
 const defaultSiteSettings={
   kicker:'Portfolio · 2026',
@@ -615,7 +616,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20270102z61';
+    sc.src='js/visual-editor.js?v=20270102z63';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1267,7 +1268,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z61';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z63';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1337,7 +1338,23 @@ function renderPageNav(){
   const nav=document.getElementById('pageNav');if(!nav)return;
   nav.replaceChildren();
   (Array.isArray(siteSettings.blocks)?siteSettings.blocks:[]).filter(b=>b.page&&b.visible!==false).forEach(b=>{
-    const btn=document.createElement('button');btn.type='button';btn.dataset.page=b.id;
+    $('cfGateForm').onsubmit=async e=>{
+    e.preventDefault();
+    const tok=$('cfPass').value.trim(); if(!tok)return;
+    $('cfGateBtn').disabled=true; $('cfGateStatus').textContent='Verifica…';
+    try{
+      const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
+      const r=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+        body:JSON.stringify(Array.isArray(cur)?cur:[])});
+      if(r.status===401)throw new Error('Password errata.');
+      if(!r.ok)throw new Error('Verifica non riuscita ('+r.status+')');
+      window.__cfTok=tok;
+      $('cfGate').hidden=true; $('cfMain').hidden=false; fillCats();
+      $('cfGateStatus').textContent='';
+    }catch(err){$('cfGateStatus').textContent=err.message;}
+    finally{$('cfGateBtn').disabled=false;}
+  };
+  const btn=document.createElement('button');btn.type='button';btn.dataset.page=b.id;
     btn.textContent=b.title||'Pagina';btn.classList.toggle('on',b.id===currentPageView);
     btn.onclick=()=>{if(document.body.classList.contains('ve'))return;location.hash='#pagina/'+encodeURIComponent(b.id)};
     nav.appendChild(btn);
@@ -1486,7 +1503,8 @@ function renderFromWorksCache(){
   try{
     const c=JSON.parse(localStorage.getItem('fz.works.v1')||'null');
     if(!c||!Array.isArray(c.w)||!c.w.length)return false;
-    if(Array.isArray(c.c)&&c.c.length)categories=c.c;
+    if(Array.isArray(c.c)&&c.c.length)categories=c.c.map(x=>{const d=defaultCategories.find(y=>y.id===x.id);return d&&['Serie numerata','Studio'].includes(x.name)?{...x,name:d.name}:x});
+    for(const d of defaultCategories)if(!categories.some(x=>x.id===d.id))categories.push({...d});
     const trashIds=new Set(cleanTrash(siteSettings.trash).map(e=>e.work.id));
     works=c.w.filter(w=>w&&typeof w.id==='string'&&typeof w.src==='string'&&!trashIds.has(w.id));
     if(!works.length)return false;
@@ -1498,7 +1516,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20270102z61',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z63',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -3431,11 +3449,19 @@ else {
   panel.id='manager'; panel.className='fab-mode'; panel.hidden=true;
   panel.style.cssText='position:fixed;inset:auto 12px 84px auto;z-index:9998;max-height:86vh;overflow:auto';
   panel.innerHTML=`
+    <div id="cfGate">
+      <h2 style="margin:4px 0 12px">Accedi</h2>
+      <form class="nw-form-grid" id="cfGateForm">
+        <label class="editor-field nw-full">Password
+          <input id="cfPass" type="password" autocomplete="current-password" required></label>
+        <button class="editor-button primary nw-full" type="submit" id="cfGateBtn">Entra</button>
+        <p class="editor-status nw-full" id="cfGateStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="cfMain" hidden>
     <h2 style="margin:4px 0 12px">Opere</h2>
     <div class="nw-card"><div class="nw-card-head"><span class="nw-card-title">Aggiungi nuove opere</span></div>
     <form class="nw-form-grid" id="cfUploadForm">
-      <label class="editor-field nw-full" id="cfPassField">Password temporanea
-        <input id="cfPass" type="password" autocomplete="current-password"></label>
       <div class="nw-dropzone nw-full">
         <div class="nw-dropzone-top">
           <button class="nw-dropzone-pick" type="button" id="cfPick" title="Seleziona immagini" aria-label="Seleziona immagini"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button>
@@ -3450,7 +3476,7 @@ else {
       <label class="editor-field nw-full">Descrizione (facoltativa, applicata a tutte)<textarea id="cfDescription" maxlength="1000" rows="2"></textarea></label>
       <button class="editor-button primary nw-full" type="submit" id="cfSubmit">Aggiungi opere alla galleria</button>
       <p class="editor-status nw-full" id="cfStatus" role="status" aria-live="polite"></p>
-    </form></div>`;
+    </form></div></div>`;
   document.body.appendChild(panel);
   const $=id=>panel.querySelector('#'+id);
   function fillCats(){
@@ -3469,7 +3495,7 @@ else {
     const files=[...$('cfFiles').files];
     const status=$('cfStatus');
     if(!files.length){status.textContent='Seleziona almeno un’immagine.';return;}
-    let tok=localStorage.getItem('fz.cfToken')||$('cfPass').value.trim();
+    const tok=window.__cfTok;
     if(!tok){status.textContent='Inserisci la password.';return;}
     $('cfSubmit').disabled=true; status.textContent='Caricamento…';
     try{
@@ -3477,7 +3503,7 @@ else {
       const added=[];
       for(const [i,f] of files.entries()){
         const up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:f});
-        if(up.status===401){localStorage.removeItem('fz.cfToken');$('cfPassField').hidden=false;throw new Error('Password errata.');}
+        if(up.status===401){window.__cfTok=null;$('cfMain').hidden=true;$('cfGate').hidden=false;throw new Error('Password errata.');}
         if(!up.ok)throw new Error('Caricamento non riuscito ('+up.status+')');
         const {url}=await up.json();
         const num=$('cfNumber').value?Number($('cfNumber').value)+i:null;
@@ -3490,7 +3516,7 @@ else {
       const save=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
         body:JSON.stringify([...added,...(Array.isArray(cur)?cur:[])])});
       if(!save.ok)throw new Error('Salvataggio non riuscito ('+save.status+')');
-      localStorage.setItem('fz.cfToken',tok); $('cfPassField').hidden=true;
+      
       works=[...added,...works]; renderGallery();
       status.textContent='Opere aggiunte alla galleria.';
       $('cfFiles').value=''; $('cfPreview').innerHTML='';
@@ -3498,12 +3524,28 @@ else {
     finally{$('cfSubmit').disabled=false;}
   };
 
+  $('cfGateForm').onsubmit=async e=>{
+    e.preventDefault();
+    const tok=$('cfPass').value.trim(); if(!tok)return;
+    $('cfGateBtn').disabled=true; $('cfGateStatus').textContent='Verifica…';
+    try{
+      const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
+      const r=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+        body:JSON.stringify(Array.isArray(cur)?cur:[])});
+      if(r.status===401)throw new Error('Password errata.');
+      if(!r.ok)throw new Error('Verifica non riuscita ('+r.status+')');
+      window.__cfTok=tok;
+      $('cfGate').hidden=true; $('cfMain').hidden=false; fillCats();
+      $('cfGateStatus').textContent='';
+    }catch(err){$('cfGateStatus').textContent=err.message;}
+    finally{$('cfGateBtn').disabled=false;}
+  };
   const btn=document.createElement('button');
   btn.id='fabAddWork'; btn.type='button'; btn.textContent='+'; btn.title='Carica opera';
   btn.onclick=()=>{
     panel.hidden=!panel.hidden;
     btn.classList.toggle('is-open',!panel.hidden);
-    if(!panel.hidden){fillCats(); $('cfPassField').hidden=!!localStorage.getItem('fz.cfToken');}
+    if(!panel.hidden){$('cfGate').hidden=false;$('cfMain').hidden=true;$('cfPass').value='';setTimeout(()=>$('cfPass').focus(),50);}
   };
   document.body.appendChild(btn);
   setInterval(()=>{const hide=document.body.classList.contains('can-edit');
