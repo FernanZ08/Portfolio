@@ -616,7 +616,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20270102z65';
+    sc.src='js/visual-editor.js?v=20270102z66';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1268,7 +1268,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z65';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z66';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1516,7 +1516,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20270102z65',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z66',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -3470,7 +3470,10 @@ else {
           const numV=document.getElementById('newNumber').value;
           const num=numV?Number(numV)+i:null;
           const titleV=document.getElementById('newTitle').value.trim();
-          added.push({id:'cf-'+Date.now()+'-'+i,position:-Date.now()/1000+i,src:url,
+          const catId=document.getElementById('newCategory').value;
+          const sameCat=works.filter(w=>w.category===catId);
+          const basePos=sameCat.length?Math.max(...sameCat.map(w=>w.position||0)):Math.max(0,...works.map(w=>w.position||0));
+          added.push({id:'cf-'+Date.now()+'-'+i,position:basePos+0.5+i*0.001,src:url,
             title:files.length===1&&titleV?titleV:f.name.replace(/\.[^.]+$/,''),
             tag:num?'#'+String(num).padStart(2,'0'):'',
             description:document.getElementById('newDescription').value.trim(),
