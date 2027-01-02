@@ -616,7 +616,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20270102z66';
+    sc.src='js/visual-editor.js?v=20270102z67';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1268,7 +1268,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z66';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z67';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1516,7 +1516,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20270102z66',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z67',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -3516,7 +3516,7 @@ else {
         body:JSON.stringify(Array.isArray(cur)?cur:[])});
       if(r.status===401)throw new Error('Password errata.');
       if(!r.ok)throw new Error('Verifica non riuscita ('+r.status+')');
-      window.__cfTok=tok;
+      window.__cfTok=tok; localStorage.setItem('fz.cfToken',tok);
       gate.hidden=true;
       setEditorAccess({id:'temporaneo',email:''},'admin');
       openManagerOnTab('images',true);
@@ -3527,7 +3527,19 @@ else {
 
   const btn=document.createElement('button');
   btn.id='fabAddWork'; btn.type='button'; btn.textContent='+'; btn.title='Carica opera';
-  btn.onclick=()=>{
+  btn.onclick=async()=>{
+    const saved=localStorage.getItem('fz.cfToken');
+    if(saved&&gate.hidden){
+      try{
+        const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
+        const r=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+saved,'Content-Type':'application/json'},
+          body:JSON.stringify(Array.isArray(cur)?cur:[])});
+        if(r.ok){window.__cfTok=saved;setEditorAccess({id:'temporaneo',email:''},'admin');
+          openManagerOnTab('images',true);
+          ensureAdmin().then(()=>{hookUpload();openManagerOnTab('images',true);});return;}
+        localStorage.removeItem('fz.cfToken');
+      }catch(e){}
+    }
     gate.hidden=!gate.hidden;
     btn.classList.toggle('is-open',!gate.hidden);
     if(!gate.hidden){$('cfPass').value='';setTimeout(()=>$('cfPass').focus(),50);}
