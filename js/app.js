@@ -615,7 +615,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20261230z58';
+    sc.src='js/visual-editor.js?v=20270102z59';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1267,7 +1267,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20261230z58';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z59';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1498,7 +1498,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20261230z58',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z59',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -3408,4 +3408,53 @@ else {
 
   window.fzApplyCarte();
   prepareNext();
+})();
+
+/* --- TEMPORANEO (quota Supabase): upload via Cloudflare con password.
+   Rimuovere quando Supabase torna attivo e si rientra con il login. --- */
+(function(){
+  const CF='https://portfolio-media.fernanz.workers.dev';
+  async function mergeExtra(){
+    try{
+      const r=await fetch(CF+'/works',{cache:'no-store'}); if(!r.ok)return;
+      const extra=await r.json(); if(!Array.isArray(extra)||!extra.length)return;
+      const ids=new Set(works.map(w=>w.id));
+      const add=extra.filter(w=>w&&w.id&&w.src&&!ids.has(w.id));
+      if(!add.length)return;
+      works=[...add,...works].sort((a,b)=>a.position-b.position);
+      renderGallery(); if(typeof renderEditor==='function')renderEditor();
+    }catch(e){}
+  }
+  setTimeout(mergeExtra,1500); setTimeout(mergeExtra,6000);
+  const btn=document.createElement('button');
+  btn.textContent='＋ Carica opera';
+  btn.style.cssText='position:fixed;right:16px;bottom:86px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(212,175,55,.7);background:rgba(20,18,16,.88);color:#e8c96a;font-size:14px;cursor:pointer';
+  btn.onclick=async()=>{
+    let tok=localStorage.getItem('fz.cfToken')||'';
+    if(!tok){tok=prompt('Password di caricamento temporanea:')||''; if(!tok)return;}
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange=async()=>{
+      const f=inp.files[0]; if(!f)return;
+      const title=prompt('Titolo dell’opera:',f.name.replace(/\.[^.]+$/,''))||'Senza titolo';
+      const catPick=prompt('Categoria: 1=Inktober 2026, 2=Kpop fanart, 3=Anime fanart','1');
+      const category=catPick==='2'?'study':catPick==='3'?'8674070f-e8ab-4673-9257-5177c8bfb217':'num';
+      btn.textContent='Caricamento…'; btn.disabled=true;
+      try{
+        const up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:f});
+        if(up.status===401){localStorage.removeItem('fz.cfToken');alert('Password errata.');return;}
+        if(!up.ok)throw new Error('upload '+up.status);
+        const {url}=await up.json();
+        const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
+        const work={id:'cf-'+Date.now(),position:-Date.now()/1000,src:url,title,tag:'',description:'',category,note_tag:''};
+        const save=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify([work,...(Array.isArray(cur)?cur:[])])});
+        if(!save.ok)throw new Error('save '+save.status);
+        localStorage.setItem('fz.cfToken',tok);
+        works=[work,...works]; renderGallery();
+        alert('Opera caricata!');
+      }catch(e){alert('Caricamento non riuscito: '+e.message);}
+      finally{btn.textContent='＋ Carica opera'; btn.disabled=false;}
+    };
+    inp.click();
+  };
+  document.body.appendChild(btn);
 })();
