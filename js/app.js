@@ -616,7 +616,7 @@ function ensureVisualEditor(){
   if(window.__fzVeLoaded)return Promise.resolve(true);
   if(!fzVePromise)fzVePromise=new Promise(res=>{
     const sc=document.createElement('script');
-    sc.src='js/visual-editor.js?v=20270102z63';
+    sc.src='js/visual-editor.js?v=20270102z64';
     sc.onload=()=>res(true);
     sc.onerror=()=>{fzVePromise=null;res(false)};
     document.body.appendChild(sc);
@@ -1268,7 +1268,7 @@ let fzAdminPromise=null;
 function ensureAdmin(){
   if(window.__fzAdmin)return Promise.resolve(window.__fzAdmin);
   if(!fzAdminPromise)fzAdminPromise=new Promise((res,rej)=>{
-    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z63';
+    const sc=document.createElement('script');sc.src='js/admin.js?v=20270102z64';
     sc.onload=()=>res(window.__fzAdmin);sc.onerror=rej;document.head.appendChild(sc);
   });
   return fzAdminPromise;
@@ -1516,7 +1516,7 @@ let fzFallbackTried=false;
 async function renderFromBundledFallback(){
   if(fzFallbackTried)return false;fzFallbackTried=true;
   try{
-    const r=await fetch('data/fallback.json?v=20270102z63',{cache:'force-cache'});
+    const r=await fetch('data/fallback.json?v=20270102z64',{cache:'force-cache'});
     if(!r.ok)return false;
     const snap=await r.json();
     if(snap?.settings&&typeof snap.settings==='object'){fzCacheSettings(snap.settings);hydrateSiteSettings(snap.settings,true);renderAnni()}
@@ -1532,9 +1532,7 @@ async function handleLoadFailure(){
   let hadCache=works.length>0||renderFromWorksCache();
   if(!hadCache)hadCache=await renderFromBundledFallback();
   if(!works.length)renderGallery(); /* rimuove lo skeleton */
-  showLoadNotice(hadCache
-    ?'Connessione non riuscita: stai vedendo l’ultima versione salvata.'
-    :'Connessione non riuscita: impossibile caricare le opere.');
+  hideLoadNotice();
 }
 document.getElementById('loadRetryBtn')?.addEventListener('click',async()=>{
   hideLoadNotice();
@@ -3428,8 +3426,8 @@ else {
   prepareNext();
 })();
 
-/* --- TEMPORANEO (quota Supabase): upload via Cloudflare con password,
-   stessa interfaccia di prima. Rimuovere quando Supabase torna attivo. --- */
+/* --- TEMPORANEO (quota Supabase): password, poi la stessa pagina
+   Opere di prima; upload su Cloudflare. Rimuovere a Supabase attivo. --- */
 (function(){
   const CF='https://portfolio-media.fernanz.workers.dev';
   async function mergeExtra(){
@@ -3445,84 +3443,60 @@ else {
   }
   setTimeout(mergeExtra,1500); setTimeout(mergeExtra,6000);
 
-  const panel=document.createElement('section');
-  panel.id='manager'; panel.className='fab-mode'; panel.hidden=true;
-  panel.style.cssText='position:fixed;inset:auto 12px 84px auto;z-index:9998;max-height:86vh;overflow:auto';
-  panel.innerHTML=`
-    <div id="cfGate">
-      <h2 style="margin:4px 0 12px">Accedi</h2>
-      <form class="nw-form-grid" id="cfGateForm">
-        <label class="editor-field nw-full">Password
-          <input id="cfPass" type="password" autocomplete="current-password" required></label>
-        <button class="editor-button primary nw-full" type="submit" id="cfGateBtn">Entra</button>
-        <p class="editor-status nw-full" id="cfGateStatus" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-    <div id="cfMain" hidden>
-    <h2 style="margin:4px 0 12px">Opere</h2>
-    <div class="nw-card"><div class="nw-card-head"><span class="nw-card-title">Aggiungi nuove opere</span></div>
-    <form class="nw-form-grid" id="cfUploadForm">
-      <div class="nw-dropzone nw-full">
-        <div class="nw-dropzone-top">
-          <button class="nw-dropzone-pick" type="button" id="cfPick" title="Seleziona immagini" aria-label="Seleziona immagini"><svg class="fz-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></button>
-        </div>
-        <input id="cfFiles" type="file" accept="image/*" multiple hidden>
-        <div class="upload-preview" id="cfPreview"></div>
-      </div>
-      <label class="editor-field">Titolo (vuoto = nome file)<input id="cfTitle" type="text" maxlength="120"></label>
-      <label class="editor-field">Categoria<select id="cfCategory"></select></label>
-      <label class="editor-field">Numero (vuoto = automatico)<input id="cfNumber" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
-      <label class="editor-field">Strumenti / Tag<input id="cfNoteTag" type="text" maxlength="80" placeholder="es. Procreate, Figura, Bozza"></label>
-      <label class="editor-field nw-full">Descrizione (facoltativa, applicata a tutte)<textarea id="cfDescription" maxlength="1000" rows="2"></textarea></label>
-      <button class="editor-button primary nw-full" type="submit" id="cfSubmit">Aggiungi opere alla galleria</button>
-      <p class="editor-status nw-full" id="cfStatus" role="status" aria-live="polite"></p>
-    </form></div></div>`;
-  document.body.appendChild(panel);
-  const $=id=>panel.querySelector('#'+id);
-  function fillCats(){
-    const sel=$('cfCategory'); const cur=sel.value;
-    sel.innerHTML=(categories&&categories.length?categories:[{id:'num',name:'Inktober 2026'}])
-      .map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-    if(cur)sel.value=cur;
+  function hookUpload(){
+    const form=document.getElementById('uploadForm');
+    if(!form||form.__cfHooked)return; form.__cfHooked=true;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const files=[...document.getElementById('newImage').files];
+      const status=document.getElementById('uploadStatus');
+      const tok=window.__cfTok;
+      if(!files.length){status.textContent='Seleziona almeno un’immagine.';return;}
+      if(!tok){status.textContent='Password mancante.';return;}
+      status.textContent='Caricamento…';
+      try{
+        const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
+        const added=[];
+        for(const [i,f] of files.entries()){
+          if(f.size>25*1024*1024)throw new Error('File troppo grande (max 25 MB): '+f.name);
+          const up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:f});
+          if(!up.ok)throw new Error('Caricamento non riuscito ('+up.status+')');
+          const {url}=await up.json();
+          const numV=document.getElementById('newNumber').value;
+          const num=numV?Number(numV)+i:null;
+          const titleV=document.getElementById('newTitle').value.trim();
+          added.push({id:'cf-'+Date.now()+'-'+i,position:-Date.now()/1000+i,src:url,
+            title:files.length===1&&titleV?titleV:f.name.replace(/\.[^.]+$/,''),
+            tag:num?'#'+String(num).padStart(2,'0'):'',
+            description:document.getElementById('newDescription').value.trim(),
+            category:document.getElementById('newCategory').value,
+            note_tag:document.getElementById('newNoteTag').value.trim()});
+          status.textContent=`Caricamento ${i+1}/${files.length}…`;
+        }
+        const save=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+          body:JSON.stringify([...added,...(Array.isArray(cur)?cur:[])])});
+        if(!save.ok)throw new Error('Salvataggio non riuscito ('+save.status+')');
+        works=[...added,...works]; renderGallery(); renderEditor();
+        status.textContent='Opere aggiunte alla galleria.';
+        document.getElementById('newImage').value='';
+        const pv=document.getElementById('uploadPreview'); if(pv)pv.innerHTML='';
+      }catch(err){status.textContent=err.message;}
+    };
   }
-  $('cfPick').onclick=()=>$('cfFiles').click();
-  $('cfFiles').onchange=()=>{
-    $('cfPreview').innerHTML=[...$('cfFiles').files].map(f=>
-      `<img src="${URL.createObjectURL(f)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;margin:4px">`).join('');
-  };
-  $('cfUploadForm').onsubmit=async e=>{
-    e.preventDefault();
-    const files=[...$('cfFiles').files];
-    const status=$('cfStatus');
-    if(!files.length){status.textContent='Seleziona almeno un’immagine.';return;}
-    const tok=window.__cfTok;
-    if(!tok){status.textContent='Inserisci la password.';return;}
-    $('cfSubmit').disabled=true; status.textContent='Caricamento…';
-    try{
-      const cur=await (await fetch(CF+'/works',{cache:'no-store'})).json().catch(()=>[]);
-      const added=[];
-      for(const [i,f] of files.entries()){
-        const up=await fetch(CF+'/upload',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':f.type||'image/jpeg'},body:f});
-        if(up.status===401){window.__cfTok=null;$('cfMain').hidden=true;$('cfGate').hidden=false;throw new Error('Password errata.');}
-        if(!up.ok)throw new Error('Caricamento non riuscito ('+up.status+')');
-        const {url}=await up.json();
-        const num=$('cfNumber').value?Number($('cfNumber').value)+i:null;
-        added.push({id:'cf-'+Date.now()+'-'+i,position:-Date.now()/1000+i,src:url,
-          title:files.length===1&&$('cfTitle').value.trim()?$('cfTitle').value.trim():f.name.replace(/\.[^.]+$/,''),
-          tag:num?'#'+String(num).padStart(2,'0'):'',description:$('cfDescription').value.trim(),
-          category:$('cfCategory').value,note_tag:$('cfNoteTag').value.trim()});
-        status.textContent=`Caricamento ${i+1}/${files.length}…`;
-      }
-      const save=await fetch(CF+'/works',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
-        body:JSON.stringify([...added,...(Array.isArray(cur)?cur:[])])});
-      if(!save.ok)throw new Error('Salvataggio non riuscito ('+save.status+')');
-      
-      works=[...added,...works]; renderGallery();
-      status.textContent='Opere aggiunte alla galleria.';
-      $('cfFiles').value=''; $('cfPreview').innerHTML='';
-    }catch(err){status.textContent=err.message;}
-    finally{$('cfSubmit').disabled=false;}
-  };
+
+  const gate=document.createElement('section');
+  gate.id='manager'; gate.hidden=true;
+  gate.style.cssText='position:fixed;right:12px;bottom:84px;z-index:9998;width:min(360px,calc(100vw - 24px))';
+  gate.innerHTML=`
+    <h2 style="margin:4px 0 12px">Accedi</h2>
+    <form class="nw-form-grid" id="cfGateForm">
+      <label class="editor-field nw-full">Password
+        <input id="cfPass" type="password" autocomplete="current-password" required></label>
+      <button class="editor-button primary nw-full" type="submit" id="cfGateBtn">Entra</button>
+      <p class="editor-status nw-full" id="cfGateStatus" role="status" aria-live="polite"></p>
+    </form>`;
+  document.body.appendChild(gate);
+  const $=id=>gate.querySelector('#'+id);
 
   $('cfGateForm').onsubmit=async e=>{
     e.preventDefault();
@@ -3535,19 +3509,21 @@ else {
       if(r.status===401)throw new Error('Password errata.');
       if(!r.ok)throw new Error('Verifica non riuscita ('+r.status+')');
       window.__cfTok=tok;
-      $('cfGate').hidden=true; $('cfMain').hidden=false; fillCats();
-      $('cfGateStatus').textContent='';
+      gate.hidden=true;
+      setEditorAccess({id:'temporaneo',email:''},'admin');
+      openManagerOnTab('images',true);
+      ensureAdmin().then(()=>{hookUpload();openManagerOnTab('images',true);});
     }catch(err){$('cfGateStatus').textContent=err.message;}
     finally{$('cfGateBtn').disabled=false;}
   };
+
   const btn=document.createElement('button');
   btn.id='fabAddWork'; btn.type='button'; btn.textContent='+'; btn.title='Carica opera';
   btn.onclick=()=>{
-    panel.hidden=!panel.hidden;
-    btn.classList.toggle('is-open',!panel.hidden);
-    if(!panel.hidden){$('cfGate').hidden=false;$('cfMain').hidden=true;$('cfPass').value='';setTimeout(()=>$('cfPass').focus(),50);}
+    gate.hidden=!gate.hidden;
+    btn.classList.toggle('is-open',!gate.hidden);
+    if(!gate.hidden){$('cfPass').value='';setTimeout(()=>$('cfPass').focus(),50);}
   };
   document.body.appendChild(btn);
-  setInterval(()=>{const hide=document.body.classList.contains('can-edit');
-    btn.style.display=hide?'none':''; if(hide)panel.hidden=true;},1000);
+  setInterval(()=>{btn.style.display=document.body.classList.contains('can-edit')?'none':'';},1000);
 })();
